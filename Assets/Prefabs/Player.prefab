@@ -194,7 +194,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ce4a1425300ae8445bcbf434ca76c368, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Movement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveAction: {fileID: 0}
   speedPxPerSecond: 100
   pixelsPerUnit: 32
