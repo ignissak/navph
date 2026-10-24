@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9ebae95a06b4501b755761e25e779f0, type: 3}
+  m_Name: DanceShoes
+  m_EditorClassIdentifier: VampireDisco.Combat::DanceShoesSO
+  id: dance_shoes
+  displayName: Dance Shoes
+  description: Moving builds groove (+1 per 0.5 s, max 10); standing still drains it (-1 per 0.25 s). +2% damage per stack.
+  icon: {fileID: 0}
+  levels:
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: 'Groove: +2% damage per stack while you keep moving.'
+  gainInterval: 0.5
+  decayInterval: 0.25
+  maxStacks: 10
+  damagePerStack: 0.02
