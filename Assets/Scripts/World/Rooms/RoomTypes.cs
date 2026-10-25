@@ -2,7 +2,7 @@ public enum RoomType { DanceFloor, Bar, Restroom }
 
 public enum Side { Left, Right, Bottom, Top }
 
-public enum PropKind { Table, Stool, Counter, Bottle, Toilet, DanceFloor, BoostSpot, Rug, Sign, DiscoBall, DjBooth, Speaker, Jukebox, Barrel, Sink, Plant }
+public enum PropKind { Table, Stool, Counter, Bottle, Toilet, DanceFloor, BoostSpot, Rug, DiscoBall, DjBooth, Speaker, Jukebox, Barrel, Sink, Plant, Partition, Urinal, Dryer, Bin, MopBucket }
 
 // A room is a rectangle of whole cells. Cell coordinates are world coordinates (can be negative).
 public struct RoomRect

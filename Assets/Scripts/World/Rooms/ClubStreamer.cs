@@ -11,7 +11,7 @@ public class ClubStreamer : MonoBehaviour
     const int RugOrder = -80;
     const int WallOrder = -50;
     const int PropOrder = 10;       // same as the player, sorted by height with the camera's custom axis
-    const int HangingOrder = 40;    // signs and the disco ball hang above everything
+    const int HangingOrder = 40;    // the disco ball hangs above everything
 
     static readonly Color[] Neon =
     {
@@ -371,14 +371,6 @@ public class ClubStreamer : MonoBehaviour
                 view.balls.Add(s);
                 break;
             }
-            case PropKind.Sign:
-            {
-                var s = view.props.Get(HangingOrder);
-                s.sr.sprite = Pick(tiles.signs, p.variant);
-                if (tiles.unlit != null) s.sr.sharedMaterial = tiles.unlit;
-                s.go.transform.position = new Vector3(cx, cy + 1.0f, 0f);
-                break;
-            }
             case PropKind.Rug:
                 for (int i = 0; i < 9 && tiles.rug != null && tiles.rug.Length >= 9; i++)
                 {
@@ -396,6 +388,14 @@ public class ClubStreamer : MonoBehaviour
             case PropKind.Barrel: Place(view, Pick(tiles.props, 2), cx, cy, PropOrder, true, box, boxOffset); break;
             case PropKind.Sink: Place(view, Pick(tiles.props, 3), cx, cy, PropOrder, true, Vector2.one, Vector2.zero); break;
             case PropKind.Plant: Place(view, Pick(tiles.props, 4), cx, cy, PropOrder, true, box, boxOffset); break;
+            case PropKind.Partition:
+                Place(view, Pick(tiles.props, 8 + Mathf.Clamp(p.variant, 0, 1)), cx, cy, PropOrder, true,
+                    p.variant == 0 ? new Vector2(1f, 0.3f) : new Vector2(0.3f, 1f), Vector2.zero);
+                break;
+            case PropKind.Urinal: Place(view, Pick(tiles.props, 10), cx, cy, PropOrder, true, Vector2.one, Vector2.zero); break;
+            case PropKind.Dryer: Place(view, Pick(tiles.props, 11), cx, cy, PropOrder, true, Vector2.one, Vector2.zero); break;
+            case PropKind.Bin: Place(view, Pick(tiles.props, 12), cx, cy, PropOrder, true, box, boxOffset); break;
+            case PropKind.MopBucket: Place(view, Pick(tiles.props, 13), cx, cy, PropOrder, true, box, boxOffset); break;
             case PropKind.DjBooth: Place(view, Pick(tiles.props, 5 + Mathf.Clamp(p.variant, 0, 2)), cx, cy, PropOrder, true, Vector2.one, Vector2.zero); break;
             case PropKind.Counter:
                 Place(view, tiles.CounterPiece(WallSideOf(layout, p), p.variant), cx, cy, PropOrder, true, Vector2.one, Vector2.zero);
@@ -408,6 +408,8 @@ public class ClubStreamer : MonoBehaviour
     void BuildLights(BlockView view, RoomLayout layout, RoomRect room, float ox, float oy)
     {
         var rng = new RoomRandom(RoomRandom.Hash(room.cellX, room.cellY, settings.worldSeed + 31));
+        float counterX = 0f, counterY = 0f;
+        int counterTiles = 0;
         foreach (var p in layout.props)
         {
             if (layout.type == RoomType.DanceFloor && p.kind == PropKind.DanceFloor)
@@ -417,10 +419,23 @@ public class ClubStreamer : MonoBehaviour
                 AddLight(view, ox + p.x + p.w * 0.25f, oy + p.y + p.h * 0.5f, radius, 1.1f, Neon[ca], Neon[cb], rng.Value() * 6.28f);
                 AddLight(view, ox + p.x + p.w * 0.75f, oy + p.y + p.h * 0.5f, radius, 1.1f, Neon[cb], Neon[ca], rng.Value() * 6.28f);
             }
-            else if (layout.type == RoomType.Bar && p.kind == PropKind.Sign)
-                AddLight(view, ox + p.x + 0.5f, oy + p.y + 1.5f, 9f, 1.0f, new Color(1f, 0.62f, 0.35f), new Color(1f, 0.62f, 0.35f), 0f);
-            else if (layout.type == RoomType.Restroom && p.kind == PropKind.Sign)
-                AddLight(view, ox + layout.width * 0.5f, oy + layout.height * 0.5f, Mathf.Max(layout.width, layout.height) * 0.7f, 1.0f, new Color(0.7f, 1f, 1f), new Color(0.7f, 1f, 1f), 0f);
+            else if (p.kind == PropKind.Counter)
+            {
+                counterX += ox + p.x + 0.5f;
+                counterY += oy + p.y + 0.5f;
+                counterTiles++;
+            }
+        }
+
+        if (counterTiles > 0)       // a warm light over the middle of the counter
+        {
+            var warm = new Color(1f, 0.62f, 0.35f);
+            AddLight(view, counterX / counterTiles, counterY / counterTiles, 9f, 1.0f, warm, warm, 0f);
+        }
+        else if (layout.type == RoomType.Restroom)      // a cool light in the middle of a restroom
+        {
+            var cool = new Color(0.7f, 1f, 1f);
+            AddLight(view, ox + layout.width * 0.5f, oy + layout.height * 0.5f, Mathf.Max(layout.width, layout.height) * 0.7f, 1.0f, cool, cool, 0f);
         }
     }
 

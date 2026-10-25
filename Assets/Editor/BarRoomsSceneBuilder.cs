@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 
 // Builds the BarRoomsTest scene, its settings and tile set from the sheets in Assets/Sprites/World.
 // Besides the sheets copied from the old game it draws the club's own tiles in code (walls, floors,
-// disco floor, signs, DJ booth and other props) in the GDD palette. This is placeholder art.
+// disco floor, DJ booth and other props) in the GDD palette. This is placeholder art.
 public static class BarRoomsSceneBuilder
 {
     const string SpriteDir = "Assets/Sprites/World";
@@ -50,15 +50,13 @@ public static class BarRoomsSceneBuilder
         DrawWallSheet($"{SpriteDir}/club_walls.png");
         DrawDiscoFloor($"{SpriteDir}/club_disco_floor.png", 0);
         DrawDiscoFloor($"{SpriteDir}/club_disco_floor_b.png", 1);
-        DrawSigns($"{SpriteDir}/club_signs.png");
         DrawProps($"{SpriteDir}/club_props.png");
 
         tiles.roomFloors = SliceGrid("club_floors", 3, 1).ToArray();
         tiles.wallPieces = SliceGrid("club_walls", ClubTileSet.WallPiecesPerStyle, 3).ToArray();
         tiles.discoFloor = SliceGrid("club_disco_floor", 1, 1, 2 * Cell, 2 * Cell)[0];
         tiles.discoFloorB = SliceGrid("club_disco_floor_b", 1, 1, 2 * Cell, 2 * Cell)[0];
-        tiles.signs = SliceGrid("club_signs", 3, 1, 2 * Cell, Cell).ToArray();
-        tiles.props = SliceGrid("club_props", 8, 1).ToArray();
+        tiles.props = SliceGrid("club_props", 14, 1).ToArray();
         tiles.discoBall = SliceGrid("disco_ball", 4, 1).ToArray();
         tiles.unlit = LoadOrCreateUnlit();
         tiles.rug = floor.GetRange(0, 9).ToArray();
@@ -305,67 +303,11 @@ public static class BarRoomsSceneBuilder
         cv.Save(path);
     }
 
-    static readonly Dictionary<char, string[]> Font = new Dictionary<char, string[]>
-    {
-        ['B'] = new[] { "110", "101", "110", "101", "110" },
-        ['A'] = new[] { "010", "101", "111", "101", "101" },
-        ['R'] = new[] { "110", "101", "110", "101", "101" },
-        ['D'] = new[] { "110", "101", "101", "101", "110" },
-        ['I'] = new[] { "111", "010", "010", "010", "111" },
-        ['S'] = new[] { "011", "100", "010", "001", "110" },
-        ['C'] = new[] { "011", "100", "100", "100", "011" },
-        ['O'] = new[] { "010", "101", "101", "101", "010" },
-        ['W'] = new[] { "101", "101", "101", "111", "101" },
-    };
-
-    // ---- neon signs, two tiles wide: 0 BAR (pink), 1 DISCO (gold), 2 WC (cyan). Letters from a 3 x 5 pixel font.
-    static void DrawSigns(string path)
-    {
-        int w = 2 * Cell;
-        var texts = new[] { "BAR", "DISCO", "WC" };
-        var neons = new[] { Hex(0xFF2E93), Hex(0xFFC94D), Hex(0x19D3F3) };
-        var cv = new Canvas(3 * w, Cell);
-        for (int s = 0; s < 3; s++)
-        {
-            int ox = s * w;
-            for (int y = 8; y < 24; y++)          // dark plate with a neon frame
-                for (int x = 2; x < w - 2; x++)
-                    cv.Set(ox + x, y, y == 8 || y == 23 || x == 2 || x == w - 3 ? neons[s] : Hex(0x12081F));
-
-            string text = texts[s];
-            int scale = 2, textW = (text.Length * 4 - 1) * scale;
-            int x0 = (w - textW) / 2, y0 = 8 + (16 - 5 * scale) / 2;
-            var halo = new Color32((byte)(neons[s].r / 3), (byte)(neons[s].g / 3), (byte)(neons[s].b / 3), 255);
-            for (int pass = 0; pass < 2; pass++)  // pass 0 paints the glow, pass 1 the letters
-                for (int li = 0; li < text.Length; li++)
-                {
-                    var glyph = Font[text[li]];
-                    for (int gy = 0; gy < 5; gy++)
-                        for (int gx = 0; gx < 3; gx++)
-                        {
-                            if (glyph[gy][gx] != '1') continue;
-                            for (int sy = 0; sy < scale; sy++)
-                                for (int sx = 0; sx < scale; sx++)
-                                {
-                                    int px = x0 + li * 4 * scale + gx * scale + sx, py = y0 + gy * scale + sy;
-                                    if (pass == 0)
-                                    {
-                                        foreach (var (ddx, ddy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
-                                            if (py + ddy > 8 && py + ddy < 23 && px + ddx > 2 && px + ddx < w - 3) cv.Set(ox + px + ddx, py + ddy, halo);
-                                    }
-                                    else cv.Set(ox + px, py, neons[s]);
-                                }
-                        }
-                }
-        }
-        cv.Save(path);
-    }
-
     // ---- props, one tile each: 0 speaker, 1 jukebox, 2 barrel, 3 sink with mirror, 4 plant,
     // 5 DJ booth left end, 6 DJ booth middle, 7 DJ booth right end
     static void DrawProps(string path)
     {
-        var cv = new Canvas(8 * Cell, Cell);
+        var cv = new Canvas(14 * Cell, Cell);
         var shadow = Hex(0x12081F);
 
         // 0 speaker
@@ -467,6 +409,64 @@ public static class BarRoomsSceneBuilder
                 cv.Disc(o + 20, 18, 1, Hex(0xFF2E93));
             }
         }
+
+        // 8 stall panel running left to right (a thin light panel with a bright top edge and a shadow below)
+        o = 8 * Cell;
+        cv.Fill(o + 0, 13, Cell, 2, Hex(0xE8F7FC));
+        cv.Fill(o + 0, 15, Cell, 6, Hex(0xA9C8D8));
+        cv.Fill(o + 0, 21, Cell, 2, Hex(0x6E94A8));
+        cv.Fill(o + 0, 23, Cell, 2, Hex(0x2C4452));
+        cv.Fill(o + 0, 12, 2, 13, Hex(0xC8C8D4));                  // metal bracket at the wall end
+        cv.Fill(o + Cell - 2, 12, 2, 13, Hex(0xC8C8D4));
+
+        // 9 stall panel running bottom to top
+        o = 9 * Cell;
+        cv.Fill(o + 13, 2, 2, 28, Hex(0xE8F7FC));
+        cv.Fill(o + 15, 2, 6, 28, Hex(0xA9C8D8));
+        cv.Fill(o + 21, 2, 2, 28, Hex(0x6E94A8));
+        cv.Fill(o + 13, 28, 10, 2, Hex(0xC8C8D4));                 // bracket at the wall end
+        cv.Fill(o + 13, 30, 10, 2, shadow);
+
+        // 10 urinal: white wall-mounted bowl with a flush pipe above it
+        o = 10 * Cell;
+        cv.Fill(o + 9, 3, 14, 24, Hex(0xE8F0F4));
+        cv.Fill(o + 15, 3, 2, 6, Hex(0xC8C8D4));                   // pipe
+        cv.Ellipse(o + 16, 17, 6, 8, Hex(0xC9D6DE));
+        cv.Ellipse(o + 16, 18, 4, 6, Hex(0x7A98A8));
+        cv.Fill(o + 14, 24, 4, 2, Hex(0xA9B8C0));                  // drain
+        cv.Fill(o + 9, 27, 14, 2, Hex(0xA9B8C0));
+        cv.Fill(o + 9, 30, 14, 2, shadow);
+
+        // 11 hand dryer: grey metal box with a nozzle and a green light
+        o = 11 * Cell;
+        cv.Fill(o + 7, 6, 18, 17, Hex(0xB8B8C4));
+        cv.Fill(o + 7, 6, 18, 2, Hex(0xE0E0EA));
+        cv.Fill(o + 7, 21, 18, 2, Hex(0x80808E));
+        cv.Fill(o + 12, 23, 8, 5, Hex(0x40404E));                  // nozzle
+        cv.Fill(o + 14, 28, 4, 1, Hex(0x20202A));
+        cv.Disc(o + 21, 11, 1, Hex(0x3CD070));
+        cv.Fill(o + 7, 30, 18, 2, shadow);
+
+        // 12 bin: steel cylinder with a lid
+        o = 12 * Cell;
+        cv.Fill(o + 9, 12, 14, 16, Hex(0x9A9AA8));
+        cv.Fill(o + 9, 12, 3, 16, Hex(0xC8C8D4));
+        cv.Fill(o + 20, 12, 3, 16, Hex(0x6A6A78));
+        cv.Ellipse(o + 16, 12, 8, 3, Hex(0x40404E));
+        cv.Ellipse(o + 16, 11, 7, 2, Hex(0x5A5A68));
+        cv.Ellipse(o + 16, 28, 7, 2, Hex(0x6A6A78));
+        cv.Fill(o + 8, 30, 16, 2, shadow);
+
+        // 13 mop bucket: yellow bucket on wheels with a mop leaning in it
+        o = 13 * Cell;
+        for (int y = 15; y < 27; y++)
+            cv.Fill(o + 8 + (y - 15) / 4, y, 16 - 2 * ((y - 15) / 4), 1, Hex(0xFFC94D));
+        cv.Fill(o + 9, 15, 14, 2, Hex(0xFFE08A));
+        cv.Ellipse(o + 16, 15, 7, 2, Hex(0x8A6A20));
+        cv.Disc(o + 11, 28, 1, Hex(0x20202A));
+        cv.Disc(o + 21, 28, 1, Hex(0x20202A));
+        for (int i = 0; i < 13; i++) cv.Set(o + 22 - i / 3, 3 + i, Hex(0x8A5732));    // the handle
+        cv.Fill(o + 17, 13, 7, 3, Hex(0xC8C8D4));                  // the mop head
         cv.Save(path);
     }
 

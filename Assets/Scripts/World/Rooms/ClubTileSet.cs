@@ -11,14 +11,14 @@ public class ClubTileSet : ScriptableObject
     public Sprite discoFloor;       // 2 x 2 coloured disco tiles, repeated over the dance floor
     public Sprite discoFloorB;      // the same tiles with the colours moved on, faded in and out over the first
     public Sprite[] discoBall;      // frames of the disco ball
-    public Sprite[] signs;          // 0 BAR, 1 DISCO, 2 WC (two tiles wide)
-    public Material unlit;          // for everything that glows: neon signs, the disco ball, the dance floor
+    public Material unlit;          // for everything that glows: the disco ball and the dance floor
 
     // Wall pieces for each room type in turn (dance floor, bar, restroom), 16 pieces each. The piece is chosen
     // by which neighbours are walls too: north = 1, east = 2, south = 4, west = 8 (added up), so walls connect.
     public Sprite[] wallPieces;
 
-    public Sprite[] props;          // 0 speaker, 1 jukebox, 2 barrel, 3 sink, 4 plant, 5-7 DJ booth left, middle, right
+    public Sprite[] props;          // 0 speaker, 1 jukebox, 2 barrel, 3 sink, 4 plant, 5-7 DJ booth left, middle, right,
+                                    // 8 horizontal and 9 vertical stall panel, 10 urinal, 11 hand dryer, 12 bin, 13 mop bucket
     public Sprite[] rug;            // 3 x 3 pieces of a rug, row by row from the top left
     public Sprite[] tables;
     public Sprite[] stools;
