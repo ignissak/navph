@@ -107,3 +107,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local-only tests (see docs/claude.md)
+/[Aa]ssets/[Tt]ests/
+/[Aa]ssets/[Tt]ests.meta

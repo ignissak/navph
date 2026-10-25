@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d5419417ce542fe85f0075edba04b70, type: 3}
+  m_Name: XpBoost
+  m_EditorClassIdentifier: VampireDisco.Combat::PassiveItemSO
+  id: xp_boost
+  displayName: XP Boost
+  description: +5% XP gained.
+  icon: {fileID: 0}
+  levels:
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0.05
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: +5% XP gained (total +5%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0.1
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: +5% XP gained (total +10%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0.15
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: +5% XP gained (total +15%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0.2
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: +5% XP gained (total +20%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0.25
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: +5% XP gained (total +25%).

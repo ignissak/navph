@@ -1,0 +1,13 @@
+# Instructions for AI assistants
+
+## Tests
+
+- Do not write tests by default.
+- If a test is needed to check your own work locally, put it under `Assets/Tests/`. That folder is git-ignored.
+- Never commit or push test files, test assembly definitions (`*.Tests.asmdef`) or temporary test-runner scripts.
+- Before committing, run `git status --short` and stage exact paths only. Never use `git add -A` or `git add .`.
+
+## Generated code
+
+- Match the style of the existing code in the repo. Keep comments short and only where a human would write them.
+- Do not add generated scaffolding, helper docs, reports or changelogs unless asked.
