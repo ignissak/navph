@@ -66,6 +66,29 @@ public class ClubWorld
         return new Vector2Int(r.cellX * s.cellTiles + bx, r.cellY * s.cellTiles + by);
     }
 
+    readonly Dictionary<long, List<Opening>> openingCache = new Dictionary<long, List<Opening>>();
+
+    List<Opening> CachedOpenings(RoomRect r)
+    {
+        long key = ((long)r.cellX << 32) | (uint)r.cellY;
+        if (!openingCache.TryGetValue(key, out var list)) openingCache[key] = list = OpeningsOf(r);
+        return list;
+    }
+
+    // Is there a wall on this world tile? Walls stand on the left and bottom edge of a room, except at doors.
+    public bool IsWallTile(int tx, int ty)
+    {
+        var r = RoomAtTile(tx, ty);
+        int lx = tx - r.cellX * s.cellTiles, ly = ty - r.cellY * s.cellTiles;
+        foreach (var o in CachedOpenings(r))
+        {
+            if (!o.isDoor) continue;
+            if (o.side == Side.Left && lx == 0 && ly >= o.from && ly <= o.to && (ly < o.doorFrom || ly > o.doorTo)) return true;
+            if (o.side == Side.Bottom && ly == 0 && lx >= o.from && lx <= o.to && (lx < o.doorFrom || lx > o.doorTo)) return true;
+        }
+        return false;
+    }
+
     // Every stretch of the room's four sides with the neighbour it touches. Both rooms of a pair
     // get the same decision, door position included, because it comes from a hash of the pair.
     public List<Opening> OpeningsOf(RoomRect r)
