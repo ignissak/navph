@@ -1,8 +1,6 @@
 using System;
 using UnityEngine;
 
-// Player HP, armor and XP/level (GDD §2.2, §3.4, §8). Only raises events:
-// game over, level-up cards and HUD all react to them elsewhere.
 public class PlayerStats : MonoBehaviour, IDamageable
 {
     public const int StartingLevel = 1;
@@ -19,7 +17,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
     public float CurrentXp { get; private set; }   // XP inside the current level, not cumulative
     public int XpToNextLevel => XpForNextLevel(Level);
 
-    // TODO(inventory #2): passive items set these when picked/upgraded.
+    // Set from passive items by PlayerStatsInventoryLink.
     public int Armor
     {
         get => armor;
@@ -51,10 +49,8 @@ public class PlayerStats : MonoBehaviour, IDamageable
         XpChanged?.Invoke(CurrentXp, XpToNextLevel);
     }
 
-    // GDD §3.4: XP_L = 8 + 6L, per level.
     public static int XpForNextLevel(int level) => 8 + 6 * level;
 
-    // GDD §8: flat reduction per hit, but every hit deals at least 1.
     public static float ApplyArmor(float rawDamage, int armor) => Mathf.Max(1f, rawDamage - armor);
 
     public void TakeDamage(DamageInfo info)
@@ -96,8 +92,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
         {
             CurrentXp -= XpToNextLevel;
             Level++;
-            // TODO(level-up screen / inventory #2): the level-up screen subscribes here,
-            // pauses the run and queues one 3-card choice per LeveledUp.
+            // PlayerStatsInventoryLink queues one 3-card choice per LeveledUp.
             LeveledUp?.Invoke(Level);
         }
         XpChanged?.Invoke(CurrentXp, XpToNextLevel);
