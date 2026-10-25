@@ -1,0 +1,42 @@
+using UnityEngine;
+
+// Authoring asset for one weapon: identity plus a hand-tuned stat block per level.
+// Index 0 is level 1 -- use LevelAt() rather than indexing.
+[CreateAssetMenu(fileName = "WeaponData", menuName = "Vampire Disco/Weapon")]
+public class WeaponDataSO : ScriptableObject
+{
+    public const int LevelCount = 5; // GDD §7
+
+    [Header("Identity")]
+    public string id;
+    public string displayName;
+    [TextArea] public string description; // card text when offered as a new weapon
+    public Sprite icon;
+
+    [Header("Prefab")]
+    [Tooltip("Instantiated under the player at equip time. Needs a Weapon component.")]
+    public GameObject weaponPrefab;
+
+    [Header("Levels")]
+    [Tooltip("Index 0 is level 1.")]
+    public WeaponLevel[] levels = new WeaponLevel[LevelCount];
+
+    public int MaxLevel => levels != null ? levels.Length : 0;
+
+    // Clamps rather than throwing: an out-of-range level is an authoring gap, and a
+    // weapon firing with the nearest valid stats is easier to spot than an exception.
+    public WeaponLevel LevelAt(int level)
+    {
+        if (levels == null || levels.Length == 0) return default;
+        return levels[Mathf.Clamp(level - 1, 0, levels.Length - 1)];
+    }
+
+    void OnValidate()
+    {
+        if (MaxLevel != LevelCount)
+            Debug.LogWarning($"Weapon '{id}' has {MaxLevel} levels; GDD §7 expects {LevelCount}.", this);
+        for (int i = 0; i < MaxLevel; i++)
+            if (levels[i].interval <= 0f)
+                Debug.LogWarning($"Weapon '{id}' level {i + 1} has interval <= 0.", this);
+    }
+}

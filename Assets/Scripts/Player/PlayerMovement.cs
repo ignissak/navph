@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class Movement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour, IMovementState
 {
     static readonly int SpeedParam = Animator.StringToHash("Speed");
 
@@ -25,12 +25,14 @@ public class Movement : MonoBehaviour
     Animator animator;
     SpriteRenderer spriteRenderer;
     InputAction move;
+    PlayerInventory inventory;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        inventory = GetComponent<PlayerInventory>();
 
         // Fall back to the project-wide actions asset if no reference is assigned.
         if (moveAction != null)
@@ -38,10 +40,21 @@ public class Movement : MonoBehaviour
         else if (InputSystem.actions != null)
             move = InputSystem.actions.FindAction("Player/Move");
         if (move == null)
-            Debug.LogError("Movement: Player/Move action not found.", this);
+            Debug.LogError("PlayerMovement: Player/Move action not found.", this);
     }
 
-    void OnEnable() => move?.Enable();
+    void OnEnable()
+    {
+        move?.Enable();
+        if (inventory != null) inventory.ModifiersChanged += ApplyPassives;
+    }
+
+    void OnDisable()
+    {
+        if (inventory != null) inventory.ModifiersChanged -= ApplyPassives;
+    }
+
+    void ApplyPassives() => SpeedMultiplier = inventory.PlayerModifiers.moveSpeedMult;
 
     void Update()
     {

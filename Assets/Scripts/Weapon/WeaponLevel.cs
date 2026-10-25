@@ -1,0 +1,21 @@
+using System;
+using UnityEngine;
+
+// One level's stat block for a weapon. Deliberately generic: `area` and `count`
+// mean different things per weapon (radius vs sweep width; targets vs projectiles),
+// and each Weapon subclass documents its reading.
+[Serializable]
+public struct WeaponLevel
+{
+    public float damage;
+    [Tooltip("Seconds between shots.")]
+    public float interval;
+    [Tooltip("Range / radius / width in px.")]
+    public float area;
+    public int count;
+    public float duration;
+    public float speed;
+    public float knockback;
+
+    [TextArea] public string upgradeText; // copy for the level-up card UI
+}
