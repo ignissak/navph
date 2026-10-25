@@ -108,6 +108,11 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
-# Local-only tests (see docs/claude.md)
+# Local-only tests
 /[Aa]ssets/[Tt]ests/
 /[Aa]ssets/[Tt]ests.meta
+
+PlayerHudBuilder.cs
+PlayerStatsDebug.cs
+/[Aa]ssets/[Ss]cripts/[Gg]ameplay/Navph.Gameplay.asmdef
+/[Aa]ssets/[Ss]cripts/[Gg]ameplay/Navph.Gameplay.asmdef.meta
