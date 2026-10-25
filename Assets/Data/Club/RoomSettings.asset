@@ -23,7 +23,8 @@ MonoBehaviour:
   weightBar: 32
   weightRestroom: 8
   danceMinArea: 6
-  restroomMaxArea: 6
+  restroomMinArea: 9
+  restroomMaxArea: 16
   doorChance: 1
   doorWidth: 3
   minDoorSegment: 5
@@ -31,7 +32,7 @@ MonoBehaviour:
   walkway: 3
   danceMargin: 2
   islandGap: 2
-  maxIslands: 10
+  maxIslands: 16
   maxNooks: 3
   bottleChance: 0.6
   blockRadius: 1

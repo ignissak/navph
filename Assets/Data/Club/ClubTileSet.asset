@@ -23,10 +23,6 @@ MonoBehaviour:
   - {fileID: 1152654390, guid: 5b36cf84227e1ca409c60d37f8fdbdea, type: 3}
   - {fileID: 850009791, guid: 5b36cf84227e1ca409c60d37f8fdbdea, type: 3}
   - {fileID: 1062776186, guid: 5b36cf84227e1ca409c60d37f8fdbdea, type: 3}
-  signs:
-  - {fileID: -4666444999281328181, guid: eab256420bad75b44acc6faafcf3d9a5, type: 3}
-  - {fileID: -6482087168563721393, guid: eab256420bad75b44acc6faafcf3d9a5, type: 3}
-  - {fileID: 5026340614655972597, guid: eab256420bad75b44acc6faafcf3d9a5, type: 3}
   unlit: {fileID: 2100000, guid: 6e7898e3f509cdc4980007de2591b6dd, type: 2}
   wallPieces:
   - {fileID: 2509170919172479021, guid: 6b3e7bacd2cb96040be3f379e8c38e6b, type: 3}
@@ -86,6 +82,12 @@ MonoBehaviour:
   - {fileID: 14568537458772608, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
   - {fileID: 903558339, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
   - {fileID: -864832673, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
+  - {fileID: 235190543, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
+  - {fileID: 12762039, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
+  - {fileID: 2141884148, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
+  - {fileID: 41091528, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
+  - {fileID: -47634907, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
+  - {fileID: 1326209626, guid: bf9eaf6ccab4d1348bd5658453c1c4ff, type: 3}
   rug:
   - {fileID: -4373184736405950995, guid: 9a19630c77ddb3d458fc35008ce7fc88, type: 3}
   - {fileID: -1765134863, guid: 9a19630c77ddb3d458fc35008ce7fc88, type: 3}

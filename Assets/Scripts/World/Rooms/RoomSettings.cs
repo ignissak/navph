@@ -20,7 +20,8 @@ public class RoomSettings : ScriptableObject
     public float weightBar = 32f;
     public float weightRestroom = 8f;
     public int danceMinArea = 6;         // smallest dance-floor room, in cells
-    public int restroomMaxArea = 6;      // largest restroom, in cells
+    public int restroomMinArea = 9;      // a washroom needs space: 3 x 3 cells at least
+    public int restroomMaxArea = 16;     // largest restroom, in cells
 
     [Header("Joins")]
     [Range(0f, 1f)] public float doorChance = 1f;      // every join is a wall with a door; lower values leave some joins open
@@ -32,7 +33,7 @@ public class RoomSettings : ScriptableObject
     public int walkway = 3;              // walkway width around fixtures and the dance floor
     public int danceMargin = 2;          // free tiles between the dance floor and a wall without tables
     public int islandGap = 2;            // free tiles around an island or nook
-    public int maxIslands = 10;
+    public int maxIslands = 16;          // most table groups in one room
     public int maxNooks = 3;
     [Range(0f, 1f)] public float bottleChance = 0.6f;
 

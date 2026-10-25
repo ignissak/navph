@@ -34,6 +34,14 @@ public class RoomLayout
 
     public int NewGroup() => nextGroup++;
 
+    // Is the tile on the dance floor or within `distance` tiles of it?
+    public bool NearDanceFloor(int x, int y, int distance)
+    {
+        foreach (var p in props)
+            if (p.kind == PropKind.DanceFloor && x >= p.x - distance && x < p.x + p.w + distance && y >= p.y - distance && y < p.y + p.h + distance) return true;
+        return false;
+    }
+
     public bool OnDanceFloor(int x, int y)
     {
         foreach (var p in props)
@@ -97,7 +105,7 @@ public class RoomLayout
             for (int y = p.y; y < p.y + p.h; y++)
             {
                 if (!InRoom(x, y)) continue;
-                if (p.kind != PropKind.DanceFloor && p.kind != PropKind.BoostSpot && p.kind != PropKind.Rug && p.kind != PropKind.Sign && p.kind != PropKind.DiscoBall) occupied[x, y] = true;
+                if (p.kind != PropKind.DanceFloor && p.kind != PropKind.BoostSpot && p.kind != PropKind.Rug && p.kind != PropKind.DiscoBall) occupied[x, y] = true;
                 if (p.solid) { solid[x, y] = true; solidGroup[x, y] = p.group; }
             }
     }
@@ -151,7 +159,14 @@ public class RoomLayout
                     if (Walkable(nx, ny) && !seen[nx, ny]) { seen[nx, ny] = true; stack.Push(nx * height + ny); }
                 }
             }
-            if (reached != total) v.Add($"{total - reached} walkable tiles are cut off");
+            if (reached != total)
+            {
+                string where = "";
+                for (int x = 0; x < width && where == ""; x++)
+                    for (int y = 0; y < height && where == ""; y++)
+                        if (Walkable(x, y) && !seen[x, y]) where = $" first at {x},{y}";
+                v.Add($"{total - reached} walkable tiles are cut off{where} (room {width}x{height})");
+            }
 
             foreach (var o in openings)
             {

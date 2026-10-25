@@ -35,7 +35,7 @@ public class ClubWorld
     {
         float dance = r.Area >= s.danceMinArea ? s.weightDance : 0f;
         float bar = s.weightBar;
-        float restroom = r.Area <= s.restroomMaxArea ? s.weightRestroom : 0f;
+        float restroom = r.Area >= s.restroomMinArea && r.Area <= s.restroomMaxArea ? s.weightRestroom : 0f;
 
         var rng = new RoomRandom(RoomRandom.Hash(r.cellX, r.cellY, s.worldSeed ^ 0x7001));
         float pick = rng.Value() * (dance + bar + restroom);
