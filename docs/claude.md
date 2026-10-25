@@ -11,3 +11,8 @@
 
 - Match the style of the existing code in the repo. Keep comments short and only where a human would write them.
 - Do not add generated scaffolding, helper docs, reports or changelogs unless asked.
+
+# Feature creation
+
+- Always create a new branch per new feature or bugfix. Name it after the feature or bugfix, e.g. `feature/ai-assistant` or `bugfix/ai-assistant`.
+- Always test and create a new featrue in separate scene in unity
