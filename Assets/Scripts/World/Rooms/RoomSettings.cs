@@ -23,7 +23,7 @@ public class RoomSettings : ScriptableObject
     public int restroomMaxArea = 6;      // largest restroom, in cells
 
     [Header("Joins")]
-    [Range(0f, 1f)] public float doorChance = 0.33f;   // otherwise the join is open
+    [Range(0f, 1f)] public float doorChance = 1f;      // every join is a wall with a door; lower values leave some joins open
     public int doorWidth = 3;
     public int minDoorSegment = 5;       // shorter shared edges stay open
 

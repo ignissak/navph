@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 
-// Places furniture like a real bar would: tables and stools along the walls, a dance floor in the middle,
-// a counter with bottles and stools, toilets in a row. Then free-standing islands and corner nooks
-// for movement. Every layout is checked, a failing one is rolled again with the next seed.
+// Places furniture like a real bar would: tables and stools along the walls, a dance floor with a DJ booth,
+// a counter with bottles, a jukebox and barrels, toilets and sinks in rows, plants in the corners. Then
+// free-standing islands and corner nooks for movement. Every layout is checked, a failing one is rolled
+// again with the next seed.
 public static class RoomLayoutGenerator
 {
     const int Attempts = 7;   // the last one has no free-standing furniture
@@ -33,6 +34,7 @@ public static class RoomLayoutGenerator
             case RoomType.Bar: BuildBar(layout, ref rng, s); break;
             default: BuildRestroom(layout, ref rng, s); break;
         }
+        AddPlants(layout, ref rng);
         if (freeStanding && type != RoomType.Restroom) AddFreeStanding(layout, ref rng, s);
         if (type == RoomType.Restroom) AddBoostSpot(layout);
         return layout;
@@ -41,15 +43,16 @@ public static class RoomLayoutGenerator
     static Side Opposite(Side side) =>
         side == Side.Left ? Side.Right : side == Side.Right ? Side.Left : side == Side.Bottom ? Side.Top : Side.Bottom;
 
-    // The side with the fewest door or open-edge tiles in its first rows; ties go to the longer side
+    // The side with the fewest door tiles in its first rows among the allowed ones; ties go to the longer side
     // when asked, otherwise to a random one.
-    static Side ChooseSide(RoomLayout L, ref RoomRandom rng, RoomSettings s, bool preferLong)
+    static Side ChooseSide(RoomLayout L, ref RoomRandom rng, RoomSettings s, bool preferLong, params Side[] excluded)
     {
         var sides = new[] { Side.Left, Side.Right, Side.Bottom, Side.Top };
         int bestPenalty = int.MaxValue, bestLength = -1;
         var best = new List<Side>(4);
         foreach (var side in sides)
         {
+            if (System.Array.IndexOf(excluded, side) >= 0) continue;
             int penalty = 0, len = L.AxisLength(side);
             for (int a = 0; a < len; a++)
                 for (int d = 0; d < s.bandDepth; d++)
@@ -66,8 +69,11 @@ public static class RoomLayoutGenerator
             else if (penalty == bestPenalty && (!preferLong || len == bestLength))
                 best.Add(side);
         }
-        return best[rng.Range(0, best.Count)];
+        return best.Count > 0 ? best[rng.Range(0, best.Count)] : Side.Left;
     }
+
+    static void Add(RoomLayout L, PropKind kind, int x, int y, bool solid, int variant = 0) =>
+        L.Add(new Prop { kind = kind, x = x, y = y, w = 1, h = 1, solid = solid, variant = variant });
 
     // A table with a stool in front of it every 3 tiles along a wall.
     static void AddTableRow(RoomLayout L, ref RoomRandom rng, Side side)
@@ -78,9 +84,18 @@ public static class RoomLayoutGenerator
             L.Tile(side, a, 0, out int tx, out int ty);
             L.Tile(side, a, 1, out int sx, out int sy);
             if (!L.Free(tx, ty) || !L.Free(sx, sy)) continue;
-            L.Add(new Prop { kind = PropKind.Table, x = tx, y = ty, w = 1, h = 1, solid = true, variant = rng.Range(0, 4) });
-            L.Add(new Prop { kind = PropKind.Stool, x = sx, y = sy, w = 1, h = 1, variant = rng.Range(0, 4) });
+            Add(L, PropKind.Table, tx, ty, true, rng.Range(0, 4));
+            Add(L, PropKind.Stool, sx, sy, false, rng.Range(0, 4));
         }
+    }
+
+    // A plant in some of the four corners of the room.
+    static void AddPlants(RoomLayout L, ref RoomRandom rng)
+    {
+        int[,] corners = { { 1, 1 }, { 1, L.height - 1 }, { L.width - 1, 1 }, { L.width - 1, L.height - 1 } };
+        for (int i = 0; i < 4; i++)
+            if (rng.Chance(0.7f) && L.Free(corners[i, 0], corners[i, 1]))
+                Add(L, PropKind.Plant, corners[i, 0], corners[i, 1], true);
     }
 
     static void BuildDance(RoomLayout L, ref RoomRandom rng, RoomSettings s)
@@ -89,22 +104,56 @@ public static class RoomLayoutGenerator
         AddTableRow(L, ref rng, first);
 
         // A big room gets tables along the opposite wall too.
-        bool big = L.width * L.height >= 9 * s.cellTiles * s.cellTiles;   // 3 x 3 cells or more
+        bool big = L.width >= 3 * s.cellTiles && L.height >= 3 * s.cellTiles;   // at least 3 cells in both directions
         Side second = Opposite(first);
         if (big) AddTableRow(L, ref rng, second);
 
-        // The dance floor keeps a walkway to every wall, and two more tiles on the table sides.
+        // The DJ booth stands against a wall without tables, with a speaker at each end. The dance floor
+        // matters more, so the booth is only built when the floor still fits next to it.
+        bool booth = false;
+        Side djSide = big ? ChooseSide(L, ref rng, s, true, first, second) : ChooseSide(L, ref rng, s, true, first);
+        int len = L.AxisLength(djSide), mid = len / 2;
+
+        // The dance floor keeps a walkway to every wall, and two more tiles on the table and booth sides.
         int m = s.danceMargin;
-        int Margin(Side side) => m + (side == first || (big && side == second) ? 2 : 0);
-        int minX = 1 + Margin(Side.Left), maxX = L.width - 1 - Margin(Side.Right);
-        int minY = 1 + Margin(Side.Bottom), maxY = L.height - 1 - Margin(Side.Top);
-        if (maxX - minX + 1 >= 3 && maxY - minY + 1 >= 3)
+        int Margin(Side side, bool withBooth) => m + (side == first || (big && side == second) || (withBooth && side == djSide) ? 2 : 0);
+        bool FloorFits(bool withBooth) =>
+            L.width - 1 - Margin(Side.Left, withBooth) - Margin(Side.Right, withBooth) >= 3 &&
+            L.height - 1 - Margin(Side.Bottom, withBooth) - Margin(Side.Top, withBooth) >= 3;
+
+        if (len >= 10 && FloorFits(true))
+        {
+            bool fits = true;
+            for (int a = mid - 2; a <= mid + 2 && fits; a++)
             {
-                L.Add(new Prop { kind = PropKind.DanceFloor, x = minX, y = minY, w = maxX - minX + 1, h = maxY - minY + 1 });
-                // a disco ball over the middle and a neon sign over the top edge of the floor
-                L.Add(new Prop { kind = PropKind.DiscoBall, x = (minX + maxX) / 2, y = (minY + maxY) / 2, w = 1, h = 1 });
-                L.Add(new Prop { kind = PropKind.Sign, x = (minX + maxX) / 2, y = maxY + 1, w = 1, h = 1, variant = 1 });
+                L.Tile(djSide, a, 0, out int x, out int y);
+                fits = L.Free(x, y);
             }
+            if (fits)
+            {
+                for (int i = -1; i <= 1; i++)
+                {
+                    L.Tile(djSide, mid + i, 0, out int x, out int y);
+                    Add(L, PropKind.DjBooth, x, y, true, i + 1);
+                }
+                foreach (int a in new[] { mid - 2, mid + 2 })
+                {
+                    L.Tile(djSide, a, 0, out int x, out int y);
+                    Add(L, PropKind.Speaker, x, y, true);
+                }
+                booth = true;
+            }
+        }
+
+        int minX = 1 + Margin(Side.Left, booth), maxX = L.width - 1 - Margin(Side.Right, booth);
+        int minY = 1 + Margin(Side.Bottom, booth), maxY = L.height - 1 - Margin(Side.Top, booth);
+        if (maxX - minX + 1 >= 3 && maxY - minY + 1 >= 3)
+        {
+            L.Add(new Prop { kind = PropKind.DanceFloor, x = minX, y = minY, w = maxX - minX + 1, h = maxY - minY + 1 });
+            // a disco ball over the middle and a neon sign over the top edge of the floor
+            L.Add(new Prop { kind = PropKind.DiscoBall, x = (minX + maxX) / 2, y = (minY + maxY) / 2, w = 1, h = 1 });
+            L.Add(new Prop { kind = PropKind.Sign, x = (minX + maxX) / 2, y = maxY + 1, w = 1, h = 1, variant = 1 });
+        }
     }
 
     static void BuildBar(RoomLayout L, ref RoomRandom rng, RoomSettings s)
@@ -122,20 +171,30 @@ public static class RoomLayoutGenerator
             {
                 L.Tile(side, start + i, 0, out int x, out int y);
                 int piece = i == 0 ? 0 : i == n - 1 ? 2 : 1;
-                if (i == n / 2) L.Add(new Prop { kind = PropKind.Sign, x = x, y = y, w = 1, h = 1, variant = 0 });
-                L.Add(new Prop { kind = PropKind.Counter, x = x, y = y, w = 1, h = 1, solid = true, variant = piece });
-                if (rng.Chance(s.bottleChance))
-                    L.Add(new Prop { kind = PropKind.Bottle, x = x, y = y, w = 1, h = 1, variant = rng.Range(0, 3) });
+                Add(L, PropKind.Counter, x, y, true, piece);
+                if (rng.Chance(s.bottleChance)) Add(L, PropKind.Bottle, x, y, false, rng.Range(0, 3));
+                if (i == n / 2) Add(L, PropKind.Sign, x, y, false, 0);
                 if (i % 2 == 0)
                 {
                     L.Tile(side, start + i, 1, out int sx, out int sy);
-                    L.Add(new Prop { kind = PropKind.Stool, x = sx, y = sy, w = 1, h = 1, variant = rng.Range(0, 4) });
+                    Add(L, PropKind.Stool, sx, sy, false, rng.Range(0, 4));
                 }
+            }
+            // a barrel at each end of the counter
+            foreach (int a in new[] { start - 1, start + n })
+            {
+                L.Tile(side, a, 0, out int bx, out int by);
+                if (L.Free(bx, by)) Add(L, PropKind.Barrel, bx, by, true);
             }
             break;
         }
 
-        // Tables along the wall opposite the counter when the room is deep enough, and a rug in the middle.
+        // A jukebox on another wall, tables along the wall opposite the counter when the room is deep
+        // enough, and a rug in the middle.
+        Side juke = ChooseSide(L, ref rng, s, false, side);
+        L.Tile(juke, L.AxisLength(juke) / 3, 0, out int jx, out int jy);
+        if (L.Free(jx, jy)) Add(L, PropKind.Jukebox, jx, jy, true);
+
         int depth = side == Side.Left || side == Side.Right ? L.width : L.height;
         if (depth >= 3 * s.cellTiles) AddTableRow(L, ref rng, Opposite(side));
         AddRug(L, ref rng, s);
@@ -165,23 +224,23 @@ public static class RoomLayoutGenerator
 
     static void BuildRestroom(RoomLayout L, ref RoomRandom rng, RoomSettings s)
     {
-        // A row of toilets on a wall, and on the opposite wall too when the room is wide enough.
+        // A row of toilets on a wall, a WC sign over it, and sinks on the opposite wall when the room is wide enough.
         Side side = ChooseSide(L, ref rng, s, false);
-        AddToiletRow(L, ref rng, side);
+        AddRow(L, ref rng, side, PropKind.Toilet);
         L.Tile(side, L.AxisLength(side) / 2, 0, out int wx, out int wy);
-        L.Add(new Prop { kind = PropKind.Sign, x = wx, y = wy, w = 1, h = 1, variant = 2 });   // WC
+        Add(L, PropKind.Sign, wx, wy, false, 2);
         int across = side == Side.Left || side == Side.Right ? L.width : L.height;
-        if (across >= 2 * s.cellTiles) AddToiletRow(L, ref rng, Opposite(side));
+        if (across >= 2 * s.cellTiles) AddRow(L, ref rng, Opposite(side), PropKind.Sink);
     }
 
-    static void AddToiletRow(RoomLayout L, ref RoomRandom rng, Side side)
+    static void AddRow(RoomLayout L, ref RoomRandom rng, Side side, PropKind kind)
     {
         int len = L.AxisLength(side);
         for (int a = 2; a <= len - 3; a += 2)
         {
             L.Tile(side, a, 0, out int x, out int y);
             if (!L.Free(x, y)) continue;
-            L.Add(new Prop { kind = PropKind.Toilet, x = x, y = y, w = 1, h = 1, solid = true, variant = rng.Range(0, 4) });
+            Add(L, kind, x, y, true, rng.Range(0, 4));
         }
     }
 
