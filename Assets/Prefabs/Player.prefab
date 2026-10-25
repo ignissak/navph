@@ -17,6 +17,8 @@ GameObject:
   - component: {fileID: -5553356143377865119}
   - component: {fileID: -5745139472714378565}
   - component: {fileID: 3074092908397999512}
+  - component: {fileID: -1724152829632400719}
+  - component: {fileID: -5665007744373610257}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -242,3 +244,36 @@ MonoBehaviour:
   bgColor: {r: 0.07058824, g: 0.03137255, b: 0.12156863, a: 0.8}
   fillColor: {r: 1, g: 0.18039216, b: 0.5764706, a: 1}
   sortingOrder: 20
+--- !u!114 &-1724152829632400719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7617695888430037667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05137ddc06dc64b4db79f41259f0a32a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VampireDisco.Combat::PlayerInventory
+  activeItemsSlotCount: 4
+  passiveItemsSlotCount: 4
+  weaponRoot: {fileID: 0}
+  weaponPool: []
+  passivePool: []
+  startingOfferCount: 3
+--- !u!114 &-5665007744373610257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7617695888430037667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91ed31e5c6ef5fe4eaaae6411b61b4eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStatsInventoryLink
+  stats: {fileID: -5745139472714378565}
+  inventory: {fileID: -1724152829632400719}
+  itemChoice: {fileID: 0}
