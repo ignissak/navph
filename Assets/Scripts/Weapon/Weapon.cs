@@ -52,6 +52,8 @@ public abstract class Weapon : MonoBehaviour
         if (dt <= 0f) return;
         if (data == null || data.MaxLevel == 0) return;
 
+        OnTick(dt);
+
         if (cooldownRemaining > 0f) cooldownRemaining -= dt;
         if (cooldownRemaining > 0f) return;
 
@@ -63,4 +65,8 @@ public abstract class Weapon : MonoBehaviour
     }
 
     protected abstract void Fire(in WeaponStats stats, float damageMultiplier);
+
+    // Runs every unpaused frame before the cooldown check, for work that spans
+    // frames after a shot (staggered throws). Never called while paused.
+    protected virtual void OnTick(float dt) { }
 }

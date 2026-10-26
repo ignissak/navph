@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponData", menuName = "Vampire Disco/Weapon")]
 public class WeaponDataSO : ScriptableObject
 {
-    public const int LevelCount = 5; // GDD §7
+    public const int DefaultLevelCount = 5; // most GDD §7 weapons; some have more upgrades
 
     [Header("Identity")]
     public string id;
@@ -18,8 +18,8 @@ public class WeaponDataSO : ScriptableObject
     public GameObject weaponPrefab;
 
     [Header("Levels")]
-    [Tooltip("Index 0 is level 1.")]
-    public WeaponLevel[] levels = new WeaponLevel[LevelCount];
+    [Tooltip("Index 0 is level 1. Length is the max level: base + one entry per GDD upgrade.")]
+    public WeaponLevel[] levels = new WeaponLevel[DefaultLevelCount];
 
     public int MaxLevel => levels != null ? levels.Length : 0;
 
@@ -33,8 +33,8 @@ public class WeaponDataSO : ScriptableObject
 
     void OnValidate()
     {
-        if (MaxLevel != LevelCount)
-            Debug.LogWarning($"Weapon '{id}' has {MaxLevel} levels; GDD §7 expects {LevelCount}.", this);
+        if (MaxLevel == 0)
+            Debug.LogWarning($"Weapon '{id}' has no levels; it can never be equipped.", this);
         for (int i = 0; i < MaxLevel; i++)
             if (levels[i].interval <= 0f)
                 Debug.LogWarning($"Weapon '{id}' level {i + 1} has interval <= 0.", this);
