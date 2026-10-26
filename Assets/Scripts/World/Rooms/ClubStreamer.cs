@@ -323,8 +323,11 @@ public class ClubStreamer : MonoBehaviour
             int wy = vertical ? roomY + from + i : roomY;
             int mask = (world.IsWallTile(wx, wy + 1) ? 1 : 0) | (world.IsWallTile(wx + 1, wy) ? 2 : 0)
                      | (world.IsWallTile(wx, wy - 1) ? 4 : 0) | (world.IsWallTile(wx - 1, wy) ? 8 : 0);
+            // A wall has two sides but one look: the bar wins over the restroom, which wins over the dance floor,
+            // so the wall of a bar is brown from both sides and never shows a neighbour's neon.
+            var other = world.TypeOf(world.RoomAtTile(vertical ? wx - 1 : wx, vertical ? wy : wy - 1));
             var piece = view.walls.Get(WallOrder);
-            piece.sr.sprite = tiles.WallPiece(style, mask);
+            piece.sr.sprite = tiles.WallPiece(WallLook(style, other), mask);
             piece.go.transform.position = new Vector3(wx + 0.5f, wy + 0.5f, 0f);
         }
 
@@ -337,6 +340,13 @@ public class ClubStreamer : MonoBehaviour
         body.col.size = size;
         body.col.offset = Vector2.zero;
         body.col.enabled = true;
+    }
+
+    static RoomType WallLook(RoomType a, RoomType b)
+    {
+        if (a == RoomType.Bar || b == RoomType.Bar) return RoomType.Bar;
+        if (a == RoomType.Restroom || b == RoomType.Restroom) return RoomType.Restroom;
+        return RoomType.DanceFloor;
     }
 
     void BuildProp(BlockView view, RoomLayout layout, Prop p, float ox, float oy, RoomRect room)

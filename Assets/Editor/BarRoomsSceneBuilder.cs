@@ -53,7 +53,7 @@ public static class BarRoomsSceneBuilder
         DrawProps($"{SpriteDir}/club_props.png");
 
         tiles.roomFloors = SliceGrid("club_floors", 3, 1).ToArray();
-        tiles.wallPieces = SliceGrid("club_walls", ClubTileSet.WallPiecesPerStyle, 3).ToArray();
+        tiles.wallPieces = SliceGrid("club_walls", ClubTileSet.WallPiecesPerStyle, 3, Cell, Cell, SheetPad).ToArray();
         tiles.discoFloor = SliceGrid("club_disco_floor", 1, 1, 2 * Cell, 2 * Cell)[0];
         tiles.discoFloorB = SliceGrid("club_disco_floor_b", 1, 1, 2 * Cell, 2 * Cell)[0];
         tiles.props = SliceGrid("club_props", 14, 1).ToArray();
@@ -192,6 +192,27 @@ public static class BarRoomsSceneBuilder
         public int pattern;   // 0 bricks, 1 wood planks, 2 square tiles
     }
 
+    // Pieces sit in a sheet with a margin of SheetPad pixels that repeats the edge of each piece. When the view is scaled,
+    // the graphics card may sample a texel beyond the edge of a piece; with the neighbour's pixels there, a coloured line
+    // of the next style would flicker along the edge (the bar walls got a cyan line from the restroom row below them).
+    const int SheetPad = 2;
+
+    static void Extrude(Canvas cv, int ox, int oy)
+    {
+        for (int k = 1; k <= SheetPad; k++)
+            for (int i = 0; i < Cell; i++)
+            {
+                cv.Set(ox - k, oy + i, cv.Get(ox, oy + i));
+                cv.Set(ox + Cell - 1 + k, oy + i, cv.Get(ox + Cell - 1, oy + i));
+            }
+        for (int k = 1; k <= SheetPad; k++)
+            for (int i = -SheetPad; i < Cell + SheetPad; i++)
+            {
+                cv.Set(ox + i, oy - k, cv.Get(ox + i, oy));
+                cv.Set(ox + i, oy + Cell - 1 + k, cv.Get(ox + i, oy + Cell - 1));
+            }
+    }
+
     static void DrawWallSheet(string path)
     {
         var styles = new[]
@@ -200,11 +221,15 @@ public static class BarRoomsSceneBuilder
             new WallStyle { cap = Hex(0x9A6A4A), neon = Hex(0xFFB347), face = Hex(0x4A2A22), joint = Hex(0x5E382C), shadow = Hex(0x1E100C), post = Hex(0xD9A066), pattern = 1 },
             new WallStyle { cap = Hex(0xE8F7FC), neon = Hex(0x19D3F3), face = Hex(0xB4D3E2), joint = Hex(0x8AAEC0), shadow = Hex(0x5C7C8C), post = Hex(0xFFFFFF), pattern = 2 },
         };
-        int pieces = ClubTileSet.WallPiecesPerStyle;
-        var cv = new Canvas(pieces * Cell, 3 * Cell);
+        int pieces = ClubTileSet.WallPiecesPerStyle, pitch = Cell + 2 * SheetPad;
+        var cv = new Canvas(pieces * pitch, 3 * pitch);
         for (int s = 0; s < 3; s++)
             for (int mask = 0; mask < pieces; mask++)
-                DrawWallTile(cv, mask * Cell, s * Cell, styles[s], mask);
+            {
+                int ox = mask * pitch + SheetPad, oy = s * pitch + SheetPad;
+                DrawWallTile(cv, ox, oy, styles[s], mask);
+                Extrude(cv, ox, oy);
+            }
         cv.Save(path);
     }
 
@@ -495,7 +520,7 @@ public static class BarRoomsSceneBuilder
 
     // Imports a sheet of 32 px cells as pixel-art sprites, one sprite per cell, numbered row by row from the top.
     // Sprites that already exist keep their ids, so scenes that use them keep working.
-    static List<Sprite> SliceGrid(string name, int cols, int rows, int cellW = Cell, int cellH = Cell)
+    static List<Sprite> SliceGrid(string name, int cols, int rows, int cellW = Cell, int cellH = Cell, int pad = 0)
     {
         string path = $"{SpriteDir}/{name}.png";
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -527,7 +552,7 @@ public static class BarRoomsSceneBuilder
             rects[i] = new SpriteRect
             {
                 name = spriteName,
-                rect = new Rect(col * cellW, (rows - 1 - row) * cellH, cellW, cellH),
+                rect = new Rect(col * (cellW + 2 * pad) + pad, (rows - 1 - row) * (cellH + 2 * pad) + pad, cellW, cellH),
                 pivot = new Vector2(0.5f, 0.5f),
                 alignment = SpriteAlignment.Center,
                 spriteID = oldIds.TryGetValue(spriteName, out var id) ? id : GUID.Generate()
