@@ -380,7 +380,7 @@ public class ClubStreamer : MonoBehaviour
                 }
                 break;
             case PropKind.Table: Place(view, Pick(tiles.tables, p.variant), cx, cy, PropOrder, true, box, boxOffset); break;
-            case PropKind.Stool: Place(view, Pick(tiles.stools, p.variant), cx, cy, PropOrder, false, Vector2.zero, Vector2.zero); break;
+            case PropKind.Stool: Place(view, Pick(tiles.stools, p.variant), cx, cy, PropOrder, true, new Vector2(0.6f, 0.5f), new Vector2(0f, -0.15f)); break;
             case PropKind.Toilet: Place(view, Pick(tiles.toilets, p.variant), cx, cy, PropOrder, true, box, boxOffset); break;
             case PropKind.Bottle: Place(view, Pick(tiles.bottles, p.variant), cx, cy + 0.12f, PropOrder + 1, false, Vector2.zero, Vector2.zero); break;
             case PropKind.Speaker: Place(view, Pick(tiles.props, 0), cx, cy, PropOrder, true, Vector2.one, Vector2.zero); break;

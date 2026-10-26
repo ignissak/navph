@@ -85,7 +85,7 @@ public static class RoomLayoutGenerator
             L.Tile(side, a, 1, out int sx, out int sy);
             if (!L.Free(tx, ty) || !L.Free(sx, sy)) continue;
             Add(L, PropKind.Table, tx, ty, true, rng.Range(0, 4));
-            Add(L, PropKind.Stool, sx, sy, false, rng.Range(0, 4));
+            Add(L, PropKind.Stool, sx, sy, true, rng.Range(0, 4));
         }
     }
 
@@ -185,7 +185,7 @@ public static class RoomLayoutGenerator
                 if (i % 2 == 0)
                 {
                     L.Tile(side, start + i, 1, out int sx, out int sy);
-                    Add(L, PropKind.Stool, sx, sy, false, rng.Range(0, 4));
+                    Add(L, PropKind.Stool, sx, sy, true, rng.Range(0, 4));
                 }
             }
             // a barrel at each end of the counter
@@ -424,12 +424,13 @@ public static class RoomLayoutGenerator
             bool fits = true;
             for (int c = 0; c < chairX.Count && fits; c++)
                 fits = L.Free(chairX[c], chairY[c]) && !L.NearDanceFloor(chairX[c], chairY[c], 1)
-                       && !NearSolid(L, chairX[c], chairY[c], 1) && !NearOccupied(L, chairX[c], chairY[c], 1);
+                       && !NearSolid(L, chairX[c], chairY[c], s.islandGap) && !NearOccupied(L, chairX[c], chairY[c], s.islandGap);
             if (!fits) continue;
 
-            L.Add(new Prop { kind = PropKind.Table, x = x, y = y, w = 1, h = 1, solid = true, variant = rng.Range(0, 4), group = L.NewGroup() });
+            int group = L.NewGroup();      // the table and its chairs are one island, solid together
+            L.Add(new Prop { kind = PropKind.Table, x = x, y = y, w = 1, h = 1, solid = true, variant = rng.Range(0, 4), group = group });
             for (int c = 0; c < chairX.Count; c++)
-                Add(L, PropKind.Stool, chairX[c], chairY[c], false, rng.Range(0, 4));
+                L.Add(new Prop { kind = PropKind.Stool, x = chairX[c], y = chairY[c], w = 1, h = 1, solid = true, variant = rng.Range(0, 4), group = group });
             placed++;
         }
     }
