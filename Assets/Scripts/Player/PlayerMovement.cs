@@ -33,7 +33,11 @@ public class PlayerMovement : MonoBehaviour, IMovementState
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         inventory = GetComponent<PlayerInventory>();
+        ResolveMove();
+    }
 
+    void ResolveMove()
+    {
         // Fall back to the project-wide actions asset if no reference is assigned.
         if (moveAction != null)
             move = moveAction.action;
@@ -58,6 +62,14 @@ public class PlayerMovement : MonoBehaviour, IMovementState
 
     void Update()
     {
+        // In the first play session after opening the editor the Input System can replace the
+        // project-wide actions after Awake. The old action then has no map and never fires.
+        if (move != null && move.actionMap == null)
+        {
+            ResolveMove();
+            move?.Enable();
+        }
+
         Vector2 input = move != null ? move.ReadValue<Vector2>() : Vector2.zero;
         MoveDir = Vector2.ClampMagnitude(input, 1f);
 
