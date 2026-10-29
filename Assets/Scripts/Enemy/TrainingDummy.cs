@@ -62,4 +62,9 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IKnockbackable
     body.enabled = alive;
     if (sprite != null) sprite.enabled = alive;
   }
+
+    public void TakeDamage(DamageInfo info)
+    {
+        throw new System.NotImplementedException();
+    }
 }

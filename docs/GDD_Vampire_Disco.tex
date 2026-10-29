@@ -161,10 +161,38 @@ Upír v disco štýle (šaty z 70. rokov, plášť, slnečné okuliare), sprite 
   \item 100 HP, rýchlosť pohybu 100 px/s.
   \item HP sa neregenerujú samy, liečenie prináša iba pasívny predmet Mocktail.
   \item Beh začína so základnou zbraňou Parketový kolík a jednou zbraňou zvolenou z dvoch náhodných.
+  \item Hráč ovláda jedinú pevnú postavu (avatar). Vzhľad ani štatistiky sa neprispôsobujú.
+\end{itemize}
+
+\subsection{Svet a lokácie}
+Hra má jednu lokáciu, podzemný disco klub, a jeden level, ktorý hráč opakuje v každom behu. Mapa je nekonečná a skladá sa z dlaždíc.
+
+\begin{itemize}
+  \item \textbf{Statické objekty:} dlaždice parketu (priechodné) a nepriechodné prekážky, napríklad stĺpy, stoly a reproduktory. Prekážky blokujú pohyb hráča aj nepriateľov a rozmiestňujú sa tak, aby bol hráč vždy dosiahnuteľný.
+  \item \textbf{Dynamické objekty:} nepriatelia, projektily, zóny poškodenia (sklo, jed) a stacionárny reproduktor z evolúcie Boom Boxu.
+  \item \textbf{Pickupy:} XP gemy, ktoré po sebe zanechávajú zabití nepriatelia.
+  \item \textbf{NPC a príbeh:} hra nemá NPC ani rozvetvený príbeh. Príbeh tvorí premisa a humor v popisoch nepriateľov.
 \end{itemize}
 
 % ============================================================ 3
 \section{Mechaniky}
+
+\subsection{Hráčove akcie a výzvy}
+Čo hráč robí (verbs):
+\begin{itemize}
+  \item \textbf{Pohybuje sa} po mape a \textbf{vyhýba sa} nepriateľom a ich útokom.
+  \item \textbf{Zbiera} XP gemy.
+  \item \textbf{Vyberá} vylepšenia pri level-upe.
+  \item \textbf{Zadáva combo} šípkami pri útoku zbrane.
+  \item \textbf{Prežíva} vlny a porazí bossov.
+\end{itemize}
+Výzvy, ktoré hráč rieši:
+\begin{itemize}
+  \item Udržať sa nažive v húfe nepriateľov a pritom čítať nebezpečenstvá na preplnenej obrazovke.
+  \item Poskladať build zo štyroch aktívnych a štyroch pasívnych slotov tak, aby sa dali odomknúť evolúcie.
+  \item Zvládať pohyb a combo zároveň.
+  \item Prekonať bossov, ktorí vyžadujú reakciu na predznamenané útoky.
+\end{itemize}
 
 \subsection{Ovládanie}
 \obrazok[0.62]{p08_0_1138x454.png}{Schéma ovládania – pohyb (WASD) a quick-time ovládanie (šípky).}
@@ -178,7 +206,7 @@ Potvrdenie / výber & Enter / Medzerník & Výber upgradu a navigácia v menu \\
 \bottomrule
 \end{tabularx}
 
-Zbrane útočia automaticky, šípky slúžia výhradne na combo systém.
+Zbrane útočia automaticky, šípky slúžia výhradne na combo systém. Pri gamepade sa pohybuje ľavou páčkou a combo sa zadáva smerovým krížom.
 
 \subsection{Combo systém}
 \begin{itemize}
@@ -388,6 +416,8 @@ Po zásahu má hráč 0,5 s nezraniteľnosti, aby ho húf nezabil za zlomok seku
 Hlavná postava & 32$\times$32 px \\
 Nepriatelia & 32$\times$32 px (bossovia 64$\times$64 px) \\
 Animácia pohybu & Jednosmerný pohyb (doprava), v prípade potreby sa zrkadlí \\
+Animácie postavy a nepriateľov & Chôdza (4 snímky), zásah (1 snímka s bielym zábleskom), smrť (4 snímky) \\
+Animácie útokov & Každá zbraň má vlastný efekt útoku, 3 až 6 snímok \\
 Predmety & 16$\times$16 px \\
 Tileset & 16$\times$16 px \\
 \bottomrule
@@ -422,6 +452,15 @@ Spoločné pravidlá: 2D retro pixel art, tematika diskotéky a tanca, výrazné
 \obrazok[0.8]{p16_0_1024x559.png}{Wireframe rozloženia HUD.}
 \obrazok[0.8]{p16_1_1024x559.png}{Cieľová farebnosť HUD a čísel poškodenia.}
 
+\subsection{Pracovný postup a limity}
+\begin{itemize}
+  \item Sprity sa kreslia v pôvodnej veľkosti (bez škálovania), bez vyhladzovania hrán a s paletou z tejto kapitoly.
+  \item Každý sprite sa ukladá ako samostatný súbor PNG alebo ako sprite sheet so snímkami rovnakej veľkosti.
+  \item V Unity sa sprity importujú s filtrovaním Point (no filter) a bez kompresie, aby zostali ostré.
+  \item Nástroj na kreslenie si volí grafik, dôležité je dodržať rozmery a paletu.
+  \item Limit: počet farieb v jednom sprite je obmedzený paletou, aby bola hra vizuálne jednotná aj pri veľkom počte efektov.
+\end{itemize}
+
 % ============================================================ 6
 \section{Obrazovky, UI a HUD}
 
@@ -437,6 +476,36 @@ Koniec behu & Výhra / prehra, skóre, dosiahnutá vlna, level, čas, tlačidlá
 Nastavenia & Hlasitosť hudby a efektov, režim okna, znížiť blikanie, klávesové skratky \\
 \bottomrule
 \end{tabularx}
+
+\subsubsection{Screenflow}
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[
+  sc/.style={draw=muted,line width=0.4pt,rounded corners=1pt,align=center,font=\small,minimum height=8mm,minimum width=24mm},
+  arr/.style={-{Stealth[length=1.8mm]},color=muted,line width=0.4pt},
+  barr/.style={{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]},color=muted,line width=0.4pt},
+  lab/.style={font=\footnotesize,text=muted}]
+\node[sc] (menu) at (0,0) {Hlavné menu};
+\node[sc] (vyber) at (3.7,0) {Výber zbrane};
+\node[sc] (hra) at (7.4,0) {Hra (HUD)};
+\node[sc] (koniec) at (11.1,0) {Koniec behu};
+\node[sc] (nast) at (0,-1.9) {Nastavenia};
+\node[sc] (zbierka) at (3.7,-1.9) {Zbierka};
+\node[sc] (lvl) at (6.7,-1.9) {Level-up};
+\node[sc] (pauza) at (9.9,-1.9) {Pauza};
+\draw[arr] (menu)--(vyber);
+\draw[arr] (vyber)--(hra);
+\draw[arr] (hra)--(koniec);
+\draw[arr] (menu)--(nast);
+\draw[arr] (menu.south east)--(zbierka.north west);
+\draw[barr] (hra.south west)--(lvl.north east);
+\draw[barr] (hra.south east)--(pauza.north west);
+\draw[arr,color=accent] (koniec.north) -- ++(0,0.7) -| (vyber.north);
+\node[lab] at (7.4,0.85) {Znova};
+\draw[arr] ([xshift=4mm]koniec.north) -- ++(0,1.3) -| (menu.north);
+\node[lab] at (3.7,1.55) {Menu};
+\end{tikzpicture}
+\caption{Prechody medzi obrazovkami. Nastavenia sú dostupné aj z pauzy.}
+\end{figure}
 
 \subsection{HUD počas hry}
 \begin{itemize}
@@ -583,8 +652,9 @@ Mocktail & 3 & 30~\% HP & Pri level-upe obnoví 10 / 20 / 30~\% maximálnych HP 
 
 \subsection{Technické požiadavky}
 \begin{itemize}
-  \item Herný engine: Unity.
+  \item Herný engine: Unity. Dôvody: výborná podpora 2D (Tilemap, Pixel Perfect Camera), ScriptableObject dáta, export na všetky cieľové platformy a práca v engine, ktorý tím už pozná. Godot by bol ľahší, no nepoznáme ho, a vlastný engine by pri tomto rozsahu zabral čas určený na hru.
   \item Cieľové platformy: Windows (primárna), macOS a Linux.
+  \item Odporúčaný hardvér (návrh): Windows 10, štvorjadrový procesor, 8 GB RAM, integrovaná grafika s podporou OpenGL 3.3 a 500 MB voľného miesta.
   \item Cieľový výkon: 60 FPS a minimálne 300 aktívnych nepriateľov, object pooling pre projektily, gemy a čísla poškodenia.
   \item Dáta (zbrane, nepriatelia, vlny, upgrady) sú uložené ako externé dátové súbory (ScriptableObject), ktoré tvoria knižnicu predmetov z high-level breakdownu.
   \item Ukladanie: najlepšie skóre a nastavenia (lokálny súbor).
@@ -645,5 +715,17 @@ Odomykanie zbraní a postáv medzi behmi. Vyžaduje ukladanie postupu, ďalšie 
   \item Majú sa hodnoty bonusov za skóre (bossovia, zostávajúce HP) a násobič vlny nastaviť pri prvom playteste?
   \item Pre finálnu hru sú potrebné vlastné assety, pretože referenčné obrázky z internetu majú rôzne licencie.
 \end{enumerate}
+
+% ============================================================ 13
+\section{História verzií}
+Dokument je živý. Pri každej zmene dizajnu sa aktualizuje a slúži ako zdroj pravdy pre celý tím.
+
+\begin{tabularx}{\textwidth}{@{}L{1.6cm}L{3cm}X@{}}
+\toprule \thead{Verzia} & \thead{Dátum} & \thead{Zmeny} \\ \midrule
+0.1 & pôvodný GDD & Prvý návrh hry, zbraní a nepriateľov. \\
+0.2 & 21. 10. 2026 & Prepracovaná a doplnená verzia (svet, štatistiky, vlny, UI, audio, roadmapa) s komentármi tímu. \\
+1.0 & 29. 10. 2026 & Revízia podľa komentárov: odstránené mechaniky rytmu, doplnené combá, evolúcie, vzorec poškodenia, spawning, Endless režim, rozšírený obsah zbraní, predmetov a nepriateľov. \\
+\bottomrule
+\end{tabularx}
 
 \end{document}
