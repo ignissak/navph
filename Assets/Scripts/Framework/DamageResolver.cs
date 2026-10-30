@@ -10,7 +10,7 @@ public static class DamageResolver
 
     IDamageable damageable = target.GetComponent<IDamageable>();
     if (damageable == null) return false;
-    damageable.TakeDamage(damage);
+    damageable.TakeDamage(new DamageInfo(damage));
 
     if (knockback != 0f && target.TryGetComponent(out IKnockbackable knockbackable))
     {

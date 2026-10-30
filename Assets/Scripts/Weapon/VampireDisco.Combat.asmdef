@@ -1,7 +1,9 @@
 {
     "name": "VampireDisco.Combat",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "Navph.Gameplay"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -26,12 +26,12 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IKnockbackable
     hp = maxHp;
   }
 
-  public void TakeDamage(float amount)
+  public void TakeDamage(DamageInfo info)
   {
     if (hp <= 0f) return;
     HitCount++;
-    DamageTaken += amount;
-    hp -= amount;
+    DamageTaken += info.Amount;
+    hp -= info.Amount;
     flashTimer = 0.1f;
     if (hp <= 0f) SetAlive(false);
   }
@@ -62,9 +62,4 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IKnockbackable
     body.enabled = alive;
     if (sprite != null) sprite.enabled = alive;
   }
-
-    public void TakeDamage(DamageInfo info)
-    {
-        throw new System.NotImplementedException();
-    }
 }
