@@ -83,6 +83,10 @@
   \includegraphics[width=#1\textwidth]{img/#2}
   \caption{#3}\end{figure}}
 
+\newcommand{\ik}[1]{\raisebox{-0.28em}{\includegraphics[height=1.35em]{img/ikony/#1.png}}\hspace{0.45em}}
+
+\newcommand{\insp}[2]{\par\begin{center}\includegraphics[height=3.4cm]{img/insp/#1}\\[0.2em]{\footnotesize\itshape\color{muted}Inšpirácia (#2, Wikimedia Commons)}\end{center}}
+
 \begin{document}
 
 % ------------------------------------------------------------ titulka
@@ -95,7 +99,7 @@
 {\large\color{muted}Action \,/\, Roguelike \,/\, Bullet hell}\par
 \vfill
 {\large Alžbeta Žiarovská \,·\, Patrik Boržík \,·\, Jakub Bordáš \,·\, Marek Šebesta}\par\vspace{0.4em}
-{\color{muted}Predmet NAVPH \,·\, verzia 1.0 \,·\, 29. 10. 2026}
+{\color{muted}Predmet NAVPH \,·\, verzia 1.2 \,·\, 3. 11. 2026}
 \end{titlepage}
 
 \tableofcontents
@@ -111,7 +115,7 @@ Hráč riadi upíra uväzneného v diskotéke plnej tancujúcich nemŕtvych. Po�
 
 Hra cielene pracuje s dopamínovou spätnou väzbou. Hlavná postava stojí vo veľmi farebnom prostredí, ktoré kontrastuje s vizuálne zvýraznenými číslami poškodenia, životov a levelov.
 
-\obrazok[0.26]{p04_0_1152x2048.png}{Mood board – inšpirácia vizuálom.}
+\obrazok[0.45]{p04_0_1152x2048.png}{Mood board – inšpirácia vizuálom.}
 
 \subsection{Základné informácie}
 \begin{tabularx}{\textwidth}{@{}L{3.6cm}X@{}}
@@ -147,7 +151,7 @@ Ovládanie & Klávesnica (WASD + šípky), voliteľne gamepad \\
 \subsection{Cieľová skupina}
 Cieľovou skupinou sú ľudia do 26 rokov, ktorí hľadajú stimuláciu pre svoj mozog poznačený moderným a rýchlym spôsobom života. Hra je určená pre príležitostných aj pravidelných hráčov žánru survivor-like; krátke behy (približne 15 minút) umožňujú hrať ju aj „medzi inými činnosťami“. Odporúčané PEGI hodnotenie je 12 (fantasy násilie bez krvi, tematika alkoholu iba v humornej forme).
 
-\obrazok[0.4]{p06_0_480x270.png}{Cieľová skupina – rýchle, farebné a dopamínové zážitky.}
+\obrazok[0.8]{p06_0_480x270.png}{Cieľová skupina – rýchle, farebné a dopamínové zážitky.}
 
 % ============================================================ 2
 \section{Svet a postava}
@@ -159,13 +163,13 @@ Upír sa zobudí v podzemnom disco klube, kde práve prebieha nekonečná párty
 Upír v disco štýle (šaty z 70. rokov, plášť, slnečné okuliare), sprite 32$\times$32 px.
 \begin{itemize}
   \item 100 HP, rýchlosť pohybu 100 px/s.
-  \item HP sa neregenerujú samy, liečenie prináša iba pasívny predmet Mocktail.
+  \item HP sa neregenerujú samy, liečenie prinášajú iba pasívne predmety Mocktail a Glow stick náramok.
   \item Beh začína so základnou zbraňou Parketový kolík a jednou zbraňou zvolenou z dvoch náhodných.
   \item Hráč ovláda jedinú pevnú postavu (avatar). Vzhľad ani štatistiky sa neprispôsobujú.
 \end{itemize}
 
 \subsection{Svet a lokácie}
-Hra má jednu lokáciu, podzemný disco klub, a jeden level, ktorý hráč opakuje v každom behu. Mapa je nekonečná a skladá sa z dlaždíc.
+Hra má jednu lokáciu, podzemný disco klub, a jeden level, ktorý hráč opakuje v každom behu. Mapa je nekonečná a skladá sa z dlaždíc, ktoré sa generujú náhodne (pseudo-procedurálne) okolo hráča. Mapa a kolízie musia zaručiť, že k hráčovi vždy existuje cesta, aby hru nerozbilo miesto, kam sa nepriatelia nedokážu dostať.
 
 \begin{itemize}
   \item \textbf{Statické objekty:} dlaždice parketu (priechodné) a nepriechodné prekážky, napríklad stĺpy, stoly a reproduktory. Prekážky blokujú pohyb hráča aj nepriateľov a rozmiestňujú sa tak, aby bol hráč vždy dosiahnuteľný.
@@ -206,7 +210,7 @@ Potvrdenie / výber & Enter / Medzerník & Výber upgradu a navigácia v menu \\
 \bottomrule
 \end{tabularx}
 
-Zbrane útočia automaticky, šípky slúžia výhradne na combo systém. Pri gamepade sa pohybuje ľavou páčkou a combo sa zadáva smerovým krížom.
+Zbrane útočia automaticky, šípky slúžia výhradne na combo systém. Pri gamepade sa pohybuje ľavou páčkou a combo sa zadáva pravou páčkou.
 
 \subsection{Combo systém}
 \begin{itemize}
@@ -216,6 +220,7 @@ Zbrane útočia automaticky, šípky slúžia výhradne na combo systém. Pri ga
   \item Okná jednotlivých zbraní sa môžu prekrývať. Vyhodnotí sa combo, ktoré hráč dokončí ako prvé.
 \end{itemize}
 
+\begin{center}
 \begin{tabular}{@{}L{4.2cm}L{3.4cm}@{}}
 \toprule \thead{Zbraň} & \thead{Combo} \\ \midrule
 Parketový kolík & \U\;\U\;\Rt \\
@@ -225,8 +230,10 @@ Broom & \Lf\;\Lf\;\Rt \\
 Guitar & \U\;\D\;\U \\
 Disco Ball & \Rt\;\D\;\Lf \\
 CD & \U\;\Rt\;\D \\
+Trblietky & \Rt\;\Rt\;\U \\
 \bottomrule
 \end{tabular}
+\end{center}
 
 \subsection{Kamera}
 \begin{itemize}
@@ -375,36 +382,8 @@ Po zásahu má hráč 0,5 s nezraniteľnosti, aby ho húf nezabil za zlomok seku
   \item \textbf{Výhra:} hráč prežije 30 vĺn a porazí poslednú bosska. Klub sa zaleje svetlom a upír uteká.
   \item \textbf{Endless režim:} po výhre môže hráč voliteľne pokračovať. Vlny sa ďalej škálujú, bossovia sa opakujú po desiatich vlnách a beh končí smrťou hráča.
   \item \textbf{Prehra:} HP hráča klesnú na 0. Behom sa nedá pokračovať (permadeath v rámci runu).
-  \item \textbf{Skóre:} počet zabitých nepriateľov $\times$ násobič vlny + bonus za bossov + bonus za zostávajúce HP pri výhre. Počíta sa rovnako v oboch režimoch a do tabuľky najlepších skóre sa zapisuje aj informácia, či bolo dosiahnuté v Endless režime. Presné hodnoty bonusov sa ladia pri testovaní.
+  \item \textbf{Skóre:} hráč získava body za zabitých nepriateľov a bossov a za úspešné dokončenie behu. Skóre sa počíta rovnako v oboch režimoch a do tabuľky najlepších skóre sa zapisuje aj informácia, či bolo dosiahnuté v Endless režime. Presný vzorec a hodnoty sa definujú počas implementácie, po dokončení systému škálovania a hodnôt vo finálnej podobe.
   \item Obrazovka konca behu zobrazí skóre, dosiahnutú vlnu, level a čas. Najlepšie skóre sa ukladá lokálne.
-\end{itemize}
-
-% ============================================================ 4
-\section{High-level breakdown a constraints}
-
-\subsection{High-level breakdown}
-\begin{itemize}
-  \item Náhodné generovanie dlaždíc (pseudo-procedurálne).
-  \item Prirodzené spawnovanie nepriateľov a ich správanie.
-  \item Inventár s obmedzeným počtom slotov.
-  \item Experience points a leveling, ktorých zvyšovanie zvyšuje štatistiky a levely predmetov.
-  \item Aktívne predmety (zbrane) s poškodzujúcimi schopnosťami.
-  \item Pasívne predmety zlepšujúce aktívne predmety alebo štatistiky.
-  \item Vizuálna reprezentácia číselného systému (liečenie, poškodenie, posilnenie) pomocou veľkosti, farby a kombinácie piktogramov a textov.
-  \item Knižnica obsahujúca predmety, upgrady a nepriateľov.
-  \item Systém vĺn nepriateľov (wave director).
-  \item Bossovia na konci každej desiatej vlny, ktorí majú špeciálne schopnosti (predznamenané útoky, charge, zóny poškodenia).
-  \item Combo systém, ktorý po správnom zadaní spôsobí kritický útok danej zbrane.
-  \item Pohyb na WASD a combo na šípkach.
-\end{itemize}
-
-\subsection{Constraints}
-\begin{itemize}
-  \item Silnejšie útoky sa vykonávajú pomocou špecifických sledov inputov.
-  \item Hra nesmie byť rozbitá tým, že hráč nájde miesto, kde k nemu nepriatelia nedokážu prísť (mapa a kolízie musia zaručiť dostupnosť hráča).
-  \item Výkon: stabilných 60 FPS pri aspoň 300 súčasných nepriateľoch na priemernom notebooku (object pooling).
-  \item Rozsah: tím štyroch študentov, preto sa obsah (zbrane, nepriatelia) musí dať rozširovať dátovo, nie kódom.
-  \item Pixel art: všetky assety musia dodržať dohodnuté rozmery (pozri kapitolu Art instructions).
 \end{itemize}
 
 % ============================================================ 5
@@ -422,6 +401,10 @@ Predmety & 16$\times$16 px \\
 Tileset & 16$\times$16 px \\
 \bottomrule
 \end{tabularx}
+
+Použité assety budú buď verejne dostupné s vhodnou licenciou, alebo vytvorené tímom. Referenčné obrázky v tomto dokumente slúžia len ako inšpirácia.
+
+Ikony predmetov pri zbraniach a pasívnych predmetoch v tomto dokumente sú pracovné 16$\times$16 px pixel art ilustrácie vytvorené tímom v palete hry. Slúžia ako vzor pre finálne ikony.
 
 Spoločné pravidlá: 2D retro pixel art, tematika diskotéky a tanca, výrazné a živé farby, top-down pohľad.
 
@@ -442,7 +425,7 @@ Spoločné pravidlá: 2D retro pixel art, tematika diskotéky a tanca, výrazné
 \end{tabularx}
 
 \begin{itemize}
-  \item Čísla poškodenia: biela = bežné, žltá = kritický zásah, ružová = poškodenie hráča, zelená = liečenie. Veľkosť rastie s hodnotou.
+  \item Čísla poškodenia: biela = bežné, žltá = kritický zásah, ružová = poškodenie hráča, zelená = liečenie. Veľkosť rastie s hodnotou. Posilnenia a zmeny štatistík sa zobrazujú kombináciou farby, piktogramu a textu.
   \item Hráč a nebezpečné projektily musia mať vždy kontrastný obrys, aj keď je na obrazovke veľa efektov.
   \item Prístupnosť: v nastaveniach bude voľba „znížiť blikanie“, pretože strobo efekty discolightov môžu byť problémom pre citlivých hráčov.
 \end{itemize}
@@ -467,7 +450,8 @@ Spoločné pravidlá: 2D retro pixel art, tematika diskotéky a tanca, výrazné
 \subsection{Zoznam obrazoviek}
 \begin{tabularx}{\textwidth}{@{}L{3.4cm}X@{}}
 \toprule \thead{Obrazovka} & \thead{Obsah} \\ \midrule
-Hlavné menu & Hrať, Zbierka (katalóg predmetov a nepriateľov), Nastavenia, Koniec \\
+Hlavné menu & Hrať, Zbierka, Nastavenia, Koniec \\
+Zbierka & Prehliadanie odomknutých aktívnych a pasívnych predmetov, nepriateľov a bossov (pozri nižšie) \\
 Výber zbrane & Dve náhodné aktívne zbrane s ikonou, názvom a krátkym popisom \\
 HUD (v hre) & Pozri nižšie \\
 Level-up & Pauza hry, tri karty vylepšení (zbraň, upgrade, pasívny predmet), výber klávesmi alebo myšou \\
@@ -507,6 +491,18 @@ Nastavenia & Hlasitosť hudby a efektov, režim okna, znížiť blikanie, kláve
 \caption{Prechody medzi obrazovkami. Nastavenia sú dostupné aj z pauzy.}
 \end{figure}
 
+\subsection{Zbierka}
+Zbierka je katalóg obsahu hry dostupný z hlavného menu. Záznamy sa odomykajú postupne počas hrania a hráč v nej môže kedykoľvek prehliadať všetko, čo už objavil.
+
+\begin{itemize}
+  \item \textbf{Záložky:} Aktívne predmety (zbrane), Pasívne predmety a Nepriatelia a bossovia.
+  \item \textbf{Rozloženie:} mriežka kariet vľavo a detail vybraného záznamu vpravo. Hore je počítadlo odomknutého obsahu (napríklad „12 / 35“).
+  \item \textbf{Odomknutý záznam:} obrázok (zväčšený sprite), názov a popis. U predmetov aj maximálny level, hodnoty a evolúcia, u nepriateľov HP, rýchlosť, správanie a vlna, od ktorej sa objavuje.
+  \item \textbf{Zamknutý záznam:} silueta a text „???“, aby hráč videl, že existuje ešte nepoznaný obsah.
+  \item \textbf{Odomykanie:} predmet sa odomkne, keď ho hráč prvýkrát získa v behu, nepriateľ alebo boss, keď ho hráč prvýkrát zabije. Evolúcie zbraní sú samostatné záznamy a odomknú sa pri prvej evolúcii. Zbierka tak obsahuje 8 zbraní, 8 evolúcií, 10 pasívnych predmetov a 9 nepriateľov (spolu 35 záznamov). Odomknuté záznamy sa ukladajú lokálne a pretrvávajú medzi behmi.
+  \item \textbf{Ovládanie:} navigácia šípkami alebo myšou, Esc vráti hráča do hlavného menu.
+\end{itemize}
+
 \subsection{HUD počas hry}
 \begin{itemize}
   \item Ľavý horný roh: čas behu, číslo vlny, XP lišta s levelom.
@@ -523,8 +519,10 @@ Všetky zbrane útočia automaticky a majú 5 levelov vylepšenia. Základné ho
 Každá zbraň sa po dosiahnutí 5. levelu a pri vlastnenom \emph{určenom pasívnom predmete} môže vyvinúť na evolúciu. Evolúcia nahradí pôvodnú zbraň novou mechanikou.
 
 \Needspace{9.5cm}
-\subsection{Parketový kolík}
+\subsection[Parketový kolík]{\ik{kolik}Parketový kolík}
 Základná zbraň, s ktorou hráč začína každý beh. Krátky bodný útok smerom k najbližšiemu nepriateľovi, lineárny hitbox, ktorý prerazí viacerých nepriateľov.
+
+\insp{kolik.jpg}{public domain, H}
 
 \textbf{Základ:} poškodenie 6, interval 1,0 s, dosah 48 px, prerazí 2 nepriateľov. \textbf{Combo:} \U\;\U\;\Rt
 
@@ -535,8 +533,10 @@ Základná zbraň, s ktorou hráč začína každý beh. Krátky bodný útok sm
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (s Parochňou): kolík sa zasekne v nepriateľovi a po 1 s exploduje (oneskorená detonácia).
 
 \Needspace{9.5cm}
-\subsection{Boom Box}
+\subsection[Boom Box]{\ik{boombox}Boom Box}
 Area-of-effect poškodenie a odrazenie blízkych nepriateľov radiálnym pulzom.
+
+\insp{boombox.jpg}{public domain, Sharpoff}
 
 \textbf{Základ:} poškodenie 8, interval 2,0 s, polomer 64 px, odrazenie. \textbf{Combo:} \D\;\D\;\U
 
@@ -547,8 +547,10 @@ Area-of-effect poškodenie a odrazenie blízkych nepriateľov radiálnym pulzom.
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (so Zvýšením range zbraní): hráč pri aktivácii zanechá stacionárny reproduktor, ktorý pulzuje samostatne.
 
 \Needspace{9.5cm}
-\subsection{Glass Bottle}
+\subsection[Glass Bottle]{\ik{bottle}Glass Bottle}
 Automaticky zameriavaná fľaša, ktorá sa pri náraze na nepriateľa rozbije a zanechá na zemi sklo poškodzujúce v čase.
+
+\insp{bottle.jpg}{public domain, George Chernilevsky}
 
 \textbf{Základ:} poškodenie 6, interval 1,2 s, 1 cieľ, kritický zásah 5~\%. \textbf{Combo:} \Lf\;\Rt\;\U
 
@@ -559,8 +561,10 @@ Automaticky zameriavaná fľaša, ktorá sa pri náraze na nepriateľa rozbije a
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (s Mocktailom): Molotov. Zóna s poškodením sa šíri na susedné zóny ako oheň.
 
 \Needspace{9.5cm}
-\subsection{Broom}
+\subsection[Broom]{\ik{broom}Broom}
 Rozsiahly sweeping útok pred hráčom, ktorý navyše ničí nepriateľské projektily.
+
+\insp{broom.jpg}{public domain, Esc861}
 
 \textbf{Základ:} poškodenie 5, interval 1,0 s, oblúk 90°, 1 sweep. \textbf{Combo:} \Lf\;\Lf\;\Rt
 
@@ -571,8 +575,10 @@ Rozsiahly sweeping útok pred hráčom, ktorý navyše ničí nepriateľské pro
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (s Magnetom): Vysávač. Sweep priťahuje nepriateľov smerom k hráčovi.
 
 \Needspace{9.5cm}
-\subsection{Guitar}
+\subsection[Guitar]{\ik{guitar}Guitar}
 Elektrická gitara vypustí reťazový blesk, ktorý preskakuje medzi najbližšími nepriateľmi.
+
+\insp{guitar.jpg}{CC BY-SA 4.0, Elmschrat}
 
 \textbf{Základ:} poškodenie 4, interval 1,5 s, 3 skoky. \textbf{Combo:} \U\;\D\;\U
 
@@ -583,8 +589,10 @@ Elektrická gitara vypustí reťazový blesk, ktorý preskakuje medzi najbližš
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (s Energy drinkom): Pyro show. Blesk pri každom skoku exploduje.
 
 \Needspace{9.5cm}
-\subsection{Disco Ball}
+\subsection[Disco Ball]{\ik{discoball}Disco Ball}
 Vysiela okolo hráča rotujúce lúče, ktoré poškodzujú v pravidelných tikoch.
+
+\insp{discoball.jpg}{CC0, Catboy69}
 
 \textbf{Základ:} poškodenie 3 / tick, 2 lúče, rotácia 90°/s. \textbf{Combo:} \Rt\;\D\;\Lf
 
@@ -595,8 +603,10 @@ Vysiela okolo hráča rotujúce lúče, ktoré poškodzujú v pravidelných tiko
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (s Tanečnými topánkami): Zrkadlová guľa. Lúče sa odrážajú od okrajov obrazovky.
 
 \Needspace{9.5cm}
-\subsection{CD}
+\subsection[CD]{\ik{cd}CD}
 Projektilová zbraň, ktorá sa správa ako boomerang. Letí k najbližšiemu nepriateľovi a vracia sa k hráčovi, a to aj keď sa medzitým pohol.
+
+\insp{cd.png}{public domain, Liamz2r}
 
 \textbf{Základ:} poškodenie 7, interval 1,5 s, 1 CD. \textbf{Combo:} \U\;\Rt\;\D
 
@@ -606,12 +616,28 @@ Projektilová zbraň, ktorá sa správa ako boomerang. Letí k najbližšiemu ne
 \end{tabularx}
 \par\vspace{0.5em}\noindent\textbf{Evolúcia} (so Zvýšením zisku XP): CD sa odráža medzi nepriateľmi.
 
+\Needspace{9.5cm}
+\subsection[Trblietky]{\ik{glitter}Trblietky}
+Zbraň zameraná na dosah (range). Hráč hodí na vzdialeného nepriateľa oblak trblietok, ktorý chvíľu zostane na mieste a v čase poškodzuje všetkých nepriateľov vo vnútri. Zbraň dopĺňa blízke zbrane tým, že pokrýva ciele mimo ich dosahu.
+
+\insp{glitter.png}{CC0, Michelle Grewe}
+
+\textbf{Základ:} poškodenie 2 / tick (tick každých 0,5 s), interval 2,5 s, dosah hodu 140 px, polomer oblaku 40 px, trvanie 2 s. \textbf{Combo:} \Rt\;\Rt\;\U
+
+\begin{tabularx}{\textwidth}{@{}L{1.2cm}X@{}}
+\toprule \thead{Level} & \thead{Upgrade} \\ \midrule
+1 & +20~\% polomer oblaku \\ 2 & +20~\% poškodenie \\ 3 & Oblak trvá o 1 s dlhšie \\ 4 & +20~\% dosah hodu \\ 5 & +1 oblak \\ \bottomrule
+\end{tabularx}
+\par\vspace{0.5em}\noindent\textbf{Evolúcia} (s Glow stick náramkom): Supernova. Oblak po uplynutí trvania exploduje a rozptýli sa na tri menšie oblaky.
+
+Trblietky profitujú z predmetu Zvýšenie range zbraní, ktorý zväčšuje dosah hodu.
+
 \subsection{Pravidlá upgradov}
 \begin{itemize}
   \item „+20~\% poškodenie“ je +20~\% k základnému poškodeniu.
   \item „+1 cieľ / lúč / CD / skok“ je pridanie jedného kusu.
   \item „Interval $-15$~\%“ je skrátenie intervalu medzi aktiváciami o 15~\%.
-  \item „+20~\% dosah / šírka“ je navýšenie dosahu o 20~\%.
+  \item „+20~\% dosah / šírka / polomer“ je navýšenie príslušnej hodnoty o 20~\%.
 \end{itemize}
 
 % ============================================================ 8
@@ -625,18 +651,119 @@ Parochňa & 3 & $-3$ dmg / zásah & Každý level zníži poškodenie z každéh
 Tanečné topánky & 1 & +20~\% dmg & Pri neustálom pohybe hráč získava stacky „groove“, každý zvyšuje poškodenie o 2~\% (max 10 stackov). & Disco Ball \\
 Magnet & 3 & +75~\% dosah zbierania & Každý level zväčší polomer zbierania XP gemov o 25~\%. & Broom \\
 Energy drink & 4 & $-20$~\% interval & Každý level skracuje intervaly útokov všetkých zbraní o 5~\%. & Guitar \\
-Mocktail & 3 & 30~\% HP & Pri level-upe obnoví 10 / 20 / 30~\% maximálnych HP a na 5 s zvýši rýchlosť pohybu o 15~\%. Jediný zdroj liečenia. & Glass Bottle \\
+Mocktail & 3 & 30~\% HP & Pri level-upe obnoví 10 / 20 / 30~\% maximálnych HP a na 5 s zvýši rýchlosť pohybu o 15~\%. & Glass Bottle \\
+Glow stick náramok & 3 & 0,75 HP / s & Pomalá plynulá regenerácia HP v čase. & Trblietky \\
+Kostlivčí poklad & 3 & 4 kostlivci naraz & Pravidelne privolá spojeneckého kostlivca s 10~\% max. HP hráča, ktorý hádže kosti a púta pozornosť nepriateľov. & nie je \\
+Prsteň Dana nekonečného & 3 & +40~\% na 5 s & Pravidelne na 5 s dá hráčovi dočasný bonus k poškodeniu, rýchlosti alebo max. HP, potom nasleduje cooldown. & nie je \\
 \bottomrule
 \end{tabularx}
 
-\subsection{Tanečné topánky}
+Pasívne predmety zaberajú pasívne sloty (4), nemajú vlastný útok a pôsobia nepretržite po celý beh. Bonusy z viacerých levelov a predmetov sa sčítavajú. Každý predmet je podrobne rozpísaný nižšie.
+
+\subsection[Zvýšenie zisku XP]{\ik{xp}Zvýšenie zisku XP}
+Zvyšuje hodnotu každého zebraného XP gemu, takže hráč rýchlejšie postupuje levelmi a skôr dosiahne evolúcie.
+\begin{itemize}
+  \item Max. level 5, každý level pridá +5~\% XP (spolu +25~\%).
+  \item Bonus sa aplikuje pri zbere gemu. Zlomky XP sa kumulujú, aby bonus fungoval aj pri gemoch s hodnotou 1.
+  \item Neovplyvňuje potrebné XP na level-up, iba zisk.
+  \item Evolúcia: CD (odrážanie medzi nepriateľmi).
+\end{itemize}
+
+\subsection[Zvýšenie range zbraní]{\ik{range}Zvýšenie range zbraní}
+Zväčšuje dosah všetkých zbraní naraz.
+\begin{itemize}
+  \item Max. level 2, každý level pridá +10~\% dosahu (spolu +20~\%).
+  \item Ovplyvňuje dosah, polomer alebo dĺžku útoku: dosah Parketového kolíka, polomer Boom Boxu, dĺžku lúčov Disco Ball, dosah skoku blesku Guitar, dosah CD a dosah hodu Trblietok.
+  \item Neovplyvňuje poškodenie, počet projektilov ani rýchlosť útoku.
+  \item Evolúcia: Boom Box (stacionárny reproduktor).
+\end{itemize}
+
+\subsection[Parochňa]{\ik{wig}Parochňa}
+Plochá obrana, ktorá znižuje poškodenie z každého zásahu.
+\begin{itemize}
+  \item Max. level 3, každý level zníži poškodenie z každého nepriateľského útoku o 1 (spolu $-3$).
+  \item Odpočítava sa od už vypočítaného poškodenia podľa vzorca v kapitole Poškodenie hráča, najmenej však zostane 1 HP.
+  \item Pôsobí aj na tick poškodenia z aury Opitého kamaráta a jedu Upratovačky, preto je silná proti húfom slabých útokov.
+  \item Evolúcia: Parketový kolík (oneskorená detonácia).
+\end{itemize}
+
+\subsection[Tanečné topánky]{\ik{shoes}Tanečné topánky}
 \begin{itemize}
   \item Hráč sa musí neustále pohybovať, aby získaval stacky „groove“.
-  \item Každý stack zvyšuje bonusové poškodenie hráča o 2~\%, najviac 10 stackov.
+  \item Každý stack zvyšuje bonusové poškodenie hráča o 2~\%, najviac 10 stackov (spolu +20~\%).
   \item Pri zastavení hráča stacky postupne, ale rýchlo miznú. Získavanie je pomalšie ako strácanie.
   \item Predmet má len jeden level.
-  \item Východiskové hodnoty: +1 stack za 0,5 s pohybu, $-1$ stack za 0,25 s státia.
+  \item Východiskové hodnoty: +1 stack za 0,5 s pohybu, $-1$ stack za 0,25 s státia. Plný bonus teda hráč získa po 5 s pohybu a stratí po 2,5 s státia.
+  \item Evolúcia: Disco Ball (Zrkadlová guľa).
 \end{itemize}
+
+\subsection[Magnet]{\ik{magnet}Magnet}
+Zväčšuje polomer, z ktorého sa XP gemy automaticky priťahujú k hráčovi.
+\begin{itemize}
+  \item Max. level 3, každý level zväčší polomer zbierania o 25~\% (spolu +75~\%).
+  \item Gemy v polomere letia k hráčovi so zrýchlením, takže hráč nemusí riskovať a chodiť pre ne do húfu nepriateľov.
+  \item Základný polomer zbierania sa ladí pri testovaní.
+  \item Evolúcia: Broom (Vysávač).
+\end{itemize}
+
+\subsection[Energy drink]{\ik{energy}Energy drink}
+Skracuje intervaly medzi útokmi všetkých zbraní.
+\begin{itemize}
+  \item Max. level 4, každý level skráti interval o 5~\% (spolu $-20$~\%).
+  \item Platí pre zbrane s intervalom, u Disco Ball skracuje interval medzi tickami poškodenia.
+  \item Sčítava sa s upgradmi „Interval $-15$~\%“ jednotlivých zbraní.
+  \item Evolúcia: Guitar (Pyro show).
+\end{itemize}
+
+\subsection[Mocktail]{\ik{mocktail}Mocktail}
+Hlavný zdroj liečenia a krátke zrýchlenie po každom level-upe.
+\begin{itemize}
+  \item Max. level 3, pri level-upe obnoví 10 / 20 / 30~\% maximálnych HP.
+  \item Zároveň na 5 s zvýši rýchlosť pohybu o 15~\%.
+  \item Liečenie sa zobrazí zelenými číslami nad hráčom.
+  \item Evolúcia: Glass Bottle (Molotov).
+\end{itemize}
+
+\subsection[Glow stick náramok]{\ik{glowstick}Glow stick náramok}
+Druhý zdroj liečenia, ktorý na rozdiel od Mocktailu lieči plynulo a nezávisle od level-upov.
+\begin{itemize}
+  \item Max. level 3: regenerácia 0,25 / 0,5 / 0,75 HP za sekundu.
+  \item Regenerácia beží nepretržite, zásah ju nepreruší. Lieči najviac do maximálnych HP.
+  \item Tick liečenia sa zobrazuje malým zeleným číslom, aby nezahlcoval obrazovku.
+  \item Evolúcia: Trblietky (Supernova).
+\end{itemize}
+
+\subsection[Kostlivčí poklad]{\ik{skull}Kostlivčí poklad}
+Predmet naviazaný na Disco kostlivca. Hráčovi pravidelne privoláva spojeneckých kostlivcov, ktorí odvádzajú pozornosť nepriateľov a hádžu na nich kosti.
+\begin{itemize}
+  \item Po získaní predmetu sa pri hráčovi okamžite objaví prvý kostlivec. Každých $n$ sekúnd sa objaví ďalší, kým nie je dosiahnutý maximálny počet kostlivcov naraz.
+  \item Kostlivec má 10~\% maximálnych HP hráča (hodnota sa určí pri jeho vzniku). Neleční sa a nemá obranu.
+  \item Kostlivec sa drží blízko hráča (rýchlosť 60 px/s) a hádže kosti po parabole na najbližšieho nepriateľa, rovnako ako nepriateľský Disco kostlivec.
+  \item Kostlivec zomiera prirodzene: keď mu nepriatelia zoberú všetky HP, alebo sa po 20 s rozpadne. Zabitý alebo rozpadnutý kostlivec uvoľní miesto pre nového.
+  \item Nepriatelia uprednostňujú kostlivcov ako cieľ, ak sú v dosahu 100 px. Bossovia kostlivcov ignorujú, aby boli ich útoky čitateľné.
+  \item Poškodenie kosti je 4 a nezávisí od predmetov hráča okrem Zvýšenia range zbraní.
+  \item Evolúcia: žiadna.
+\end{itemize}
+
+\begin{tabularx}{\textwidth}{@{}L{1.2cm}L{3.8cm}L{2.6cm}X@{}}
+\toprule \thead{Level} & \thead{Nový kostlivec každých} & \thead{Max. naraz} & \thead{Interval hádzania kostí} \\ \midrule
+1 & 12 s & 2 & 2,0 s \\ 2 & 10 s & 3 & 1,6 s \\ 3 & 8 s & 4 & 1,2 s \\ \bottomrule
+\end{tabularx}
+
+\subsection[Prsteň Dana nekonečného]{\ik{ring}Prsteň Dana nekonečného}
+Prsteň v pravidelných cykloch dáva hráčovi dočasné posilnenie, po ktorom nasleduje cooldown.
+\begin{itemize}
+  \item Na začiatku každého cyklu sa náhodne vyberie jeden z troch bonusov, ktorý je iný ako ten predchádzajúci: zvýšenie poškodenia, zvýšenie rýchlosti pohybu alebo zvýšenie maximálnych HP.
+  \item Bonus trvá 5 s, potom nasleduje cooldown a cyklus sa zopakuje. Aktívny bonus je v HUD zobrazený ikonou s odpočtom.
+  \item Dočasné navýšenie maximálnych HP zvýši aj aktuálne HP o rovnakú hodnotu. Po skončení sa maximum vráti späť a aktuálne HP sa orežú na nové maximum, no hráč tým nikdy nezomrie (najmenej 1 HP).
+  \item Bonusy sa sčítavajú s ostatnými predmetmi, napríklad s Tanečnými topánkami.
+  \item Evolúcia: žiadna.
+\end{itemize}
+
+\begin{tabularx}{\textwidth}{@{}L{1.2cm}L{3.8cm}L{2.6cm}X@{}}
+\toprule \thead{Level} & \thead{Veľkosť bonusu} & \thead{Trvanie} & \thead{Cooldown} \\ \midrule
+1 & +20~\% & 5 s & 15 s \\ 2 & +30~\% & 5 s & 12 s \\ 3 & +40~\% & 5 s & 9 s \\ \bottomrule
+\end{tabularx}
 
 % ============================================================ 9
 \section{Audio}
@@ -652,12 +779,16 @@ Mocktail & 3 & 30~\% HP & Pri level-upe obnoví 10 / 20 / 30~\% maximálnych HP 
 
 \subsection{Technické požiadavky}
 \begin{itemize}
-  \item Herný engine: Unity. Dôvody: výborná podpora 2D (Tilemap, Pixel Perfect Camera), ScriptableObject dáta, export na všetky cieľové platformy a práca v engine, ktorý tím už pozná. Godot by bol ľahší, no nepoznáme ho, a vlastný engine by pri tomto rozsahu zabral čas určený na hru.
+  \item Herný engine: Unity.
   \item Cieľové platformy: Windows (primárna), macOS a Linux.
   \item Odporúčaný hardvér (návrh): Windows 10, štvorjadrový procesor, 8 GB RAM, integrovaná grafika s podporou OpenGL 3.3 a 500 MB voľného miesta.
   \item Cieľový výkon: 60 FPS a minimálne 300 aktívnych nepriateľov, object pooling pre projektily, gemy a čísla poškodenia.
-  \item Dáta (zbrane, nepriatelia, vlny, upgrady) sú uložené ako externé dátové súbory (ScriptableObject), ktoré tvoria knižnicu predmetov z high-level breakdownu.
-  \item Ukladanie: najlepšie skóre a nastavenia (lokálny súbor).
+  \item Dáta (zbrane, nepriatelia, vlny, upgrady) sú uložené ako externé dátové súbory (ScriptableObject), ktoré tvoria knižnicu predmetov, upgradov a nepriateľov. Rovnaká knižnica napája aj obrazovku Zbierka.
+  \item Ukladanie: najlepšie skóre, nastavenia a odomknuté záznamy Zbierky (lokálny súbor).
+  \item Výkon musí zostať stabilný aj pri stovkách nepriateľov, preto sa používa object pooling a spatial hashing kolízií.
+  \item Rozsah: tím štyroch študentov, preto sa obsah (zbrane, nepriatelia, predmety) musí dať rozširovať dátovo, nie kódom.
+  \item Dostupnosť hráča: generovanie mapy a kolízie musia zaručiť, že k hráčovi vždy existuje cesta (pozri kapitolu Svet a postava).
+  \item Pixel art: všetky assety musia dodržať dohodnuté rozmery (pozri kapitolu Art instructions).
 \end{itemize}
 
 \subsection{Roadmapa (milestones)}
@@ -683,15 +814,10 @@ Rozsah projektu vs. čas tímu & Prioritizácia M1–M3, kozmetický obsah až n
 
 % ============================================================ 11
 \section{Možno / good-to-have}
-Obsah v tejto kapitole nie je súčasťou záväzného rozsahu. Rieši sa až pri voľnej kapacite tímu alebo pri rozšírení po milestone M4. Označenie „návrh“ znamená, že mechanika ešte nebola odsúhlasená.
+Obsah v tejto kapitole nie je súčasťou záväzného rozsahu. Rieši sa až pri voľnej kapacite tímu alebo pri rozšírení po milestone M4.
 
 \subsection{Meta-progresia}
 Odomykanie zbraní a postáv medzi behmi. Vyžaduje ukladanie postupu, ďalšie obrazovky a vyvažovanie, preto nie je v základnej verzii.
-
-\subsection{Ďalšie zbrane}
-\begin{itemize}
-  \item \textbf{Trblietky:} zbraň zameraná na dosah (range). Mechanika nie je zatiaľ definovaná. Návrh: vystrelí trblietavé častice na vzdialené ciele.
-\end{itemize}
 
 \subsection{Ďalší nepriatelia}
 \begin{itemize}
@@ -702,30 +828,6 @@ Odomykanie zbraní a postáv medzi behmi. Vyžaduje ukladanie postupu, ďalšie 
 
 \subsection{Ďalšie pasívne predmety}
 \begin{itemize}
-  \item \textbf{Glow stick náramok:} liečenie. Návrh: pomalá regenerácia HP v čase.
-  \item \textbf{Prsteň Dana nekonečného:} funkcia nie je definovaná.
-  \item \textbf{Platformové topánky:} +10~\% rýchlosti pohybu (max 3 levely). Pred zaradením treba zmeniť názov, aby sa nepodobal na Tanečné topánky.
-  \item \textbf{Kostlivčí poklad:} naviazaný na Disco kostlivca, zvýši frekvenciu hádzania kostí a kostlivec sa po určitom čase rozpadne. Mechanika sa musí dopracovať.
+  \item \textbf{Topánky s platformou:} +10~\% rýchlosti pohybu (max 3 levely).
 \end{itemize}
-
-% ============================================================ 12
-\section{Otvorené otázky}
-\begin{enumerate}[label=\arabic*.]
-  \item Aká má byť mechanika zbrane Trblietky a čo má robiť Prsteň Dana nekonečného?
-  \item Majú sa hodnoty bonusov za skóre (bossovia, zostávajúce HP) a násobič vlny nastaviť pri prvom playteste?
-  \item Pre finálnu hru sú potrebné vlastné assety, pretože referenčné obrázky z internetu majú rôzne licencie.
-\end{enumerate}
-
-% ============================================================ 13
-\section{História verzií}
-Dokument je živý. Pri každej zmene dizajnu sa aktualizuje a slúži ako zdroj pravdy pre celý tím.
-
-\begin{tabularx}{\textwidth}{@{}L{1.6cm}L{3cm}X@{}}
-\toprule \thead{Verzia} & \thead{Dátum} & \thead{Zmeny} \\ \midrule
-0.1 & pôvodný GDD & Prvý návrh hry, zbraní a nepriateľov. \\
-0.2 & 21. 10. 2026 & Prepracovaná a doplnená verzia (svet, štatistiky, vlny, UI, audio, roadmapa) s komentármi tímu. \\
-1.0 & 29. 10. 2026 & Revízia podľa komentárov: odstránené mechaniky rytmu, doplnené combá, evolúcie, vzorec poškodenia, spawning, Endless režim, rozšírený obsah zbraní, predmetov a nepriateľov. \\
-\bottomrule
-\end{tabularx}
-
 \end{document}
