@@ -1,0 +1,66 @@
+\babel@toc {slovak}{}\relax 
+\contentsline {section}{\numberline {1}Prehľad hry}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Elevator pitch}{4}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Základné informácie}{5}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Hlavný koncept a piliere dizajnu}{5}{subsection.1.3}%
+\contentsline {subsubsection}{\numberline {1.3.1}Unikátne vlastnosti}{5}{subsubsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.4}Cieľová skupina}{5}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Svet a postava}{7}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Premisa}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Hlavná postava}{7}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Svet a lokácie}{7}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Mechaniky}{8}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Hráčove akcie a výzvy}{8}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Ovládanie}{8}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Combo systém}{9}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Kamera}{9}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Inventár}{9}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}Progresia: skúsenosti a level}{10}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Nepriatelia a ich správanie}{10}{subsection.3.7}%
+\contentsline {subsubsection}{\numberline {3.7.1}Štatistiky nepriateľov}{11}{subsubsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.8}Vlny a spawning}{12}{subsection.3.8}%
+\contentsline {subsubsection}{\numberline {3.8.1}Boss vlny}{12}{subsubsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.9}Poškodenie hráča}{12}{subsection.3.9}%
+\contentsline {subsection}{\numberline {3.10}Game loop}{13}{subsection.3.10}%
+\contentsline {subsection}{\numberline {3.11}Výhra, prehra a skóre}{13}{subsection.3.11}%
+\contentsline {section}{\numberline {4}Art instructions}{14}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Špecifikácia assetov}{14}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Vizuálne referencie}{14}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Farebná paleta a efekty}{16}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Referenčné HUD}{16}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Pracovný postup a limity}{16}{subsection.4.5}%
+\contentsline {section}{\numberline {5}Obrazovky, UI a HUD}{18}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Zoznam obrazoviek}{18}{subsection.5.1}%
+\contentsline {subsubsection}{\numberline {5.1.1}Screenflow}{18}{subsubsection.5.1.1}%
+\contentsline {subsection}{\numberline {5.2}Zbierka}{18}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}HUD počas hry}{19}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Zbrane (aktívne predmety)}{20}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Parketový kolík}{20}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Boom Box}{21}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Glass Bottle}{21}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Broom}{22}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Guitar}{23}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Disco Ball}{23}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}CD}{24}{subsection.6.7}%
+\contentsline {subsection}{\numberline {6.8}Trblietky}{25}{subsection.6.8}%
+\contentsline {subsection}{\numberline {6.9}Pravidlá upgradov}{25}{subsection.6.9}%
+\contentsline {section}{\numberline {7}Pasívne predmety}{26}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Zvýšenie zisku XP}{26}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Zvýšenie range zbraní}{27}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Parochňa}{27}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Tanečné topánky}{27}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Magnet}{27}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Energy drink}{28}{subsection.7.6}%
+\contentsline {subsection}{\numberline {7.7}Mocktail}{28}{subsection.7.7}%
+\contentsline {subsection}{\numberline {7.8}Glow stick náramok}{28}{subsection.7.8}%
+\contentsline {subsection}{\numberline {7.9}Kostlivčí poklad}{28}{subsection.7.9}%
+\contentsline {subsection}{\numberline {7.10}Prsteň Dana nekonečného}{29}{subsection.7.10}%
+\contentsline {section}{\numberline {8}Audio}{30}{section.8}%
+\contentsline {section}{\numberline {9}Technické poznámky a plán}{31}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Technické požiadavky}{31}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Roadmapa (milestones)}{31}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Riziká}{32}{subsection.9.3}%
+\contentsline {section}{\numberline {10}Možno / good-to-have}{33}{section.10}%
+\contentsline {subsection}{\numberline {10.1}Meta-progresia}{33}{subsection.10.1}%
+\contentsline {subsection}{\numberline {10.2}Ďalší nepriatelia}{33}{subsection.10.2}%
+\contentsline {subsection}{\numberline {10.3}Ďalšie pasívne predmety}{33}{subsection.10.3}%
