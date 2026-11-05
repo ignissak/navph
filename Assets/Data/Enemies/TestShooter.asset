@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aeca66ccf91d0d4c9bd684f1fcba11b, type: 3}
+  m_Name: TestShooter
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySO
+  id: test_shooter
+  displayName: Test shooter
+  prefab: {fileID: 8239452080816546415, guid: 99492815d2324104698b5be001a76274, type: 3}
+  hp: 14
+  damage: 6
+  speedPx: 45
+  xp: 3
+  firstWave: 1
+  isBoss: 0
+  knockbackResistance: 0
+  movement: 2
+  zigZagAngle: 45
+  zigZagFrequency: 0.8
+  orbitRadius: 4
+  preferredRange: 6
+  attack: 2
+  attackRange: 9
+  attackCooldown: 1.5
+  projectile: {fileID: 4355513063861988523, guid: 91e9eb72d429e524691b40a32c00e925, type: 3}
+  projectileSpeedPx: 160

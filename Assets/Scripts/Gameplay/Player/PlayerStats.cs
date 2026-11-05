@@ -9,7 +9,18 @@ public class PlayerStats : MonoBehaviour, IDamageable
     [SerializeField] int armor;                    // Armor passive: +1 per level (max 3)
     [SerializeField] float xpGainMultiplier = 1f;  // XP passive: +5 % per level (max +25 %)
 
+    [SerializeField] float magnetRadius = 1.5f;    // XP gem pull distance, units; Magnet passive scales it
+    float magnetMultiplier = 1f;
+
     public float MaxHp => maxHp;
+    public float MagnetRadius => magnetRadius * magnetMultiplier;
+
+    // Set from passive items by PlayerStatsInventoryLink.
+    public float MagnetMultiplier
+    {
+        get => magnetMultiplier;
+        set => magnetMultiplier = Mathf.Max(0f, value);
+    }
     public float CurrentHp { get; private set; }
     public bool IsDead { get; private set; }
 
