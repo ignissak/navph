@@ -14,6 +14,13 @@ public abstract class Weapon : MonoBehaviour
     // New level. Lets the HUD and card screen refresh without polling.
     public event Action<int> LevelChanged;
 
+    // After every shot (auto-fire and combo): the resolved stats and the damage multiplier
+    // the shot was fired with (1 for auto-fire).
+    public event Action<WeaponStats, float> Fired;
+
+    // True only while Fire() runs for TryFireCombo, so a subclass can mark its hits as
+    protected bool IsComboShot { get; private set; }
+
     IWeaponModifierSource modifierSource;
     float cooldownRemaining;
 
@@ -50,7 +57,7 @@ public abstract class Weapon : MonoBehaviour
     {
         // A zero dt IS the pause signal (timeScale 0): nothing activates.
         if (dt <= 0f) return;
-        if (data == null || data.MaxLevel == 0) return;
+        if (!HasLevels) return;
 
         OnTick(dt);
 
@@ -61,7 +68,37 @@ public abstract class Weapon : MonoBehaviour
         // Bank the overshoot so the fire rate is frame-rate independent. Floored at 0
         // so a long lag spike yields at most one extra shot, never a burst.
         cooldownRemaining = Mathf.Max(cooldownRemaining + stats.interval, 0f);
-        Fire(stats, 1f);
+        Shoot(stats, 1f, false);
+    }
+
+    // Entry point for the combo system (GDD §3.1): fires right now with `multiplier`,
+    // whatever the cooldown, then restarts the cooldown from a full interval.
+    // False (nothing fired) without level data or for a non-positive multiplier.
+    public bool TryFireCombo(float multiplier)
+    {
+        if (!HasLevels || multiplier <= 0f) return false;
+
+        WeaponStats stats = CurrentStats;
+        cooldownRemaining = stats.interval;
+        Shoot(stats, multiplier, true);
+        return true;
+    }
+
+    bool HasLevels => data != null && data.MaxLevel > 0;
+
+    void Shoot(in WeaponStats stats, float damageMultiplier, bool combo)
+    {
+        IsComboShot = combo;
+        try
+        {
+            Fire(stats, damageMultiplier);
+        }
+        finally
+        {
+            // Reset even if Fire throws, or the next auto-fire would count as a combo.
+            IsComboShot = false;
+        }
+        Fired?.Invoke(stats, damageMultiplier);
     }
 
     protected abstract void Fire(in WeaponStats stats, float damageMultiplier);

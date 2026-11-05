@@ -5,7 +5,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponData", menuName = "Vampire Disco/Weapon")]
 public class WeaponDataSO : ScriptableObject
 {
-    public const int DefaultLevelCount = 5; // most GDD §7 weapons; some have more upgrades
+    public const int DefaultLevelCount = 5;
+    public const int MinComboLength = 3;  
+    public const int MaxComboLength = 4;
 
     [Header("Identity")]
     public string id;
@@ -20,6 +22,14 @@ public class WeaponDataSO : ScriptableObject
     [Header("Levels")]
     [Tooltip("Index 0 is level 1. Length is the max level: base + one entry per GDD upgrade.")]
     public WeaponLevel[] levels = new WeaponLevel[DefaultLevelCount];
+
+    [Header("Crit")]
+    [Tooltip("Chance (0-1) that a shot is a critical hit. Only weapons that roll crits read it.")]
+    [Range(0f, 1f)] public float critChance;
+
+    [Header("Combo")]
+    [Tooltip("Arrow sequence that triggers this weapon's combo crit (3-4 arrows).")]
+    public Direction[] comboSequence = new Direction[0];
 
     public int MaxLevel => levels != null ? levels.Length : 0;
 
@@ -38,5 +48,10 @@ public class WeaponDataSO : ScriptableObject
         for (int i = 0; i < MaxLevel; i++)
             if (levels[i].interval <= 0f)
                 Debug.LogWarning($"Weapon '{id}' level {i + 1} has interval <= 0.", this);
+
+        int comboLength = comboSequence != null ? comboSequence.Length : 0;
+        if (comboLength < MinComboLength || comboLength > MaxComboLength)
+            Debug.LogWarning(
+                $"Weapon '{id}' combo sequence has {comboLength} arrow(s); it needs {MinComboLength}-{MaxComboLength}.", this);
     }
 }
