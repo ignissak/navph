@@ -16,6 +16,8 @@ public struct WeaponLevel
     public float duration;
     public float speed;
     public float knockback;
+    [Tooltip("Added to WeaponDataSO.critChance at this level (0.05 = +5 %). 0 for weapons without a crit upgrade.")]
+    [Range(0f, 1f)] public float critBonus;
 
     [TextArea] public string upgradeText; // copy for the level-up card UI
 }
