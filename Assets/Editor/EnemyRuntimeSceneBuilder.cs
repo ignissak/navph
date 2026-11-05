@@ -74,8 +74,10 @@ public static class EnemyRuntimeSceneBuilder
     var managerGo = new GameObject("Enemy Manager");
     var manager = managerGo.AddComponent<EnemyManager>();
     var mso = new SerializedObject(manager);
-    mso.FindProperty("gemPrefab").objectReferenceValue = gemPrefab;
+    mso.FindProperty("gemPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<XpGem>($"{PrefabDir}/XpGem.prefab");
     mso.ApplyModifiedPropertiesWithoutUndo();
+    if (manager.GetComponent<EnemyManager>() == null || mso.FindProperty("gemPrefab").objectReferenceValue == null)
+      Debug.LogError("EnemyRuntimeSceneBuilder: the XP gem prefab did not reach the enemy manager.");
 
     var spawnerGo = new GameObject("Enemy Test Spawner");
     var spawner = spawnerGo.AddComponent<EnemyTestSpawner>();
