@@ -36,5 +36,6 @@ public class PlayerStatsInventoryLink : MonoBehaviour
         PlayerModifiers mods = inventory.PlayerModifiers;
         stats.Armor = Mathf.RoundToInt(mods.armor);
         stats.XpGainMultiplier = mods.xpGainMult;
+        stats.MagnetMultiplier = mods.magnetMult;
     }
 }
