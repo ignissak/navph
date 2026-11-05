@@ -18,6 +18,8 @@ public class EnemyTestSpawner : MonoBehaviour
   int gcInWindow;
   float gcWindowStart;
   bool visible = true;
+  string overlayText = "";
+  float nextOverlay;
 
   void Start()
   {
@@ -66,10 +68,16 @@ public class EnemyTestSpawner : MonoBehaviour
   void OnGUI()
   {
     if (!visible || manager == null || playerStats == null) return;
-    GUI.Label(new Rect(12f, 12f, 520f, 120f),
-      $"1 = 1 zombie   2 = 50   3 = 300   4 = 5 shooters   5 = clear   F2 = hide\n" +
-      $"Enemies {manager.ActiveCount}   gems {manager.GemCount}   FPS {fps:0}\n" +
-      $"GC gen0 collections in last 10 s: {gcInWindow}\n" +
-      $"HP {playerStats.CurrentHp:0}/{playerStats.MaxHp:0}   Level {playerStats.Level}   XP {playerStats.CurrentXp:0.#}/{playerStats.XpToNextLevel}");
+    // Rebuilt a few times a second: a string per frame would itself show up as GC.
+    if (Time.unscaledTime >= nextOverlay)
+    {
+      nextOverlay = Time.unscaledTime + 0.25f;
+      overlayText =
+        "1 = 1 zombie   2 = 50   3 = 300   4 = 5 shooters   5 = clear   F2 = hide\n" +
+        $"Enemies {manager.ActiveCount}   gems {manager.GemCount}   FPS {fps:0}\n" +
+        $"GC gen0 collections in last 10 s: {gcInWindow}\n" +
+        $"HP {playerStats.CurrentHp:0}/{playerStats.MaxHp:0}   Level {playerStats.Level}   XP {playerStats.CurrentXp:0.#}/{playerStats.XpToNextLevel}";
+    }
+    GUI.Label(new Rect(12f, 12f, 520f, 120f), overlayText);
   }
 }
