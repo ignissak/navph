@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d5419417ce542fe85f0075edba04b70, type: 3}
+  m_Name: Magnet
+  m_EditorClassIdentifier: VampireDisco.Combat::PassiveItemSO
+  id: magnet
+  displayName: Magnet
+  description: Pulls XP gems from farther away.
+  icon: {fileID: 0}
+  levels:
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0.5
+    upgradeText: +50% XP pickup radius (total +50%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 1
+    upgradeText: +50% XP pickup radius (total +100%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 1.5
+    upgradeText: +50% XP pickup radius (total +150%).
