@@ -26,6 +26,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
   public event Action<Enemy> Died;
 
+  // Current and max HP after every change; the boss bar listens.
+  public event Action<float, float> HpChanged;
+
   internal IObjectPool<Enemy> Pool;
   internal int ActiveIndex = -1;
 
@@ -73,6 +76,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   {
     if (IsDead || info.Amount <= 0f) return;
     Hp -= info.Amount;
+    HpChanged?.Invoke(Mathf.Max(0f, Hp), MaxHp);
     flashTimer = FlashTime;
     if (sprite != null) sprite.color = hitColor;
     if (Hp <= 0f) Die();
