@@ -18,7 +18,7 @@ public abstract class Weapon : MonoBehaviour
     // the shot was fired with (1 for auto-fire).
     public event Action<WeaponStats, float> Fired;
 
-    // True only while Fire() runs for TryFireCombo, so a subclass can mark its hits as
+    // True only while Fire() runs for TryFireCombo
     protected bool IsComboShot { get; private set; }
 
     IWeaponModifierSource modifierSource;
