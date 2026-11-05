@@ -1,0 +1,193 @@
+using System;
+using UnityEngine;
+using UnityEngine.Pool;
+
+// One enemy instance. It does not move itself: EnemyManager calls Step() once per frame
+// for every active enemy, so 300 enemies cost one Update, not 300.
+public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
+{
+  public const string LayerName = "Enemy";
+  const float PlayerRadius = 0.35f;
+  const float KnockbackSpeedPerForce = 10f; // units/s of initial push per unit of force
+  const float KnockbackDecay = 8f;          // per second
+  const float KnockbackOverrideSpeed = 2f;  // at this push speed the walk is fully overridden
+  const float FlashTime = 0.08f;
+
+  [Tooltip("Half the sprite's width, units. Used for contact range and separation.")]
+  [SerializeField] float bodyRadius = 0.4f;
+  [SerializeField] Color hitColor = Color.white;
+
+  public EnemySO Data { get; private set; }
+  public float Hp { get; private set; }
+  public float MaxHp { get; private set; }
+  public bool IsDead { get; private set; }
+  public float BodyRadius => bodyRadius;
+
+  // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
+  public event Action<Enemy> Died;
+
+  internal IObjectPool<Enemy> Pool;
+  internal int ActiveIndex = -1;
+
+  SpriteRenderer sprite;
+  Color baseColor = Color.white;
+  EnemyManager manager;
+  PlayerStats playerStats;
+  Collider2D playerBody;
+  Vector2 knockback;
+  float flashTimer;
+  float attackTimer;
+  float swingPhase;
+
+  void Awake()
+  {
+    sprite = GetComponent<SpriteRenderer>();
+    if (sprite != null) baseColor = sprite.color;
+    int layer = LayerMask.NameToLayer(LayerName);
+    if (layer >= 0) gameObject.layer = layer;
+  }
+
+  // Called by the manager each time the enemy leaves the pool.
+  public void Init(EnemySO data, float hpMultiplier, EnemyManager owner, PlayerStats stats)
+  {
+    Data = data;
+    manager = owner;
+    playerStats = stats;
+    playerBody = stats != null ? stats.GetComponent<Collider2D>() : null;
+    MaxHp = data.hp * Mathf.Max(0.01f, hpMultiplier);
+    ResetForSpawn();
+  }
+
+  public void ResetForSpawn()
+  {
+    Hp = MaxHp;
+    IsDead = false;
+    knockback = Vector2.zero;
+    flashTimer = 0f;
+    attackTimer = Data != null ? Data.attackCooldown : 0f;
+    swingPhase = UnityEngine.Random.value * Mathf.PI * 2f;
+    if (sprite != null) sprite.color = baseColor;
+  }
+
+  public void TakeDamage(DamageInfo info)
+  {
+    if (IsDead || info.Amount <= 0f) return;
+    Hp -= info.Amount;
+    flashTimer = FlashTime;
+    if (sprite != null) sprite.color = hitColor;
+    if (Hp <= 0f) Die();
+  }
+
+  public void ApplyKnockback(Vector2 direction, float force)
+  {
+    if (IsDead || Data == null) return;
+    knockback += direction * (force * KnockbackSpeedPerForce * (1f - Data.knockbackResistance));
+  }
+
+  void Die()
+  {
+    if (IsDead) return;
+    IsDead = true;
+    Died?.Invoke(this);
+  }
+
+  // `separation` is a velocity (units/s) pushing away from crowded neighbours.
+  internal void Step(float dt, Vector2 playerPos, Vector2 separation)
+  {
+    Vector2 pos = transform.position;
+    Vector2 toPlayer = playerPos - pos;
+    float dist = toPlayer.magnitude;
+    Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
+
+    Vector2 walk = MoveDirection(dir, dist, dt) * Data.SpeedUnits;
+
+    // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
+    float push = knockback.magnitude;
+    if (push > 0.01f)
+    {
+      walk *= 1f - Mathf.Clamp01(push / KnockbackOverrideSpeed);
+      knockback *= Mathf.Exp(-KnockbackDecay * dt);
+    }
+    else knockback = Vector2.zero;
+
+    pos += (walk + separation + knockback) * dt;
+    transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+
+    // Sprites are drawn facing right; mirror for left (§5.1). Facing follows the walk, not the push.
+    if (sprite != null && Mathf.Abs(walk.x) > 0.01f) sprite.flipX = walk.x < 0f;
+
+    if (flashTimer > 0f)
+    {
+      flashTimer -= dt;
+      if (flashTimer <= 0f && sprite != null) sprite.color = baseColor;
+    }
+
+    Attack(dt, pos, dir, dist);
+  }
+
+  Vector2 MoveDirection(Vector2 dir, float dist, float dt)
+  {
+    switch (Data.movement)
+    {
+      case EnemyMovement.ZigZag:
+        swingPhase += dt * Data.zigZagFrequency * Mathf.PI * 2f;
+        return Rotate(dir, Mathf.Sin(swingPhase) * Data.zigZagAngle * Mathf.Deg2Rad);
+
+      case EnemyMovement.Orbit:
+      {
+        // Close in until the orbit radius, then circle around the player.
+        Vector2 tangent = new Vector2(-dir.y, dir.x);
+        float radial = Mathf.Clamp((dist - Data.orbitRadius) / Data.orbitRadius, -1f, 1f);
+        Vector2 v = dir * radial + tangent * 0.8f;
+        return v.sqrMagnitude > 0.0001f ? v.normalized : tangent;
+      }
+
+      case EnemyMovement.Kite:
+        if (dist > Data.preferredRange) return dir;
+        if (dist < Data.preferredRange * 0.75f) return -dir;
+        return Vector2.zero;
+
+      default:
+        return dir;
+    }
+  }
+
+  static Vector2 Rotate(Vector2 v, float radians)
+  {
+    float c = Mathf.Cos(radians), s = Mathf.Sin(radians);
+    return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
+  }
+
+  void Attack(float dt, Vector2 pos, Vector2 dir, float dist)
+  {
+    if (playerStats == null || playerBody == null || playerStats.IsDead) return;
+    attackTimer -= dt;
+    if (attackTimer > 0f) return;
+
+    switch (Data.attack)
+    {
+      case EnemyAttack.Contact:
+      {
+        float reach = bodyRadius + PlayerRadius;
+        if (dist > reach) return;
+        attackTimer = Data.attackCooldown;
+        // Computed per hit from the asset, never written back, so damage cannot compound.
+        DamageResolver.Apply(playerBody, Data.damage, pos, 0f);
+        break;
+      }
+
+      case EnemyAttack.Aura:
+        if (dist > Data.attackRange) return;
+        attackTimer = Data.attackCooldown;
+        // Damage is per second; one tick is the share that fits the tick interval.
+        DamageResolver.Apply(playerBody, Data.damage * Data.attackCooldown, pos, 0f);
+        break;
+
+      case EnemyAttack.Ranged:
+        if (dist > Data.attackRange || Data.projectile == null) return;
+        attackTimer = Data.attackCooldown;
+        manager.FireProjectile(Data.projectile, pos, dir, Data.damage, Data.ProjectileSpeedUnits);
+        break;
+    }
+  }
+}
