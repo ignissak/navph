@@ -1,0 +1,75 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Scene helper for EnemyRuntimeTest: spawns enemies on a ring around the player by key
+// and shows the numbers the runtime is judged by (enemies, FPS, GC).
+public class EnemyTestSpawner : MonoBehaviour
+{
+  [SerializeField] EnemyManager manager;
+  [SerializeField] PlayerStats playerStats;
+  [SerializeField] PlayerInventory inventory;
+  [SerializeField] WeaponDataSO startWeapon;
+  [SerializeField] EnemySO melee;
+  [SerializeField] EnemySO shooter;
+  [SerializeField] float ringRadius = 12f;
+
+  float fps;
+  int lastGc;
+  int gcInWindow;
+  float gcWindowStart;
+  bool visible = true;
+
+  void Start()
+  {
+    if (inventory != null && startWeapon != null) inventory.Equip(startWeapon);
+    if (manager != null && playerStats != null) manager.SetPlayer(playerStats.transform);
+    lastGc = System.GC.CollectionCount(0);
+  }
+
+  void Update()
+  {
+    var kb = Keyboard.current;
+    if (kb == null) return;
+
+    if (kb.digit1Key.wasPressedThisFrame) SpawnRing(melee, 1);
+    if (kb.digit2Key.wasPressedThisFrame) SpawnRing(melee, 50);
+    if (kb.digit3Key.wasPressedThisFrame) SpawnRing(melee, 300);
+    if (kb.digit4Key.wasPressedThisFrame) SpawnRing(shooter, 5);
+    if (kb.digit5Key.wasPressedThisFrame) manager.ClearAll();
+    if (kb.f2Key.wasPressedThisFrame) visible = !visible;
+
+    float dt = Time.unscaledDeltaTime;
+    if (dt > 0f) fps = Mathf.Lerp(fps, 1f / dt, 0.05f);
+
+    int gc = System.GC.CollectionCount(0);
+    gcInWindow += gc - lastGc;
+    lastGc = gc;
+    if (Time.unscaledTime - gcWindowStart >= 10f)
+    {
+      gcWindowStart = Time.unscaledTime;
+      gcInWindow = 0;
+    }
+  }
+
+  void SpawnRing(EnemySO type, int count)
+  {
+    if (manager == null || type == null || playerStats == null) return;
+    Vector2 center = playerStats.transform.position;
+    for (int i = 0; i < count; i++)
+    {
+      float angle = Random.value * Mathf.PI * 2f;
+      Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ringRadius + Random.value * 4f);
+      manager.Spawn(type, center + offset);
+    }
+  }
+
+  void OnGUI()
+  {
+    if (!visible || manager == null || playerStats == null) return;
+    GUI.Label(new Rect(12f, 12f, 520f, 120f),
+      $"1 = 1 zombie   2 = 50   3 = 300   4 = 5 shooters   5 = clear   F2 = hide\n" +
+      $"Enemies {manager.ActiveCount}   gems {manager.GemCount}   FPS {fps:0}\n" +
+      $"GC gen0 collections in last 10 s: {gcInWindow}\n" +
+      $"HP {playerStats.CurrentHp:0}/{playerStats.MaxHp:0}   Level {playerStats.Level}   XP {playerStats.CurrentXp:0.#}/{playerStats.XpToNextLevel}");
+  }
+}
