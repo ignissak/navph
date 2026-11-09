@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Scene helper for EnemyRuntimeTest: spawns enemies on a ring around the player by key
+// Scene helper for enemy test scenes: spawns enemies on a ring around the player by key
 // and shows the numbers the runtime is judged by (enemies, FPS, GC).
 public class EnemyTestSpawner : MonoBehaviour
 {
@@ -12,6 +12,8 @@ public class EnemyTestSpawner : MonoBehaviour
   [SerializeField] EnemySO melee;
   [SerializeField] EnemySO shooter;
   [SerializeField] float ringRadius = 12f;
+  [Tooltip("Passed to Enemy.Init like the wave system does, e.g. 1.08 for wave 2.")]
+  [SerializeField] float hpMultiplier = 1f;
 
   float fps;
   int lastGc;
@@ -61,7 +63,7 @@ public class EnemyTestSpawner : MonoBehaviour
     {
       float angle = Random.value * Mathf.PI * 2f;
       Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (ringRadius + Random.value * 4f);
-      manager.Spawn(type, center + offset);
+      manager.Spawn(type, center + offset, hpMultiplier);
     }
   }
 
@@ -73,11 +75,13 @@ public class EnemyTestSpawner : MonoBehaviour
     {
       nextOverlay = Time.unscaledTime + 0.25f;
       overlayText =
-        "1 = 1 zombie   2 = 50   3 = 300   4 = 5 shooters   5 = clear   F2 = hide\n" +
+        $"1 = 1 {NameOf(melee)}   2 = 50   3 = 300   4 = 5 {NameOf(shooter)}   5 = clear   F2 = hide\n" +
         $"Enemies {manager.ActiveCount}   gems {manager.GemCount}   FPS {fps:0}\n" +
         $"GC gen0 collections in last 10 s: {gcInWindow}\n" +
         $"HP {playerStats.CurrentHp:0}/{playerStats.MaxHp:0}   Level {playerStats.Level}   XP {playerStats.CurrentXp:0.#}/{playerStats.XpToNextLevel}";
     }
     GUI.Label(new Rect(12f, 12f, 520f, 120f), overlayText);
   }
+
+  static string NameOf(EnemySO type) => type != null ? type.displayName : "(none)";
 }
