@@ -1,9 +1,10 @@
 using UnityEngine;
 
-public enum EnemyMovement { Chase, Orbit, Kite, ZigZag }
+// Serialized as ints: add new values at the end only.
+public enum EnemyMovement { Chase, Orbit, Kite, ZigZag, Swoop }
 public enum EnemyAttack { Contact, Aura, Ranged }
 
-// Authoring asset for one enemy type (GDD §3.5). New enemies are new assets, not new code.
+// Authoring asset for one enemy type. New enemies are new assets, not new code.
 [CreateAssetMenu(fileName = "Enemy", menuName = "Vampire Disco/Enemy")]
 public class EnemySO : ScriptableObject
 {
@@ -32,10 +33,18 @@ public class EnemySO : ScriptableObject
   public float zigZagAngle = 45f;
   [Tooltip("ZigZag: swings per second.")]
   public float zigZagFrequency = 0.8f;
-  [Tooltip("Orbit: distance kept from the player, units.")]
+  [Tooltip("Orbit: distance kept from the player, units. Swoop: horizontal radius of the ellipse.")]
   public float orbitRadius = 4f;
   [Tooltip("Kite: distance kept from the player, units.")]
   public float preferredRange = 6f;
+  [Tooltip("Swoop: vertical radius of the ellipse as a fraction of orbitRadius.")]
+  [Range(0.2f, 1f)] public float swoopEllipseRatio = 0.6f;
+  [Tooltip("Swoop: seconds spent circling before each dive.")]
+  public float swoopCircleTime = 2.5f;
+  [Tooltip("Swoop: dive speed as a multiple of the normal speed.")]
+  public float swoopDiveSpeedMultiplier = 2f;
+  [Tooltip("Swoop: how far the dive carries on past the point where the player was, units.")]
+  public float swoopDiveOvershoot = 2f;
 
   [Header("Attack")]
   public EnemyAttack attack = EnemyAttack.Contact;
@@ -57,6 +66,10 @@ public class EnemySO : ScriptableObject
     speedPx = Mathf.Max(0f, speedPx);
     xp = Mathf.Max(0f, xp);
     firstWave = Mathf.Max(1, firstWave);
+    orbitRadius = Mathf.Max(0.5f, orbitRadius);
+    swoopCircleTime = Mathf.Max(0.1f, swoopCircleTime);
+    swoopDiveSpeedMultiplier = Mathf.Max(1f, swoopDiveSpeedMultiplier);
+    swoopDiveOvershoot = Mathf.Max(0f, swoopDiveOvershoot);
     attackCooldown = Mathf.Max(0.05f, attackCooldown);
     attackRange = Mathf.Max(0f, attackRange);
     if (attack == EnemyAttack.Ranged && projectile == null)
