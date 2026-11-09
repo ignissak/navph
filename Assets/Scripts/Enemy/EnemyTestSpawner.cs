@@ -35,11 +35,15 @@ public class EnemyTestSpawner : MonoBehaviour
     var kb = Keyboard.current;
     if (kb == null) return;
 
-    if (kb.digit1Key.wasPressedThisFrame) SpawnRing(melee, 1);
-    if (kb.digit2Key.wasPressedThisFrame) SpawnRing(melee, 50);
-    if (kb.digit3Key.wasPressedThisFrame) SpawnRing(melee, 300);
-    if (kb.digit4Key.wasPressedThisFrame) SpawnRing(shooter, 5);
-    if (kb.digit5Key.wasPressedThisFrame) manager.ClearAll();
+    // The level-up screen picks with 1-3 while paused; don't spawn on the same key press.
+    if (!PauseManager.IsPaused)
+    {
+      if (kb.digit1Key.wasPressedThisFrame) SpawnRing(melee, 1);
+      if (kb.digit2Key.wasPressedThisFrame) SpawnRing(melee, 50);
+      if (kb.digit3Key.wasPressedThisFrame) SpawnRing(melee, 300);
+      if (kb.digit4Key.wasPressedThisFrame) SpawnRing(shooter, 5);
+      if (kb.digit5Key.wasPressedThisFrame) manager.ClearAll();
+    }
     if (kb.f2Key.wasPressedThisFrame) visible = !visible;
 
     float dt = Time.unscaledDeltaTime;
