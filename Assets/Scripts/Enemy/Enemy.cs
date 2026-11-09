@@ -38,6 +38,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   float flashTimer;
   float attackTimer;
   float swingPhase;
+  SwoopMotion swoop;
 
   void Awake()
   {
@@ -66,6 +67,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     flashTimer = 0f;
     attackTimer = Data != null ? Data.attackCooldown : 0f;
     swingPhase = UnityEngine.Random.value * Mathf.PI * 2f;
+    if (Data != null) swoop.Reset(Data);
     if (sprite != null) sprite.color = baseColor;
   }
 
@@ -147,6 +149,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         if (dist < Data.preferredRange * 0.75f) return -dir;
         return Vector2.zero;
 
+      case EnemyMovement.Swoop:
+        return swoop.Step(Data, dir, dist, dt);
+
       default:
         return dir;
     }
@@ -179,7 +184,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       case EnemyAttack.Aura:
         if (dist > Data.attackRange) return;
         attackTimer = Data.attackCooldown;
-        // Damage is per second; one tick is the share that fits the tick interval.
+        // Damage per second
         DamageResolver.Apply(playerBody, Data.damage * Data.attackCooldown, pos, 0f);
         break;
 
