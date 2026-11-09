@@ -67,6 +67,7 @@ public class EnemySO : ScriptableObject
     xp = Mathf.Max(0f, xp);
     firstWave = Mathf.Max(1, firstWave);
     orbitRadius = Mathf.Max(0.5f, orbitRadius);
+    swoopEllipseRatio = Mathf.Clamp(swoopEllipseRatio, 0.2f, 1f);
     swoopCircleTime = Mathf.Max(0.1f, swoopCircleTime);
     swoopDiveSpeedMultiplier = Mathf.Max(1f, swoopDiveSpeedMultiplier);
     swoopDiveOvershoot = Mathf.Max(0f, swoopDiveOvershoot);
