@@ -28,6 +28,7 @@ public class WaveHUD : MonoBehaviour
   void OnEnable()
   {
     if (waves == null) return;
+    waves.RunStarted += OnRunStarted;
     waves.BossSpawned += OnBossSpawned;
     waves.BossDefeated += OnBossDefeated;
   }
@@ -36,6 +37,7 @@ public class WaveHUD : MonoBehaviour
   {
     if (waves != null)
     {
+      waves.RunStarted -= OnRunStarted;
       waves.BossSpawned -= OnBossSpawned;
       waves.BossDefeated -= OnBossDefeated;
     }
@@ -100,12 +102,22 @@ public class WaveHUD : MonoBehaviour
     bossRoot.SetActive(true);
   }
 
-  void OnBossDefeated()
+  void OnBossDefeated(Enemy dead)
+  {
+    if (dead != boss) return; // the bar shows another boss that is still alive
+    // Another boss may still be alive (wave 10's boss at wave 20): show the newest one left.
+    Enemy next = waves.NewestBoss;
+    if (next != null) OnBossSpawned(next);
+    else HideBossBar();
+  }
+
+  // A restart clears enemies without killing them, so no BossDefeated arrives.
+  void OnRunStarted() => HideBossBar();
+
+  void HideBossBar()
   {
     Unbind();
-    // Another boss may still be alive (wave 10's boss at wave 20).
-    if (waves.BossesAlive == 0) bossRoot.SetActive(false);
-    else if (waves.LatestBoss != null) OnBossSpawned(waves.LatestBoss);
+    bossRoot.SetActive(false);
   }
 
   void Unbind()
