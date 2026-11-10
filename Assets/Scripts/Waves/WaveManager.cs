@@ -21,13 +21,25 @@ public class WaveManager : MonoBehaviour
   public int CurrentWave { get; private set; }
   public int TotalWaves => active != null ? active.totalWaves : 0;
   public int BossesAlive => bosses.Count;
-  public Enemy LatestBoss { get; private set; }
+  // The boss from the latest wave that is still alive, or null.
+  public Enemy NewestBoss
+  {
+    get
+    {
+      Enemy newest = null;
+      int newestWave = int.MinValue;
+      foreach (KeyValuePair<Enemy, int> pair in bosses)
+        if (pair.Value > newestWave) { newest = pair.Key; newestWave = pair.Value; }
+      return newest;
+    }
+  }
   public int SpawnedThisWave => spawner != null ? spawner.SpawnedThisWave : 0;
   public WaveConfigSO Config => active;
 
+  public event Action RunStarted;       // after the previous run's enemies are cleared
   public event Action<int> WaveStarted;
   public event Action<Enemy> BossSpawned;
-  public event Action BossDefeated;
+  public event Action<Enemy> BossDefeated;
   public event Action RunWon;           // exactly once per run
 
   void Start()
@@ -56,12 +68,12 @@ public class WaveManager : MonoBehaviour
     }
     enemies.ClearAll();
     bosses.Clear();
-    LatestBoss = null;
     won = false;
     RunTime = 0f;
     CurrentWave = 0;
     spawner.Begin(active);
     IsRunning = true;
+    RunStarted?.Invoke();
     EnterWave(1);
   }
 
@@ -70,24 +82,37 @@ public class WaveManager : MonoBehaviour
     float dt = Time.deltaTime;
     if (!IsRunning || dt <= 0f) return; // paused or not started
 
+    float start = RunTime;
     RunTime += dt;
+    bool bossAlive = bosses.Count > 0;
 
-    // A long frame can cross more than one wave boundary; enter each in order.
+    // A long frame can cross more than one wave boundary. Credit each wave with its own
+    // share of the frame and close it before entering the next, so no spawn leaks across.
     int target = WaveMath.WaveAt(RunTime, active.waveDuration, active.totalWaves);
-    while (CurrentWave < target) EnterWave(CurrentWave + 1);
+    while (CurrentWave < target)
+    {
+      float waveEnd = CurrentWave * active.waveDuration;
+      spawner.Tick(waveEnd - start, CurrentWave, bossAlive);
+      spawner.FinishWave(CurrentWave);
+      start = Mathf.Max(start, waveEnd);
+      EnterWave(CurrentWave + 1);
+      bossAlive = bosses.Count > 0;
+    }
 
-    spawner.Tick(dt, CurrentWave, bosses.Count > 0);
-
-    // Without a final boss the run ends when the last wave's time is up.
-    if (!active.HasBossOnFinalWave && CurrentWave >= active.totalWaves &&
-        RunTime >= active.totalWaves * active.waveDuration)
-      Win();
+    // Without a final boss the run ends when the last wave's time is up: credit the
+    // spawner only up to that moment and close the wave so it gets its exact quota.
+    float runEnd = active.totalWaves * active.waveDuration;
+    bool timeUp = !active.HasBossOnFinalWave && CurrentWave >= active.totalWaves && RunTime >= runEnd;
+    spawner.Tick((timeUp ? runEnd : RunTime) - start, CurrentWave, bossAlive);
+    if (!timeUp) return;
+    spawner.FinishWave(CurrentWave);
+    Win();
   }
 
   void EnterWave(int wave)
   {
     CurrentWave = wave;
-    spawner.OnWaveStarted();
+    spawner.StartWave();
     WaveStarted?.Invoke(wave);
 
     EnemySO bossData = active.BossFor(wave);
@@ -95,7 +120,6 @@ public class WaveManager : MonoBehaviour
     Enemy boss = spawner.SpawnBoss(bossData);
     if (boss == null) return;
     bosses[boss] = wave;
-    LatestBoss = boss;
     BossSpawned?.Invoke(boss);
   }
 
@@ -103,8 +127,7 @@ public class WaveManager : MonoBehaviour
   {
     if (!bosses.TryGetValue(enemy, out int wave)) return;
     bosses.Remove(enemy);
-    if (LatestBoss == enemy) LatestBoss = null;
-    BossDefeated?.Invoke();
+    BossDefeated?.Invoke(enemy);
     // The wave-30 boss is the last one: killing it wins the run.
     if (wave >= active.totalWaves) Win();
   }
