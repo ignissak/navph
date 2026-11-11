@@ -40,6 +40,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   Vector2 knockback;
   float flashTimer;
   float attackTimer;
+  float secondaryTimer;
   SwoopMotion swoop;
   ZigZagMotion zigZag;
 
@@ -71,6 +72,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     attackTimer = Data != null ? Data.attackCooldown : 0f;
     if (Data != null)
     {
+      // group spawned together does not shoot in sync
+      secondaryTimer = Data.secondaryCooldown * UnityEngine.Random.Range(0.5f, 1f);
       swoop.Reset(Data);
       zigZag.Reset(Data);
     }
@@ -166,6 +169,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   void Attack(float dt, Vector2 pos, Vector2 dir, float dist)
   {
     if (playerStats == null || playerBody == null || playerStats.IsDead) return;
+    SecondaryShot(dt, pos, dir, dist);
     attackTimer -= dt;
     if (attackTimer > 0f) return;
 
@@ -194,5 +198,15 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         manager.FireProjectile(Data.projectile, pos, dir, Data.damage, Data.ProjectileSpeedUnits);
         break;
     }
+  }
+
+  // Waits at zero while the player is out of range, so it fires as soon as they come close.
+  void SecondaryShot(float dt, Vector2 pos, Vector2 dir, float dist)
+  {
+    if (Data.secondaryShot == null) return;
+    secondaryTimer = Mathf.Max(0f, secondaryTimer - dt);
+    if (secondaryTimer > 0f || dist > Data.secondaryRange) return;
+    secondaryTimer = Data.secondaryCooldown;
+    manager.FireProjectile(Data.secondaryShot, pos, dir, Data.secondaryDamage, Data.SecondarySpeedUnits);
   }
 }

@@ -37,6 +37,7 @@ public class EnemyManager : MonoBehaviour
   int[] nextInBucket = new int[512];
 
   PlayerStats playerStats;
+  PlayerMovement playerMovement;
 
   public int ActiveCount => active.Count;
   public int GemCount => gems.Count;
@@ -70,12 +71,13 @@ public class EnemyManager : MonoBehaviour
   {
     player = target;
     playerStats = target != null ? target.GetComponent<PlayerStats>() : null;
+    playerMovement = target != null ? target.GetComponent<PlayerMovement>() : null;
   }
 
   bool ResolvePlayer()
   {
     if (player == null) SetPlayer(PlayerLocator.Find());
-    else if (playerStats == null) playerStats = player.GetComponent<PlayerStats>();
+    else if (playerStats == null) SetPlayer(player);
     return player != null;
   }
 
@@ -176,7 +178,7 @@ public class EnemyManager : MonoBehaviour
         collectionCheck: false, defaultCapacity: 16);
       shotPools.Add(prefab, pool);
     }
-    pool.Get().Launch(pool, origin, direction, speed, damage, playerStats, player);
+    pool.Get().Launch(pool, origin, direction, speed, damage, playerStats, player, playerMovement);
   }
 
   // ---- frame loop
