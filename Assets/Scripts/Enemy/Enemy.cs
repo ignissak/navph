@@ -40,8 +40,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   Vector2 knockback;
   float flashTimer;
   float attackTimer;
-  float swingPhase;
   SwoopMotion swoop;
+  ZigZagMotion zigZag;
 
   void Awake()
   {
@@ -69,8 +69,11 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     knockback = Vector2.zero;
     flashTimer = 0f;
     attackTimer = Data != null ? Data.attackCooldown : 0f;
-    swingPhase = UnityEngine.Random.value * Mathf.PI * 2f;
-    if (Data != null) swoop.Reset(Data);
+    if (Data != null)
+    {
+      swoop.Reset(Data);
+      zigZag.Reset(Data);
+    }
     if (sprite != null) sprite.color = baseColor;
   }
 
@@ -136,8 +139,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     switch (Data.movement)
     {
       case EnemyMovement.ZigZag:
-        swingPhase += dt * Data.zigZagFrequency * Mathf.PI * 2f;
-        return Rotate(dir, Mathf.Sin(swingPhase) * Data.zigZagAngle * Mathf.Deg2Rad);
+        return zigZag.Step(Data, dir, dt);
 
       case EnemyMovement.Orbit:
       {
@@ -159,12 +161,6 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       default:
         return dir;
     }
-  }
-
-  static Vector2 Rotate(Vector2 v, float radians)
-  {
-    float c = Mathf.Cos(radians), s = Mathf.Sin(radians);
-    return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
   }
 
   void Attack(float dt, Vector2 pos, Vector2 dir, float dist)
