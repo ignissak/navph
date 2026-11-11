@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3149370101111051065}
   - component: {fileID: 5673928865298579532}
+  - component: {fileID: 3823964414268463081}
   - component: {fileID: 4993405810317306348}
   - component: {fileID: 2806982184169084777}
   - component: {fileID: 1223691907027308970}
@@ -95,6 +96,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!95 &3823964414268463081
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1666856561444871153}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: ba51b1c1e1e54d68b6d0c7e516afd4ab, type: 2}
+  m_CullingMode: 2
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!58 &4993405810317306348
 CircleCollider2D:
   m_ObjectHideFlags: 0
