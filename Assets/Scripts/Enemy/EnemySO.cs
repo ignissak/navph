@@ -45,8 +45,8 @@ public class EnemySO : ScriptableObject
   public float swoopDiveSpeedMultiplier = 2f;
   [Tooltip("Swoop: how far the dive carries on past the point where the player was, units.")]
   public float swoopDiveOvershoot = 2f;
-  [Tooltip("Flock: enemies of the same type within this distance form a herd, units.")]
-  public float flockRadius = 2f;
+  [Tooltip("Flock: enemies of the same type within this distance form a herd, units. Capped so the neighbour scan stays cheap.")]
+  [Range(0.5f, 4f)] public float flockRadius = 2f;
   [Tooltip("Flock: distance kept from each herd mate, units.")]
   public float flockSpacing = 1f;
   [Tooltip("Flock: pull toward the herd's centre.")]
@@ -95,7 +95,7 @@ public class EnemySO : ScriptableObject
     swoopCircleTime = Mathf.Max(0.1f, swoopCircleTime);
     swoopDiveSpeedMultiplier = Mathf.Max(1f, swoopDiveSpeedMultiplier);
     swoopDiveOvershoot = Mathf.Max(0f, swoopDiveOvershoot);
-    flockRadius = Mathf.Max(0.5f, flockRadius);
+    flockRadius = Mathf.Clamp(flockRadius, 0.5f, 4f);
     flockSpacing = Mathf.Clamp(flockSpacing, 0f, flockRadius);
     cohesionWeight = Mathf.Max(0f, cohesionWeight);
     alignmentWeight = Mathf.Max(0f, alignmentWeight);
