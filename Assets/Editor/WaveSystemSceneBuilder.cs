@@ -24,17 +24,17 @@ public static class WaveSystemSceneBuilder
   public static void Build()
   {
     Directory.CreateDirectory(WaveDir);
-    EnemySO zombie = Load<EnemySO>($"{EnemyDir}/TestEnemy.asset");
     EnemySO shooter = Load<EnemySO>($"{EnemyDir}/TestShooter.asset");
+    EnemySO zombie = Load<EnemySO>($"{EnemyDir}/DancingZombie.asset");
     EnemySO spider = Load<EnemySO>($"{EnemyDir}/Spider.asset");
-    if (zombie == null || shooter == null)
+    if (shooter == null)
     {
-      Debug.LogError("WaveSystemSceneBuilder: run Tools > Build Enemy Runtime Test Scene first (needs TestEnemy and TestShooter).");
+      Debug.LogError("WaveSystemSceneBuilder: run Tools > Build Enemy Runtime Test Scene first (needs TestShooter).");
       return;
     }
-    if (spider == null)
+    if (zombie == null || spider == null)
     {
-      Debug.LogError($"WaveSystemSceneBuilder: {EnemyDir}/Spider.asset is missing.");
+      Debug.LogError($"WaveSystemSceneBuilder: {EnemyDir}/DancingZombie.asset or Spider.asset is missing.");
       return;
     }
 
