@@ -29,10 +29,10 @@ public class EnemySO : ScriptableObject
 
   [Header("Movement")]
   public EnemyMovement movement = EnemyMovement.Chase;
-  [Tooltip("ZigZag: how far the path swings away from the straight line, degrees.")]
-  public float zigZagAngle = 45f;
-  [Tooltip("ZigZag: swings per second.")]
-  public float zigZagFrequency = 0.8f;
+  [Tooltip("ZigZag: how far the path swings to each side of the straight line, pixels.")]
+  public float zigZagAmplitudePx = 12f;
+  [Tooltip("ZigZag: seconds for one full swing to one side and back to the other.")]
+  public float zigZagPeriod = 0.6f;
   [Tooltip("Orbit: distance kept from the player, units. Swoop: horizontal radius of the ellipse.")]
   public float orbitRadius = 4f;
   [Tooltip("Kite: distance kept from the player, units.")]
@@ -66,6 +66,8 @@ public class EnemySO : ScriptableObject
     speedPx = Mathf.Max(0f, speedPx);
     xp = Mathf.Max(0f, xp);
     firstWave = Mathf.Max(1, firstWave);
+    zigZagAmplitudePx = Mathf.Max(0f, zigZagAmplitudePx);
+    zigZagPeriod = Mathf.Max(0.1f, zigZagPeriod);
     orbitRadius = Mathf.Max(0.5f, orbitRadius);
     swoopEllipseRatio = Mathf.Clamp(swoopEllipseRatio, 0.2f, 1f);
     swoopCircleTime = Mathf.Max(0.1f, swoopCircleTime);
