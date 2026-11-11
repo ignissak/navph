@@ -32,6 +32,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   internal IObjectPool<Enemy> Pool;
   internal int ActiveIndex = -1;
 
+  // Direction of the last walk step; herd mates align with it
+  internal Vector2 Heading { get; private set; }
+
   SpriteRenderer sprite;
   Color baseColor = Color.white;
   EnemyManager manager;
@@ -68,6 +71,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Hp = MaxHp;
     IsDead = false;
     knockback = Vector2.zero;
+    Heading = Vector2.zero;
     flashTimer = 0f;
     attackTimer = Data != null ? Data.attackCooldown : 0f;
     if (Data != null)
@@ -104,14 +108,16 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   }
 
   // `separation` is a velocity (units/s) pushing away from crowded neighbours.
-  internal void Step(float dt, Vector2 playerPos, Vector2 separation)
+  // `flock` is the herd steering for Flock enemies, zero for the rest.
+  internal void Step(float dt, Vector2 playerPos, Vector2 separation, Vector2 flock)
   {
     Vector2 pos = transform.position;
     Vector2 toPlayer = playerPos - pos;
     float dist = toPlayer.magnitude;
     Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
 
-    Vector2 walk = MoveDirection(dir, dist, dt) * Data.SpeedUnits;
+    Heading = MoveDirection(dir, dist, dt, flock);
+    Vector2 walk = Heading * Data.SpeedUnits;
 
     // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
     float push = knockback.magnitude;
@@ -137,10 +143,17 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Attack(dt, pos, dir, dist);
   }
 
-  Vector2 MoveDirection(Vector2 dir, float dist, float dt)
+  Vector2 MoveDirection(Vector2 dir, float dist, float dt, Vector2 flock)
   {
     switch (Data.movement)
     {
+      case EnemyMovement.Flock:
+      {
+        // (dancing zombie, GDD §3.7): head for the player, steered by the herd.
+        Vector2 v = dir + flock;
+        return v.sqrMagnitude > 0.0001f ? v.normalized : dir;
+      }
+
       case EnemyMovement.ZigZag:
         return zigZag.Step(Data, dir, dt);
 

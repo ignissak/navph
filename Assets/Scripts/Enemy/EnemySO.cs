@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Serialized as ints: add new values at the end only.
-public enum EnemyMovement { Chase, Orbit, Kite, ZigZag, Swoop }
+public enum EnemyMovement { Chase, Orbit, Kite, ZigZag, Swoop, Flock }
 public enum EnemyAttack { Contact, Aura, Ranged }
 
 // Authoring asset for one enemy type. New enemies are new assets, not new code.
@@ -45,6 +45,16 @@ public class EnemySO : ScriptableObject
   public float swoopDiveSpeedMultiplier = 2f;
   [Tooltip("Swoop: how far the dive carries on past the point where the player was, units.")]
   public float swoopDiveOvershoot = 2f;
+  [Tooltip("Flock: enemies of the same type within this distance form a herd, units.")]
+  public float flockRadius = 2f;
+  [Tooltip("Flock: distance kept from each herd mate, units.")]
+  public float flockSpacing = 1f;
+  [Tooltip("Flock: pull toward the herd's centre.")]
+  public float cohesionWeight = 0.4f;
+  [Tooltip("Flock: pull toward the herd's average heading.")]
+  public float alignmentWeight = 0.5f;
+  [Tooltip("Flock: push away from mates closer than the spacing.")]
+  public float spacingWeight = 1f;
 
   [Header("Attack")]
   public EnemyAttack attack = EnemyAttack.Contact;
@@ -85,6 +95,11 @@ public class EnemySO : ScriptableObject
     swoopCircleTime = Mathf.Max(0.1f, swoopCircleTime);
     swoopDiveSpeedMultiplier = Mathf.Max(1f, swoopDiveSpeedMultiplier);
     swoopDiveOvershoot = Mathf.Max(0f, swoopDiveOvershoot);
+    flockRadius = Mathf.Max(0.5f, flockRadius);
+    flockSpacing = Mathf.Clamp(flockSpacing, 0f, flockRadius);
+    cohesionWeight = Mathf.Max(0f, cohesionWeight);
+    alignmentWeight = Mathf.Max(0f, alignmentWeight);
+    spacingWeight = Mathf.Max(0f, spacingWeight);
     attackCooldown = Mathf.Max(0.05f, attackCooldown);
     attackRange = Mathf.Max(0f, attackRange);
     secondaryDamage = Mathf.Max(0f, secondaryDamage);

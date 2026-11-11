@@ -2612,7 +2612,7 @@ MonoBehaviour:
   playerStats: {fileID: 3667096813744639842}
   inventory: {fileID: 3667096813744639844}
   startWeapon: {fileID: 0}
-  melee: {fileID: 11400000, guid: cef8cd3712fc4f389c94fe4af90e16a3, type: 2}
+  melee: {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
   shooter: {fileID: 0}
   ringRadius: 12
   hpMultiplier: 1

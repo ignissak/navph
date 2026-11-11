@@ -8,6 +8,7 @@ using UnityEngine.Pool;
 public class EnemyManager : MonoBehaviour
 {
   const int BucketCount = 1024; // power of two: the hash is masked, not divided
+  const int MaxFlockReach = 3;  // cells scanned around a Flock enemy, so a huge radius stays cheap
 
   public static EnemyManager Instance { get; private set; }
 
@@ -35,6 +36,10 @@ public class EnemyManager : MonoBehaviour
   // Neighbour grid as linked lists in flat arrays: no allocation per frame.
   readonly int[] bucketHead = new int[BucketCount];
   int[] nextInBucket = new int[512];
+  // Per active index, filled by BuildGrid: the cell and the position at the start of the frame.
+  int[] cellX = new int[512];
+  int[] cellY = new int[512];
+  Vector2[] gridPos = new Vector2[512];
 
   PlayerStats playerStats;
   PlayerMovement playerMovement;
@@ -195,7 +200,8 @@ public class EnemyManager : MonoBehaviour
     for (int i = active.Count - 1; i >= 0; i--)
     {
       Enemy e = active[i];
-      e.Step(dt, playerPos, Separation(i, e));
+      Vector2 flock = e.Data.movement == EnemyMovement.Flock ? Flock(i, e) : Vector2.zero;
+      e.Step(dt, playerPos, Separation(i, e), flock);
     }
 
     TickGems(dt, playerPos);
@@ -204,11 +210,23 @@ public class EnemyManager : MonoBehaviour
   void BuildGrid()
   {
     Array.Fill(bucketHead, -1);
-    if (nextInBucket.Length < active.Count) nextInBucket = new int[Mathf.NextPowerOfTwo(active.Count)];
+    if (nextInBucket.Length < active.Count)
+    {
+      int size = Mathf.NextPowerOfTwo(active.Count);
+      nextInBucket = new int[size];
+      cellX = new int[size];
+      cellY = new int[size];
+      gridPos = new Vector2[size];
+    }
     for (int i = 0; i < active.Count; i++)
     {
       Vector2 p = active[i].transform.position;
-      int b = Bucket(Mathf.FloorToInt(p.x / cellSize), Mathf.FloorToInt(p.y / cellSize));
+      int cx = Mathf.FloorToInt(p.x / cellSize);
+      int cy = Mathf.FloorToInt(p.y / cellSize);
+      cellX[i] = cx;
+      cellY[i] = cy;
+      gridPos[i] = p;
+      int b = Bucket(cx, cy);
       nextInBucket[i] = bucketHead[b];
       bucketHead[b] = i;
     }
@@ -245,6 +263,54 @@ public class EnemyManager : MonoBehaviour
         }
 
     return push * separationSpeed;
+  }
+
+  // Boids steering among herd mates (same EnemySO within flockRadius): cohesion toward their
+  // centre, alignment with their heading and spacing away from those too close. Unitless;
+  // Enemy adds it to the direction to the player.
+  Vector2 Flock(int index, Enemy e)
+  {
+    EnemySO data = e.Data;
+    Vector2 p = gridPos[index];
+    int cx = cellX[index];
+    int cy = cellY[index];
+    int reach = Mathf.Min(MaxFlockReach, Mathf.CeilToInt(data.flockRadius / cellSize));
+    float radiusSqr = data.flockRadius * data.flockRadius;
+    float spacing = data.flockSpacing;
+
+    Vector2 centre = Vector2.zero, heading = Vector2.zero, apart = Vector2.zero;
+    int mates = 0;
+
+    for (int dx = -reach; dx <= reach; dx++)
+      for (int dy = -reach; dy <= reach; dy++)
+      {
+        int x = cx + dx, y = cy + dy;
+        for (int j = bucketHead[Bucket(x, y)]; j >= 0; j = nextInBucket[j])
+        {
+          // Only enemies really in this cell: a hash collision must not count anyone twice.
+          if (j == index || cellX[j] != x || cellY[j] != y) continue;
+          Enemy other = active[j];
+          if (other.Data != data) continue;
+
+          Vector2 offset = gridPos[j] - p;
+          float sqr = offset.sqrMagnitude;
+          if (sqr > radiusSqr) continue;
+
+          mates++;
+          centre += offset;
+          heading += other.Heading;
+          if (sqr < spacing * spacing && sqr > 0.0001f) // exact stacks are left to Separation
+          {
+            float d = Mathf.Sqrt(sqr);
+            apart -= offset / d * (1f - d / spacing);
+          }
+        }
+      }
+
+    if (mates == 0) return Vector2.zero;
+    return centre / (mates * data.flockRadius) * data.cohesionWeight
+      + heading / mates * data.alignmentWeight
+      + apart * data.spacingWeight;
   }
 
   void TickGems(float dt, Vector2 playerPos)
