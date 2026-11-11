@@ -132,7 +132,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     transform.position = new Vector3(pos.x, pos.y, transform.position.z);
 
     // Sprites are drawn facing right; mirror for left (§5.1). Facing follows the walk, not the push.
-    if (sprite != null && Mathf.Abs(walk.x) > 0.01f) sprite.flipX = walk.x < 0f;
+    // Zig-zag legs swing sideways every half period, so a zig-zagging enemy faces the player's
+    // side instead; the dead zone keeps it steady when the player is straight above or below.
+    float faceX = Data.movement == EnemyMovement.ZigZag ? (Mathf.Abs(dir.x) > 0.1f ? dir.x : 0f) : walk.x;
+    if (sprite != null && Mathf.Abs(faceX) > 0.01f) sprite.flipX = faceX < 0f;
 
     if (flashTimer > 0f)
     {

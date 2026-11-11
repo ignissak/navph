@@ -62,7 +62,7 @@ public class EnemyProjectile : MonoBehaviour
     if (age >= lifetime) Release();
   }
 
-  void Release()
+  internal void Release()
   {
     if (pool != null) pool.Release(this);
     else Destroy(gameObject);

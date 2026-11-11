@@ -8,7 +8,6 @@ using UnityEngine.Pool;
 public class EnemyManager : MonoBehaviour
 {
   const int BucketCount = 1024; // power of two: the hash is masked, not divided
-  const int MaxFlockReach = 3;  // cells scanned around a Flock enemy, so a huge radius stays cheap
 
   public static EnemyManager Instance { get; private set; }
 
@@ -28,6 +27,7 @@ public class EnemyManager : MonoBehaviour
 
   readonly List<Enemy> active = new List<Enemy>(512);
   readonly List<XpGem> gems = new List<XpGem>(256);
+  readonly List<EnemyProjectile> shots = new List<EnemyProjectile>(64); // in flight
   readonly Dictionary<EnemySO, ObjectPool<Enemy>> enemyPools = new Dictionary<EnemySO, ObjectPool<Enemy>>();
   readonly Dictionary<EnemyProjectile, ObjectPool<EnemyProjectile>> shotPools =
     new Dictionary<EnemyProjectile, ObjectPool<EnemyProjectile>>();
@@ -54,6 +54,9 @@ public class EnemyManager : MonoBehaviour
   // Domain reload is off: drop the previous Play session's instance.
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
   static void ResetStatics() => Instance = null;
+
+  // A tiny cell makes the Flock scan visit huge numbers of cells, zero would never end.
+  void OnValidate() => cellSize = Mathf.Max(0.25f, cellSize);
 
   void Awake()
   {
@@ -167,6 +170,8 @@ public class EnemyManager : MonoBehaviour
     for (int i = active.Count - 1; i >= 0; i--) Despawn(active[i]);
     for (int i = gems.Count - 1; i >= 0; i--) gemPool.Release(gems[i]);
     gems.Clear();
+    // Releasing removes the shot from the list (pool callback), so walk it backwards.
+    for (int i = shots.Count - 1; i >= 0; i--) shots[i].Release();
   }
 
   // ---- enemy shots
@@ -178,12 +183,14 @@ public class EnemyManager : MonoBehaviour
       pool = new ObjectPool<EnemyProjectile>(
         () => { var p = Instantiate(prefab, transform); p.gameObject.SetActive(false); return p; },
         p => p.gameObject.SetActive(true),
-        p => p.gameObject.SetActive(false),
+        p => { shots.Remove(p); p.gameObject.SetActive(false); },
         p => { if (p != null) Destroy(p.gameObject); },
         collectionCheck: false, defaultCapacity: 16);
       shotPools.Add(prefab, pool);
     }
-    pool.Get().Launch(pool, origin, direction, speed, damage, playerStats, player, playerMovement);
+    EnemyProjectile shot = pool.Get();
+    shots.Add(shot);
+    shot.Launch(pool, origin, direction, speed, damage, playerStats, player, playerMovement);
   }
 
   // ---- frame loop
@@ -274,7 +281,7 @@ public class EnemyManager : MonoBehaviour
     Vector2 p = gridPos[index];
     int cx = cellX[index];
     int cy = cellY[index];
-    int reach = Mathf.Min(MaxFlockReach, Mathf.CeilToInt(data.flockRadius / cellSize));
+    int reach = Mathf.CeilToInt(data.flockRadius / cellSize);
     float radiusSqr = data.flockRadius * data.flockRadius;
     float spacing = data.flockSpacing;
 
