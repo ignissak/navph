@@ -56,8 +56,20 @@ public class EnemySO : ScriptableObject
   [Tooltip("Projectile speed, pixels per second.")]
   public float projectileSpeedPx = 160f;
 
+  [Header("Secondary shot")]
+  [Tooltip("Fired on its own cooldown on top of the main attack, e.g. the spider web (GDD §3.7). Empty = none.")]
+  public EnemyProjectile secondaryShot;
+  [Tooltip("Per hit; 0 for a shot that only applies its effect.")]
+  public float secondaryDamage;
+  [Tooltip("Fires while the player is within this distance, units.")]
+  public float secondaryRange = 5f;
+  public float secondaryCooldown = 3.5f;
+  [Tooltip("Pixels per second.")]
+  public float secondarySpeedPx = 150f;
+
   public float SpeedUnits => speedPx / PixelsPerUnit;
   public float ProjectileSpeedUnits => projectileSpeedPx / PixelsPerUnit;
+  public float SecondarySpeedUnits => secondarySpeedPx / PixelsPerUnit;
 
   void OnValidate()
   {
@@ -75,6 +87,10 @@ public class EnemySO : ScriptableObject
     swoopDiveOvershoot = Mathf.Max(0f, swoopDiveOvershoot);
     attackCooldown = Mathf.Max(0.05f, attackCooldown);
     attackRange = Mathf.Max(0f, attackRange);
+    secondaryDamage = Mathf.Max(0f, secondaryDamage);
+    secondaryRange = Mathf.Max(0f, secondaryRange);
+    secondaryCooldown = Mathf.Max(0.05f, secondaryCooldown);
+    secondarySpeedPx = Mathf.Max(1f, secondarySpeedPx);
     if (attack == EnemyAttack.Ranged && projectile == null)
       Debug.LogWarning($"Enemy '{id}' attacks at range but has no projectile prefab.", this);
   }

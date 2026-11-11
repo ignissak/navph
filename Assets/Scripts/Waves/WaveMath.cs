@@ -20,8 +20,10 @@ public static class WaveMath
   public static int WaveAt(float runTime, float waveDuration, int totalWaves) =>
     Mathf.Min(totalWaves, 1 + Mathf.FloorToInt(Mathf.Max(0f, runTime) / waveDuration));
 
+  // The enemy's own firstWave (GDD §3.7) also applies, so a roster line cannot unlock it early.
   public static bool IsActive(in RosterEntry e, int wave) =>
-    e.enemy != null && e.weight > 0f && wave >= e.minWave && (e.maxWave == 0 || wave <= e.maxWave);
+    e.enemy != null && e.weight > 0f && wave >= Mathf.Max(e.minWave, e.enemy.firstWave)
+    && (e.maxWave == 0 || wave <= e.maxWave);
 
   // Fills `active` with the roster indices allowed in this wave; returns how many.
   public static int FilterRoster(IReadOnlyList<RosterEntry> roster, int wave, List<int> active)
