@@ -14,61 +14,61 @@ MonoBehaviour:
   m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
   id: disco_ball
   displayName: Disco Ball
-  description: Light beams spin around you, damaging every enemy they cross.
+  description: Light beams spin around you every few seconds, damaging every enemy they cross.
   icon: {fileID: -2627101080004319573, guid: 18ba32b6031614e65810df161e894020, type: 3}
   weaponPrefab: {fileID: 1000000000000000001, guid: 956ca8c51b5046d28d5ec06a066b8dfe, type: 3}
   levels:
   - damage: 3
-    interval: 0.25
+    interval: 5
     area: 3
     count: 2
-    duration: 0
-    speed: 90
+    duration: 3
+    speed: 112.5
     knockback: 0
     critBonus: 0
-    upgradeText: Light beams spin around you, damaging every enemy they cross.
+    upgradeText: Light beams spin around you every few seconds, damaging every enemy they cross.
   - damage: 3.6
-    interval: 0.25
+    interval: 5
     area: 3
     count: 2
-    duration: 0
-    speed: 90
+    duration: 3
+    speed: 112.5
     knockback: 0
     critBonus: 0
     upgradeText: +20% damage
   - damage: 3.6
-    interval: 0.25
+    interval: 5
     area: 3
     count: 3
-    duration: 0
-    speed: 90
+    duration: 3
+    speed: 112.5
     knockback: 0
     critBonus: 0
     upgradeText: +1 beam
   - damage: 4.2
-    interval: 0.25
+    interval: 5
     area: 3
     count: 3
-    duration: 0
-    speed: 90
+    duration: 3
+    speed: 112.5
     knockback: 0
     critBonus: 0
     upgradeText: +20% damage
   - damage: 4.2
-    interval: 0.25
+    interval: 5
     area: 3
     count: 4
-    duration: 0
-    speed: 90
+    duration: 3
+    speed: 112.5
     knockback: 0
     critBonus: 0
     upgradeText: +1 beam
   - damage: 4.2
-    interval: 0.25
+    interval: 5
     area: 3
     count: 4
-    duration: 0
-    speed: 120
+    duration: 3
+    speed: 150
     knockback: 0
     critBonus: 0
     upgradeText: Beams spin faster

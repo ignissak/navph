@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Disco Ball: hovers over the player and casts light beams, evenly spaced and always
-// rotating. Always on: `interval` is the damage tick, not a cooldown. Every tick, each
-// enemy a beam touched since the last tick takes `damage` once, however many beams
+// Disco Ball: every `interval` the player lights up for `duration` seconds, casting light
+// beams that are evenly spaced and rotate around them. While lit, every `tickInterval`
+// each enemy a beam touched since the last tick takes `damage` once, however many beams
 // crossed it. Level fields: `area` = beam length (units), `count` = beams, `speed` =
-// rotation (degrees/s). `duration` and `knockback` are unused. No random crits: only
-// combo ticks crit, with the combo multiplier.
+// rotation (degrees/s). `knockback` is unused. No random crits: a combo lights the beams
+// at once and every tick of that activation crits with the combo multiplier.
 public class DiscoBallWeapon : Weapon
 {
     [Tooltip("Beam origin and visuals. Hits are measured from its position.")]
@@ -14,6 +14,8 @@ public class DiscoBallWeapon : Weapon
     [SerializeField] LayerMask enemyMask;
     [Tooltip("Angular width of one beam, degrees.")]
     [SerializeField] float beamSpread = 10f;
+    [Tooltip("Seconds between damage ticks while the beams are lit.")]
+    [SerializeField] float tickInterval = 0.25f;
 
     readonly List<Target> overlaps = new List<Target>();
 
@@ -21,6 +23,15 @@ public class DiscoBallWeapon : Weapon
     float angle;
     // Degrees the beams turned since the last tick.
     float sweptSinceTick;
+    float activeLeft;
+    float tickLeft;
+    float activeMultiplier = 1f;
+    bool activeCombo;
+
+    public bool IsActive => activeLeft > 0f;
+
+    // Floored, never 0: an unauthored 0 would tick every single frame.
+    float TickInterval => Mathf.Max(tickInterval, 0.01f);
 
     Vector2 Center
     {
@@ -39,7 +50,7 @@ public class DiscoBallWeapon : Weapon
             isCombo, knockback, source);
     }
 
-    // True when a circle of `radius` at `offset` from the ball touched a beam that now points
+    // True when a circle of `radius` at `offset` from the centre touched a beam that now points
     // at `beamAngle` and turned counter-clockwise through `sweptBack` degrees to get there.
     public static bool InBeam(Vector2 offset, float radius, float length, float beamAngle,
         float sweptBack, float halfSpread)
@@ -48,7 +59,7 @@ public class DiscoBallWeapon : Weapon
         if (dist > length + radius) return false;
         if (dist <= radius) return true;
 
-        // The target's half-width seen from the ball, so its edge counts, not just its middle.
+        // The target's half-width seen from the centre, so its edge counts, not just its middle.
         float pad = halfSpread + Mathf.Asin(Mathf.Clamp01(radius / dist)) * Mathf.Rad2Deg;
         float targetAngle = Mathf.Atan2(offset.y, offset.x) * Mathf.Rad2Deg;
         // How far the target lies behind the beam, along the rotation: 0-360.
@@ -56,21 +67,45 @@ public class DiscoBallWeapon : Weapon
         return behind <= sweptBack + pad || behind >= 360f - pad;
     }
 
+    // Lights the beams for `duration` and deals the first tick right away.
+    protected override void Fire(in WeaponStats stats, float damageMultiplier)
+    {
+        activeLeft = Mathf.Max(stats.duration, 0f);
+        activeMultiplier = damageMultiplier;
+        activeCombo = IsComboShot;
+        if (activeCombo && beams != null) beams.Flash();
+
+        sweptSinceTick = 0f;
+        tickLeft = TickInterval;
+        DamageTick(stats);
+    }
+
     protected override void OnTick(float dt)
     {
         WeaponStats stats = CurrentStats;
-        float step = Mathf.Max(stats.speed, 0f) * dt;
-        angle = Mathf.Repeat(angle + step, 360f);
-        sweptSinceTick += step;
-        if (beams != null) beams.Draw(angle, stats.count, stats.area, beamSpread, dt);
+        if (IsActive)
+        {
+            float step = Mathf.Max(stats.speed, 0f) * dt;
+            angle = Mathf.Repeat(angle + step, 360f);
+            sweptSinceTick += step;
+
+            tickLeft -= dt;
+            if (tickLeft <= 0f)
+            {
+                // Floored at 0 so a lag spike yields one tick, never a burst.
+                tickLeft = Mathf.Max(tickLeft + TickInterval, 0f);
+                DamageTick(stats);
+            }
+            activeLeft -= dt;
+        }
+        if (beams != null) beams.Draw(angle, stats.count, stats.area, beamSpread, IsActive, dt);
     }
 
-    protected override void Fire(in WeaponStats stats, float damageMultiplier)
+    void DamageTick(in WeaponStats stats)
     {
         // Everything a beam crossed since the last tick, so a long frame skips no one.
         float swept = Mathf.Min(sweptSinceTick, 360f);
         sweptSinceTick = 0f;
-        if (IsComboShot && beams != null) beams.Flash();
 
         int count = stats.count;
         float length = stats.area;
@@ -78,7 +113,7 @@ public class DiscoBallWeapon : Weapon
 
         Vector2 center = Center;
         GameObject source = Owner != null ? Owner.gameObject : gameObject;
-        DamageInfo hit = ResolveHit(stats.damage, damageMultiplier, IsComboShot, stats.knockback, source);
+        DamageInfo hit = ResolveHit(stats.damage, activeMultiplier, activeCombo, stats.knockback, source);
         float halfSpread = beamSpread * 0.5f;
         float gap = 360f / count;
 
