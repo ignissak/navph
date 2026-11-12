@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The Disco Ball's light beams: one wedge per beam, fanned out from this transform.
-// Each beam steps through a disco palette; a combo tick flashes them all white.
-// DiscoBallWeapon draws them every unpaused frame, so they freeze with the game.
+// Each beam steps through a disco palette; a combo tick flashes them all white. They fade
+// in when the weapon lights up and out when it goes dark. DiscoBallWeapon draws them
+// every unpaused frame, so they freeze with the game.
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class DiscoBallBeams : MonoBehaviour
 {
     [SerializeField] Texture2D beamTexture;
-    [Tooltip("Beams start this far from the centre, at the edge of the ball, units.")]
-    [SerializeField] float innerRadius = 0.25f;
+    [Tooltip("Beams start this far from the centre, just outside the player, units.")]
+    [SerializeField] float innerRadius = 0.4f;
     [Range(0f, 1f)] [SerializeField] float baseAlpha = 0.55f;
     [Tooltip("Alpha at the tip relative to the base of the beam.")]
     [Range(0f, 1f)] [SerializeField] float tipAlpha = 0.2f;
@@ -18,6 +19,8 @@ public class DiscoBallBeams : MonoBehaviour
     [SerializeField] float colorStep = 0.4f;
     [Tooltip("Seconds the beams flash white after a combo tick.")]
     [SerializeField] float flashTime = 0.3f;
+    [Tooltip("Seconds the beams take to fade in or out.")]
+    [SerializeField] float fadeTime = 0.15f;
 
     readonly List<Vector3> vertices = new List<Vector3>();
     readonly List<Vector2> uvs = new List<Vector2>();
@@ -27,6 +30,7 @@ public class DiscoBallBeams : MonoBehaviour
     Mesh mesh;
     float colorClock;
     float flashLeft;
+    float visibility;
 
     void Awake()
     {
@@ -50,8 +54,13 @@ public class DiscoBallBeams : MonoBehaviour
     public void Flash() => flashLeft = flashTime;
 
     // `firstAngle` is the first beam's direction in degrees; the rest follow 360/count apart.
-    public void Draw(float firstAngle, int count, float length, float spread, float dt)
+    public void Draw(float firstAngle, int count, float length, float spread, bool lit, float dt)
     {
+        float wasVisible = visibility;
+        visibility = Mathf.MoveTowards(visibility, lit ? 1f : 0f, fadeTime > 0f ? dt / fadeTime : 1f);
+        // Dark and already cleared: nothing to rebuild.
+        if (visibility <= 0f && wasVisible <= 0f) return;
+
         colorClock = colorStep > 0f ? Mathf.Repeat(colorClock + dt, colorStep * Mathf.Max(palette.Length, 1)) : 0f;
         flashLeft = Mathf.Max(flashLeft - dt, 0f);
 
@@ -60,13 +69,13 @@ public class DiscoBallBeams : MonoBehaviour
         colors.Clear();
         triangles.Clear();
 
-        if (count > 0 && length > innerRadius)
+        if (visibility > 0f && count > 0 && length > innerRadius)
         {
             float half = spread * 0.5f;
             float gap = 360f / count;
             int shift = colorStep > 0f ? (int)(colorClock / colorStep) : 0;
             float flash = flashTime > 0f ? flashLeft / flashTime : 0f;
-            float alpha = Mathf.Lerp(baseAlpha, 1f, flash);
+            float alpha = Mathf.Lerp(baseAlpha, 1f, flash) * visibility;
 
             for (int i = 0; i < count; i++)
             {
