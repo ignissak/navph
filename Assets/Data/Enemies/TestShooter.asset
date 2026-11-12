@@ -23,8 +23,8 @@ MonoBehaviour:
   isBoss: 0
   knockbackResistance: 0
   movement: 2
-  zigZagAngle: 45
-  zigZagFrequency: 0.8
+  zigZagAmplitudePx: 12
+  zigZagPeriod: 0.6
   orbitRadius: 4
   preferredRange: 6
   attack: 2

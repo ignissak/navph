@@ -13,10 +13,17 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
 
   readonly List<Target> overlaps = new List<Target>();
 
+  [Header("Slow on hit")]
+  [Tooltip("Player speed multiplier while slowed; 1 = no slow.")]
+  [SerializeField, Range(0.1f, 1f)] float slowMultiplier = 1f;
+  [Tooltip("Seconds; 0 = no slow.")]
+  [SerializeField] float slowDuration;
+
   IObjectPool<EnemyProjectile> pool;
   PlayerStats target;
   Transform targetTransform;
   Collider2D targetBody;
+  PlayerMovement targetMovement;
   Vector2 velocity;
   float damage;
   float age;
@@ -33,11 +40,12 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
   void OnDisable() => HostileProjectiles.Unregister(this);
 
   public void Launch(IObjectPool<EnemyProjectile> pool, Vector2 origin, Vector2 direction, float speed,
-    float damage, PlayerStats target, Transform targetTransform)
+    float damage, PlayerStats target, Transform targetTransform, PlayerMovement targetMovement)
   {
     this.pool = pool;
     this.target = target;
     this.targetTransform = targetTransform;
+    this.targetMovement = targetMovement;
     targetBody = target != null ? target.GetComponent<Collider2D>() : null;
     this.damage = damage;
     velocity = direction.normalized * speed;
@@ -82,7 +90,8 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
       float reach = hitRadius + PlayerRadius;
       if (((Vector2)targetTransform.position - pos).sqrMagnitude <= reach * reach)
       {
-        DamageResolver.Apply(targetBody, damage, pos, 0f);
+        if (damage > 0f) DamageResolver.Apply(targetBody, damage, pos, 0f);
+        if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
         Release();
         return;
       }
@@ -91,7 +100,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
     if (age >= lifetime) Release();
   }
 
-  void Release()
+  internal void Release()
   {
     if (pool != null) pool.Release(this);
     else Destroy(gameObject);
