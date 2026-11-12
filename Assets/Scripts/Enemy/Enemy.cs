@@ -32,6 +32,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   internal IObjectPool<Enemy> Pool;
   internal int ActiveIndex = -1;
 
+  // Direction of the last walk step; herd mates align with it
+  internal Vector2 Heading { get; private set; }
+
   SpriteRenderer sprite;
   Color baseColor = Color.white;
   EnemyManager manager;
@@ -40,8 +43,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   Vector2 knockback;
   float flashTimer;
   float attackTimer;
-  float swingPhase;
+  float secondaryTimer;
   SwoopMotion swoop;
+  ZigZagMotion zigZag;
 
   void Awake()
   {
@@ -67,10 +71,16 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Hp = MaxHp;
     IsDead = false;
     knockback = Vector2.zero;
+    Heading = Vector2.zero;
     flashTimer = 0f;
     attackTimer = Data != null ? Data.attackCooldown : 0f;
-    swingPhase = UnityEngine.Random.value * Mathf.PI * 2f;
-    if (Data != null) swoop.Reset(Data);
+    if (Data != null)
+    {
+      // group spawned together does not shoot in sync
+      secondaryTimer = Data.secondaryCooldown * UnityEngine.Random.Range(0.5f, 1f);
+      swoop.Reset(Data);
+      zigZag.Reset(Data);
+    }
     if (sprite != null) sprite.color = baseColor;
   }
 
@@ -98,14 +108,16 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   }
 
   // `separation` is a velocity (units/s) pushing away from crowded neighbours.
-  internal void Step(float dt, Vector2 playerPos, Vector2 separation)
+  // `flock` is the herd steering for Flock enemies, zero for the rest.
+  internal void Step(float dt, Vector2 playerPos, Vector2 separation, Vector2 flock)
   {
     Vector2 pos = transform.position;
     Vector2 toPlayer = playerPos - pos;
     float dist = toPlayer.magnitude;
     Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
 
-    Vector2 walk = MoveDirection(dir, dist, dt) * Data.SpeedUnits;
+    Heading = MoveDirection(dir, dist, dt, flock);
+    Vector2 walk = Heading * Data.SpeedUnits;
 
     // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
     float push = knockback.magnitude;
@@ -120,7 +132,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     transform.position = new Vector3(pos.x, pos.y, transform.position.z);
 
     // Sprites are drawn facing right; mirror for left (§5.1). Facing follows the walk, not the push.
-    if (sprite != null && Mathf.Abs(walk.x) > 0.01f) sprite.flipX = walk.x < 0f;
+    // Zig-zag legs swing sideways every half period, so a zig-zagging enemy faces the player's
+    // side instead; the dead zone keeps it steady when the player is straight above or below.
+    float faceX = Data.movement == EnemyMovement.ZigZag ? (Mathf.Abs(dir.x) > 0.1f ? dir.x : 0f) : walk.x;
+    if (sprite != null && Mathf.Abs(faceX) > 0.01f) sprite.flipX = faceX < 0f;
 
     if (flashTimer > 0f)
     {
@@ -131,13 +146,19 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Attack(dt, pos, dir, dist);
   }
 
-  Vector2 MoveDirection(Vector2 dir, float dist, float dt)
+  Vector2 MoveDirection(Vector2 dir, float dist, float dt, Vector2 flock)
   {
     switch (Data.movement)
     {
+      case EnemyMovement.Flock:
+      {
+        // (dancing zombie, GDD §3.7): head for the player, steered by the herd.
+        Vector2 v = dir + flock;
+        return v.sqrMagnitude > 0.0001f ? v.normalized : dir;
+      }
+
       case EnemyMovement.ZigZag:
-        swingPhase += dt * Data.zigZagFrequency * Mathf.PI * 2f;
-        return Rotate(dir, Mathf.Sin(swingPhase) * Data.zigZagAngle * Mathf.Deg2Rad);
+        return zigZag.Step(Data, dir, dt);
 
       case EnemyMovement.Orbit:
       {
@@ -161,15 +182,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     }
   }
 
-  static Vector2 Rotate(Vector2 v, float radians)
-  {
-    float c = Mathf.Cos(radians), s = Mathf.Sin(radians);
-    return new Vector2(v.x * c - v.y * s, v.x * s + v.y * c);
-  }
-
   void Attack(float dt, Vector2 pos, Vector2 dir, float dist)
   {
     if (playerStats == null || playerBody == null || playerStats.IsDead) return;
+    SecondaryShot(dt, pos, dir, dist);
     attackTimer -= dt;
     if (attackTimer > 0f) return;
 
@@ -198,5 +214,15 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         manager.FireProjectile(Data.projectile, pos, dir, Data.damage, Data.ProjectileSpeedUnits);
         break;
     }
+  }
+
+  // Waits at zero while the player is out of range, so it fires as soon as they come close.
+  void SecondaryShot(float dt, Vector2 pos, Vector2 dir, float dist)
+  {
+    if (Data.secondaryShot == null) return;
+    secondaryTimer = Mathf.Max(0f, secondaryTimer - dt);
+    if (secondaryTimer > 0f || dist > Data.secondaryRange) return;
+    secondaryTimer = Data.secondaryCooldown;
+    manager.FireProjectile(Data.secondaryShot, pos, dir, Data.secondaryDamage, Data.SecondarySpeedUnits);
   }
 }

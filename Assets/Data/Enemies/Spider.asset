@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6aeca66ccf91d0d4c9bd684f1fcba11b, type: 3}
-  m_Name: TestZigZag
+  m_Name: Spider
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
-  id: test_zigzag
-  displayName: Test zig-zag
-  prefab: {fileID: 6514059498734700930, guid: 4cfcb5b1534b9fd47a7639489c642c3b, type: 3}
+  id: spider
+  displayName: Spider
+  prefab: {fileID: 1223691907027308970, guid: 1c4ddbed2fbd46379c189d6cf325811c, type: 3}
   hp: 8
   damage: 5
   speedPx: 120
@@ -23,12 +23,21 @@ MonoBehaviour:
   isBoss: 0
   knockbackResistance: 0
   movement: 3
-  zigZagAngle: 45
-  zigZagFrequency: 0.8
+  zigZagAmplitudePx: 12
+  zigZagPeriod: 0.6
   orbitRadius: 4
   preferredRange: 6
+  swoopEllipseRatio: 0.6
+  swoopCircleTime: 2.5
+  swoopDiveSpeedMultiplier: 2
+  swoopDiveOvershoot: 2
   attack: 0
   attackRange: 1.5
   attackCooldown: 1
   projectile: {fileID: 0}
   projectileSpeedPx: 160
+  secondaryShot: {fileID: 7545553398103868083, guid: e53f7f3fdb834198843425f2c3211089, type: 3}
+  secondaryDamage: 0
+  secondaryRange: 5
+  secondaryCooldown: 3.5
+  secondarySpeedPx: 150
