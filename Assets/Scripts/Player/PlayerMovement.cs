@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerMovement : MonoBehaviour, IMovementState
+public class PlayerMovement : MonoBehaviour, IMovementState, IFacing
 {
     static readonly int SpeedParam = Animator.StringToHash("Speed");
 
@@ -21,6 +21,8 @@ public class PlayerMovement : MonoBehaviour, IMovementState
 
     public Vector2 MoveDir { get; private set; }
     public Vector2 LastMovedVector { get; private set; } = Vector2.right;
+    // Unsnapped last move direction, diagonals included. Aims the Broom.
+    public Vector2 Facing { get; private set; } = Vector2.right;
     public bool IsMoving => MoveDir != Vector2.zero;
     public bool IsSlowed => slowTimer > 0f;
 
@@ -117,6 +119,7 @@ public class PlayerMovement : MonoBehaviour, IMovementState
 
         if (IsMoving)
         {
+            Facing = MoveDir.normalized;
             LastMovedVector = Mathf.Abs(MoveDir.x) >= Mathf.Abs(MoveDir.y)
                 ? new Vector2(Mathf.Sign(MoveDir.x), 0f)
                 : new Vector2(0f, Mathf.Sign(MoveDir.y));
