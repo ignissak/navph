@@ -73,4 +73,4 @@ MonoBehaviour:
     critBonus: 0
     upgradeText: Swept enemy shots fly back at enemies
   critChance: 0
-  comboSequence: 020000000200000003000000i
+  comboSequence: 020000000200000003000000
