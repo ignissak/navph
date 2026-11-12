@@ -431,7 +431,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5.625
+  orthographic size: 5.796875
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -1928,8 +1928,8 @@ MonoBehaviour:
   playerStats: {fileID: 3667096813744639842}
   inventory: {fileID: 3667096813744639844}
   startWeapon: {fileID: 0}
-  melee: {fileID: 11400000, guid: 79803f50d37e4a6ab548ee4d45e13901, type: 2}
-  shooter: {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
+  melee: {fileID: 11400000, guid: cef8cd3712fc4f389c94fe4af90e16a3, type: 2}
+  shooter: {fileID: 0}
   ringRadius: 12
   hpMultiplier: 1
 --- !u!1 &1605447461
@@ -2517,7 +2517,7 @@ PrefabInstance:
       objectReference: {fileID: 1605447462}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: weaponPool.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: passivePool.Array.size
@@ -2531,6 +2531,10 @@ PrefabInstance:
       propertyPath: 'weaponPool.Array.data[1]'
       value: 
       objectReference: {fileID: 11400000, guid: 85645ed1775ab40ff9e6cfeb28995307, type: 2}
+    - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
+      propertyPath: 'weaponPool.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 4667364287db4e62ae14391095119e52, type: 2}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: 'passivePool.Array.data[0]'
       value: 
