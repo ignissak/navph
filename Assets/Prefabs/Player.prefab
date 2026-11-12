@@ -261,6 +261,7 @@ MonoBehaviour:
   weaponRoot: {fileID: 0}
   weaponPool:
   - {fileID: 11400000, guid: 4667364287db4e62ae14391095119e52, type: 2}
+  - {fileID: 11400000, guid: b587610f21bc9488fa259854a23e7ede, type: 2}
   passivePool:
   - {fileID: 11400000, guid: b56f90b390fc470f83be0093075d7a97, type: 2}
   - {fileID: 11400000, guid: ef097fd3653f408f9ac521a2b9aac64c, type: 2}
