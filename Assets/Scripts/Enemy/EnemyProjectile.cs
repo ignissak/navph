@@ -9,20 +9,28 @@ public class EnemyProjectile : MonoBehaviour
   [SerializeField] float hitRadius = 0.15f;
   [SerializeField] float lifetime = 4f;
 
+  [Header("Slow on hit")]
+  [Tooltip("Player speed multiplier while slowed; 1 = no slow.")]
+  [SerializeField, Range(0.1f, 1f)] float slowMultiplier = 1f;
+  [Tooltip("Seconds; 0 = no slow.")]
+  [SerializeField] float slowDuration;
+
   IObjectPool<EnemyProjectile> pool;
   PlayerStats target;
   Transform targetTransform;
   Collider2D targetBody;
+  PlayerMovement targetMovement;
   Vector2 velocity;
   float damage;
   float age;
 
   public void Launch(IObjectPool<EnemyProjectile> pool, Vector2 origin, Vector2 direction, float speed,
-    float damage, PlayerStats target, Transform targetTransform)
+    float damage, PlayerStats target, Transform targetTransform, PlayerMovement targetMovement)
   {
     this.pool = pool;
     this.target = target;
     this.targetTransform = targetTransform;
+    this.targetMovement = targetMovement;
     targetBody = target != null ? target.GetComponent<Collider2D>() : null;
     this.damage = damage;
     velocity = direction.normalized * speed;
@@ -44,7 +52,8 @@ public class EnemyProjectile : MonoBehaviour
       float reach = hitRadius + PlayerRadius;
       if (((Vector2)targetTransform.position - pos).sqrMagnitude <= reach * reach)
       {
-        DamageResolver.Apply(targetBody, damage, pos, 0f);
+        if (damage > 0f) DamageResolver.Apply(targetBody, damage, pos, 0f);
+        if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
         Release();
         return;
       }
@@ -53,7 +62,7 @@ public class EnemyProjectile : MonoBehaviour
     if (age >= lifetime) Release();
   }
 
-  void Release()
+  internal void Release()
   {
     if (pool != null) pool.Release(this);
     else Destroy(gameObject);
