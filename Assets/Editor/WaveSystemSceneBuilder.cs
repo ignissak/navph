@@ -24,22 +24,22 @@ public static class WaveSystemSceneBuilder
   public static void Build()
   {
     Directory.CreateDirectory(WaveDir);
-    EnemySO zombie = Load<EnemySO>($"{EnemyDir}/TestEnemy.asset");
     EnemySO shooter = Load<EnemySO>($"{EnemyDir}/TestShooter.asset");
-    if (zombie == null || shooter == null)
+    EnemySO zombie = Load<EnemySO>($"{EnemyDir}/DancingZombie.asset");
+    EnemySO spider = Load<EnemySO>($"{EnemyDir}/Spider.asset");
+    if (shooter == null)
     {
-      Debug.LogError("WaveSystemSceneBuilder: run Tools > Build Enemy Runtime Test Scene first (needs TestEnemy and TestShooter).");
+      Debug.LogError("WaveSystemSceneBuilder: run Tools > Build Enemy Runtime Test Scene first (needs TestShooter).");
+      return;
+    }
+    if (zombie == null || spider == null)
+    {
+      Debug.LogError($"WaveSystemSceneBuilder: {EnemyDir}/DancingZombie.asset or Spider.asset is missing.");
       return;
     }
 
     var circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
     Enemy bossPrefab = MakeBossPrefab(circle);
-    EnemySO spider = MakeAsset("TestZigZag", zombie.prefab, so =>
-    {
-      so.id = "test_zigzag"; so.displayName = "Test zig-zag";
-      so.hp = 8f; so.damage = 5f; so.speedPx = 120f; so.xp = 2f; so.firstWave = 7;   // GDD §3.5 Spider numbers
-      so.movement = EnemyMovement.ZigZag; so.attack = EnemyAttack.Contact; so.attackCooldown = 1f;
-    });
     EnemySO dj = MakeBoss("TestBossDJ", "DJ", bossPrefab, 600f, 12f, 55f, 50f);
     EnemySO bouncer = MakeBoss("TestBossSBSkar", "SBSkar", bossPrefab, 1500f, 18f, 70f, 100f);
     EnemySO cleaner = MakeBoss("TestBossUpratovacka", "Upratovacka", bossPrefab, 3000f, 15f, 60f, 200f);
