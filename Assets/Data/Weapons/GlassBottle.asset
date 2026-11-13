@@ -15,7 +15,7 @@ MonoBehaviour:
   id: glass_bottle
   displayName: Glass Bottle
   description: A homing glass bottle that shatters on enemies and leaves damaging glass on the floor. Can crit.
-  icon: {fileID: 0}
+  icon: {fileID: -2174827668884051896, guid: ce49544fc7be9a7b592fa68e2a91f82a, type: 3}
   weaponPrefab: {fileID: 2958798085847850218, guid: 3f8390e4cd19a76df2d2e6e6890e0454, type: 3}
   levels:
   - damage: 6
