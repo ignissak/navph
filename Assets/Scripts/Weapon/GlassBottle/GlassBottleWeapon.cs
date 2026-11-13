@@ -5,10 +5,13 @@ using UnityEngine.Pool;
 
 // Glass bottle: throws one homing bottle at each of the `count` nearest on-screen
 // enemies within `area` (range, units). Fewer enemies than `count` means fewer
-// bottles -- never two at the same enemy. Each bottle rolls its own crit.
+// bottles -- never two at the same enemy. Each bottle rolls its own crit. A bottle that
+// hits leaves glass on the floor for `duration` seconds (GDD §6.3), see GlassZone.
 public class GlassBottleWeapon : Weapon
 {
     [SerializeField] GlassBottleProjectile projectilePrefab;
+    [Tooltip("Glass left on the floor where a bottle hits an enemy.")]
+    [SerializeField] GlassZone glassPrefab;
     [SerializeField] LayerMask enemyMask;
     [Tooltip("Units past the screen edge an enemy may be and still be picked.")]
     [SerializeField] float screenMargin = 0.5f;
@@ -16,14 +19,19 @@ public class GlassBottleWeapon : Weapon
     [SerializeField] float critMultiplier = 2f;
     [Tooltip("0 = different crit rolls every run. Any other value makes them repeatable.")]
     [SerializeField] int critSeed;
+    [Tooltip("Share of the shot's damage that each glass tick deals (0.25 = 25 %).")]
+    [SerializeField] float glassTickShare = 0.25f;
     [Tooltip("Bottles created up front so the first volleys do not instantiate.")]
     [SerializeField] int prewarmCount = 6;
+    [Tooltip("Glass pieces created up front: 3 targets x 3 s of glass at the fastest interval.")]
+    [SerializeField] int glassPrewarmCount = 12;
 
     static readonly Func<Target, float> NearestFirst = t => -t.sqrDistance;
 
     readonly List<Target> candidates = new List<Target>();
     readonly List<Target> picked = new List<Target>();
     ObjectPool<GlassBottleProjectile> pool;
+    ObjectPool<GlassZone> glassPool;
     System.Random rng;
     bool loggedMissingPrefab;
 
@@ -39,17 +47,35 @@ public class GlassBottleWeapon : Weapon
         collectionCheck: false,
         defaultCapacity: 8);
 
+    ObjectPool<GlassZone> GlassPool => glassPool ??= new ObjectPool<GlassZone>(
+        CreateGlass,
+        glass => glass.gameObject.SetActive(true),
+        glass => glass.gameObject.SetActive(false),
+        glass => { if (glass != null) Destroy(glass.gameObject); },
+        collectionCheck: false,
+        defaultCapacity: 12);
+
     System.Random Rng => rng ??= critSeed != 0 ? new System.Random(critSeed) : new System.Random();
 
     void Awake()
     {
-        if (projectilePrefab == null) return;
-        var warm = new GlassBottleProjectile[Mathf.Max(0, prewarmCount)];
-        for (int i = 0; i < warm.Length; i++) warm[i] = Pool.Get();
-        for (int i = 0; i < warm.Length; i++) Pool.Release(warm[i]);
+        if (projectilePrefab != null) Prewarm(Pool, prewarmCount);
+        if (glassPrefab != null) Prewarm(GlassPool, glassPrewarmCount);
+        else Debug.LogWarning($"GlassBottleWeapon '{name}' has no glass prefab; bottles leave no glass.", this);
     }
 
-    void OnDestroy() => pool?.Clear();
+    void OnDestroy()
+    {
+        pool?.Clear();
+        glassPool?.Clear();
+    }
+
+    static void Prewarm<T>(ObjectPool<T> pool, int count) where T : class
+    {
+        var warm = new T[Mathf.Max(0, count)];
+        for (int i = 0; i < warm.Length; i++) warm[i] = pool.Get();
+        for (int i = 0; i < warm.Length; i++) pool.Release(warm[i]);
+    }
 
     GlassBottleProjectile CreateProjectile()
     {
@@ -57,6 +83,14 @@ public class GlassBottleWeapon : Weapon
         GlassBottleProjectile bottle = Instantiate(projectilePrefab);
         bottle.gameObject.SetActive(false);
         return bottle;
+    }
+
+    GlassZone CreateGlass()
+    {
+        // Not parented to the player either: the glass stays where the bottle broke.
+        GlassZone glass = Instantiate(glassPrefab);
+        glass.gameObject.SetActive(false);
+        return glass;
     }
 
     // One bottle per target: up to max(1, count) distinct candidates, nearest first.
@@ -86,13 +120,18 @@ public class GlassBottleWeapon : Weapon
 
         float critChance = CritChance;
         bool combo = IsComboShot;
+        // The same glass for the whole volley; it rolls no crits of its own.
+        GlassDrop glass = glassPrefab != null
+            ? new GlassDrop(GlassPool, BottleHit.ResolveGlassTick(stats.damage, damageMultiplier, combo,
+                glassTickShare, thrower.gameObject), stats.duration)
+            : default;
         for (int i = 0; i < picked.Count; i++)
         {
             DamageInfo hit = BottleHit.Resolve(stats.damage, damageMultiplier, combo,
                 critChance, critMultiplier, (float)Rng.NextDouble(), stats.knockback, thrower.gameObject);
 
             GlassBottleProjectile bottle = Pool.Get();
-            bottle.Launch(Pool, picked[i].collider, origin, hit, stats.speed, enemyMask);
+            bottle.Launch(Pool, picked[i].collider, origin, hit, glass, stats.speed, enemyMask);
         }
     }
 }

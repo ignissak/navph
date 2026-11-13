@@ -46,10 +46,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: VampireDisco.Combat::GlassBottleWeapon
   data: {fileID: 11400000, guid: 6c95b0cb9d48ca9ae50fc2ae585757e9, type: 2}
   projectilePrefab: {fileID: 3960099809082414090, guid: 171846f286b33e8239baf0a36244d91f, type: 3}
+  glassPrefab: {fileID: 7314958260417735204, guid: b0afcce292a244a0a98aa459fad3242d, type: 3}
   enemyMask:
     serializedVersion: 2
     m_Bits: 64
   screenMargin: 0.5
   critMultiplier: 2
   critSeed: 0
+  glassTickShare: 0.25
   prewarmCount: 6
+  glassPrewarmCount: 12
