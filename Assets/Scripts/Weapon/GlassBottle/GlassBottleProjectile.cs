@@ -82,9 +82,10 @@ public class GlassBottleProjectile : MonoBehaviour
             if (toTarget.sqrMagnitude > 0.0001f) heading = toTarget.normalized;
         }
 
-        // A reused bottle may still show its last break frame: restore the flight
-        // sprite first, then rebind so the animator restarts in its default state
-        // with that sprite as the default value.
+        // A reused bottle still shows its last break frame. The Fly state's clip draws
+        // the unbroken bottle; rebinding restarts the animator there and Update(0)
+        // applies its first frame now rather than next frame. The sprite reset covers
+        // a bottle without an animator.
         sprite.sprite = flightSprite;
         if (animator != null)
         {
