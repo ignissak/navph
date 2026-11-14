@@ -1939,6 +1939,8 @@ MonoBehaviour:
     count: 1
   - type: {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
     count: 1
+  - type: {fileID: 11400000, guid: ed2a1a19dc7a4d3eb500584fe8ce088b, type: 2}
+    count: 3
 --- !u!1 &1605447461
 GameObject:
   m_ObjectHideFlags: 0
