@@ -14,24 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
   id: glass_bottle
   displayName: Glass Bottle
-  description: A homing glass bottle that shatters on the nearest enemy. Can crit.
-  icon: {fileID: 0}
+  description: A homing glass bottle that shatters on enemies and leaves damaging glass on the floor. Can crit.
+  icon: {fileID: -2174827668884051896, guid: ce49544fc7be9a7b592fa68e2a91f82a, type: 3}
   weaponPrefab: {fileID: 2958798085847850218, guid: 3f8390e4cd19a76df2d2e6e6890e0454, type: 3}
   levels:
   - damage: 6
     interval: 1.2
     area: 6
     count: 1
-    duration: 0
+    duration: 2
     speed: 8
     knockback: 0.5
     critBonus: 0
-    upgradeText: A homing glass bottle that shatters on the nearest enemy. Can crit.
+    upgradeText: A homing glass bottle that shatters on enemies and leaves damaging glass on the floor. Can crit.
   - damage: 7.2
     interval: 1.2
     area: 6
     count: 1
-    duration: 0
+    duration: 2
     speed: 8
     knockback: 0.5
     critBonus: 0
@@ -40,7 +40,7 @@ MonoBehaviour:
     interval: 1.2
     area: 6
     count: 2
-    duration: 0
+    duration: 2
     speed: 8
     knockback: 0.5
     critBonus: 0
@@ -48,29 +48,29 @@ MonoBehaviour:
   - damage: 7.2
     interval: 1.2
     area: 6
-    count: 3
-    duration: 0
+    count: 2
+    duration: 3
     speed: 8
     knockback: 0.5
     critBonus: 0
-    upgradeText: +1 target
+    upgradeText: Glass on the floor lasts 1 s longer
+  - damage: 7.2
+    interval: 1.2
+    area: 6
+    count: 2
+    duration: 3
+    speed: 8
+    knockback: 0.5
+    critBonus: 0.1
+    upgradeText: +10% crit chance
   - damage: 7.2
     interval: 1.2
     area: 6
     count: 3
-    duration: 0
+    duration: 3
     speed: 8
     knockback: 0.5
-    critBonus: 0.05
-    upgradeText: +5% crit chance
-  - damage: 8.4
-    interval: 1.2
-    area: 6
-    count: 3
-    duration: 0
-    speed: 8
-    knockback: 0.5
-    critBonus: 0.05
-    upgradeText: +20% damage
+    critBonus: 0.1
+    upgradeText: +1 target
   critChance: 0.05
-  comboSequence: 010000000300000000000000
+  comboSequence: 020000000300000001000000
