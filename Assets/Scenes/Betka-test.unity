@@ -337,7 +337,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -100
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.81761, g: 0.7944701, b: 0.7944701, a: 1}
@@ -431,7 +431,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5.796875
+  orthographic size: 5.625
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -1932,6 +1932,13 @@ MonoBehaviour:
   shooter: {fileID: 0}
   ringRadius: 12
   hpMultiplier: 1
+  keySpawns:
+  - type: {fileID: 11400000, guid: cef8cd3712fc4f389c94fe4af90e16a3, type: 2}
+    count: 1
+  - type: {fileID: 11400000, guid: 79803f50d37e4a6ab548ee4d45e13901, type: 2}
+    count: 1
+  - type: {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
+    count: 1
 --- !u!1 &1605447461
 GameObject:
   m_ObjectHideFlags: 0

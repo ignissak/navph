@@ -4,11 +4,12 @@ using UnityEngine.Pool;
 
 // One thrown glass bottle: homes on a single enemy, damages it on arrival, then plays
 // the Break state on top of it and returns to the pool. Damage lands when the bottle
-// arrives; the shatter is feedback for a hit that already happened.
+// arrives; the shatter is feedback for a hit that already happened. When the shatter
+// ends, the bottle leaves glass on the floor where it is (GlassZone).
 //
 // If the target dies mid-flight the bottle retargets to the nearest enemy within
 // `retargetRadius`; with none, it flies straight on and hits the first enemy it
-// touches. After `maxLifetime` it shatters where it is, without damage.
+// touches. After `maxLifetime` it shatters where it is, without damage or glass.
 [RequireComponent(typeof(SpriteRenderer))]
 public class GlassBottleProjectile : MonoBehaviour
 {
@@ -40,6 +41,7 @@ public class GlassBottleProjectile : MonoBehaviour
     Collider2D target;
     Collider2D stuckTo;
     DamageInfo hit;
+    GlassDrop glass;
     Vector2 knockbackFrom;
     Vector2 heading;
     float speed;
@@ -59,12 +61,13 @@ public class GlassBottleProjectile : MonoBehaviour
     // `knockbackFrom` is the thrower's position, so enemies are pushed away from the
     // player rather than away from whichever side the bottle arrived on.
     public void Launch(IObjectPool<GlassBottleProjectile> pool, Collider2D target, Vector2 knockbackFrom,
-        in DamageInfo hit, float speed, LayerMask enemyMask)
+        in DamageInfo hit, in GlassDrop glass, float speed, LayerMask enemyMask)
     {
         this.pool = pool;
         this.target = target;
         this.knockbackFrom = knockbackFrom;
         this.hit = hit;
+        this.glass = glass;
         // Floored: an unauthored 0 would leave the bottle hanging until maxLifetime.
         this.speed = Mathf.Max(speed, 0.01f);
         this.enemyMask = enemyMask;
@@ -79,9 +82,10 @@ public class GlassBottleProjectile : MonoBehaviour
             if (toTarget.sqrMagnitude > 0.0001f) heading = toTarget.normalized;
         }
 
-        // A reused bottle may still show its last break frame: restore the flight
-        // sprite first, then rebind so the animator restarts in its default state
-        // with that sprite as the default value.
+        // A reused bottle still shows its last break frame. The Fly state's clip draws
+        // the unbroken bottle; rebinding restarts the animator there and Update(0)
+        // applies its first frame now rather than next frame. The sprite reset covers
+        // a bottle without an animator.
         sprite.sprite = flightSprite;
         if (animator != null)
         {
@@ -155,6 +159,7 @@ public class GlassBottleProjectile : MonoBehaviour
         transform.rotation = Quaternion.identity;
 
         if (victim != null) DamageResolver.Apply(victim, hit, knockbackFrom);
+        else glass = default; // only a bottle that hit someone leaves glass
 
         if (animator != null && animator.runtimeAnimatorController != null) animator.SetTrigger(BreakTrigger);
         else Finish(); // nothing to play
@@ -183,8 +188,13 @@ public class GlassBottleProjectile : MonoBehaviour
     {
         if (phase == Phase.Idle) return;
         phase = Phase.Idle;
+        // Dropped once the shatter is over, where it ended: under the enemy if it still
+        // lives, else where it fell. Dropped at the hit, a knocked-back enemy would show
+        // a second pile on itself until the break animation ends.
+        if (glass.IsValid) glass.Pool.Get().Play(glass.Pool, transform.position, glass.Tick, glass.Duration, enemyMask);
         target = null;
         stuckTo = null;
+        glass = default;
         if (pool != null) pool.Release(this);
         else Destroy(gameObject);
     }
