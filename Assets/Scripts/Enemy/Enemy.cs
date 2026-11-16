@@ -4,7 +4,7 @@ using UnityEngine.Pool;
 
 // One enemy instance. It does not move itself: EnemyManager calls Step() once per frame
 // for every active enemy, so 300 enemies cost one Update, not 300.
-public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
+public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
 {
   public const string LayerName = "Enemy";
   const float PlayerRadius = 0.35f;
@@ -21,6 +21,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   public float Hp { get; private set; }
   public float MaxHp { get; private set; }
   public bool IsDead { get; private set; }
+  public bool IsBoss => Data != null && Data.isBoss;
   public float BodyRadius => bodyRadius;
 
   // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
@@ -83,6 +84,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     }
     if (sprite != null) sprite.color = baseColor;
   }
+
+  // The enemy is the source, so the run can tell what killed the player.
+  DamageInfo PlayerHit(float amount) => new DamageInfo(amount, DamageKind.PlayerHit, false, 0f, gameObject);
 
   public void TakeDamage(DamageInfo info)
   {
@@ -197,7 +201,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         if (dist > reach) return;
         attackTimer = Data.attackCooldown;
         // Computed per hit from the asset, never written back, so damage cannot compound.
-        DamageResolver.Apply(playerBody, Data.damage, pos, 0f);
+        DamageResolver.Apply(playerBody, PlayerHit(Data.damage), pos);
         break;
       }
 
@@ -205,7 +209,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         if (dist > Data.attackRange) return;
         attackTimer = Data.attackCooldown;
         // Damage per second
-        DamageResolver.Apply(playerBody, Data.damage * Data.attackCooldown, pos, 0f);
+        DamageResolver.Apply(playerBody, PlayerHit(Data.damage * Data.attackCooldown), pos);
         break;
 
       case EnemyAttack.Ranged:
