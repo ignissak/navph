@@ -12,7 +12,7 @@ public class SaveData
   public int version = CurrentVersion;
   public int bestScore;
   public SettingsData settings = new SettingsData();
-  [Tooltip("Collection item ids, only used if meta-progression (GDD Q6) is a yes.")]
+  [Tooltip("Ids of unlocked Collection entries (GDD §6, §10.1). The Collection screen is #37.")]
   public List<string> unlockedItems = new List<string>();
 
   public bool IsUnlocked(string id) => unlockedItems.Contains(id);
