@@ -114,7 +114,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8e8b3f082dd442e1aa6e75dbd76904f0
+      spriteID: 79e9cdfb9f7e4dd48b9f7a206834ad4a
       internalID: 1295027795
       vertices: []
       indices: 
@@ -136,7 +136,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b22a3052e5ac4212b70ff6b6d0f67f66
+      spriteID: f93fc2af53564b01b3f4c889f877e288
       internalID: 474832577
       vertices: []
       indices: 
@@ -158,7 +158,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 506880121c414c4b8ee0d38f1390cc22
+      spriteID: 148ea3f6e771409a98161245d112dff6
       internalID: 545117996
       vertices: []
       indices: 
@@ -180,8 +180,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 765db4568f4c4c7ba7d73315b37f32c9
+      spriteID: 7c2464a127e94994be1a975da7f0e44d
       internalID: 1163480829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: skeleton_bone_4
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e0cf1c0298c4158be79191b8a72856d
+      internalID: 768889031
       vertices: []
       indices: 
       edges: []
@@ -190,7 +212,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: a9caa6ce59d24f149c3cac0b140d443a
+    spriteID: 24ce015a36624d86989971856e884af8
     internalID: 0
     vertices: []
     indices: 
@@ -200,12 +222,13 @@ TextureImporter:
     spriteCustomMetadata:
       entries:
       - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":4.0,"y":1.0},"gridSpriteSize":{"x":16.0,"y":16.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":5.0,"y":1.0},"gridSpriteSize":{"x":16.0,"y":16.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       skeleton_bone_0: 1295027795
       skeleton_bone_1: 474832577
       skeleton_bone_2: 545117996
       skeleton_bone_3: 1163480829
+      skeleton_bone_4: 768889031
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
