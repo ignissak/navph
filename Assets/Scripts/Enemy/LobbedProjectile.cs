@@ -14,14 +14,22 @@ public class LobbedProjectile : EnemyProjectile
   [Tooltip("Seconds it lies on the floor after landing.")]
   [SerializeField] float groundTime = 2.5f;
   [Tooltip("Child sprite lifted by the arc. The shadow stays on the root.")]
-  [SerializeField] Transform visual;
+  [SerializeField] SpriteRenderer visual;
   [Tooltip("Optional spin animation, stopped on landing.")]
   [SerializeField] Animator spin;
+  [Tooltip("Optional sprite shown while it lies on the floor, e.g. a frame without motion lines.")]
+  [SerializeField] Sprite restingSprite;
 
   Vector2 start;
   Vector2 landing;
   float flightTime;
   bool landed;
+  Sprite flyingSprite;
+
+  void Awake()
+  {
+    if (visual != null) flyingSprite = visual.sprite;
+  }
 
   void OnValidate()
   {
@@ -39,7 +47,7 @@ public class LobbedProjectile : EnemyProjectile
     flightTime = Mathf.Max(MinFlightTime, Vector2.Distance(start, landing) / Mathf.Max(0.01f, speed));
     landed = false;
     Lift(0f);
-    SetSpinning(true);
+    SetResting(false);
   }
 
   // Swept back along the floor like a straight shot.
@@ -47,7 +55,7 @@ public class LobbedProjectile : EnemyProjectile
   {
     base.Reflect(direction, hit, enemyMask);
     Lift(0f);
-    SetSpinning(true);
+    SetResting(false);
   }
 
   protected override void UpdateFlight(float dt)
@@ -60,7 +68,7 @@ public class LobbedProjectile : EnemyProjectile
       Lift(4f * arcHeight * t * (1f - t));
       if (t < 1f) return;
       landed = true;
-      SetSpinning(false);
+      SetResting(true);
     }
 
     if (TryHitPlayer(transform.position)) return;
@@ -69,11 +77,13 @@ public class LobbedProjectile : EnemyProjectile
 
   void Lift(float height)
   {
-    if (visual != null) visual.localPosition = new Vector3(0f, height, 0f);
+    if (visual != null) visual.transform.localPosition = new Vector3(0f, height, 0f);
   }
 
-  void SetSpinning(bool on)
+  // Lying on the floor: no spin, and the resting frame if there is one.
+  void SetResting(bool resting)
   {
-    if (spin != null) spin.enabled = on;
+    if (spin != null) spin.enabled = !resting;
+    if (visual != null && restingSprite != null) visual.sprite = resting ? restingSprite : flyingSprite;
   }
 }

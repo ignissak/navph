@@ -52,8 +52,9 @@ MonoBehaviour:
   slowDuration: 0
   arcHeight: 1
   groundTime: 2.5
-  visual: {fileID: 8124557093317062419}
+  visual: {fileID: 5541873420912678346}
   spin: {fileID: 3087221946658901774}
+  restingSprite: {fileID: 768889031, guid: a80cc969ffbd490eb1dd778454af6710, type: 3}
 --- !u!1 &3596524803785554370
 GameObject:
   m_ObjectHideFlags: 0
@@ -226,7 +227,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 3
+  m_SortingOrder: 11
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1295027795, guid: a80cc969ffbd490eb1dd778454af6710, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
