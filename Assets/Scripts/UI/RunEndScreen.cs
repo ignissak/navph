@@ -61,8 +61,11 @@ public class RunEndScreen : MonoBehaviour
 
         int seconds = Mathf.FloorToInt(summary.RunTime);
         string score = summary.Score.HasValue ? summary.Score.Value.ToString() : "-";
+        string best = !summary.Score.HasValue ? ""
+            : summary.IsNewBest ? "   NEW BEST!"
+            : $"   (best {summary.BestScore})";
         stats.text =
-            $"SCORE   {score}\n" +
+            $"SCORE   {score}{best}\n" +
             $"WAVE   {summary.Wave}/{summary.TotalWaves}\n" +
             $"LEVEL   {summary.Level}\n" +
             $"TIME   {seconds / 60:00}:{seconds % 60:00}";
