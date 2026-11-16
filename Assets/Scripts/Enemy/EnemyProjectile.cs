@@ -90,7 +90,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
       float reach = hitRadius + PlayerRadius;
       if (((Vector2)targetTransform.position - pos).sqrMagnitude <= reach * reach)
       {
-        if (damage > 0f) DamageResolver.Apply(targetBody, damage, pos, 0f);
+        if (damage > 0f) DamageResolver.Apply(targetBody, new DamageInfo(damage, DamageKind.PlayerHit, false, 0f, gameObject), pos);
         if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
         Release();
         return;
