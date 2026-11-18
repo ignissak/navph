@@ -283,14 +283,26 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
     ModifiersChanged?.Invoke();
   }
 
-  // Content guard: a pool no bigger than the run-start offer leaves nothing new to
-  // offer on level-up once the start pick is made.
+  // Replaces the offer pools, e.g. with the content database's lists before the run starts.
+  public void SetPools(IEnumerable<WeaponDataSO> weapons, IEnumerable<PassiveItemSO> passiveItems)
+  {
+    weaponPool = new List<WeaponDataSO>(weapons);
+    passivePool = new List<PassiveItemSO>(passiveItems);
+    WarnIfPoolTooSmall();
+  }
+
   void OnValidate()
   {
     activeItemsSlotCount = Mathf.Max(1, activeItemsSlotCount);
     passiveItemsSlotCount = Mathf.Max(0, passiveItemsSlotCount);
     startingOfferCount = Mathf.Max(1, startingOfferCount);
+    WarnIfPoolTooSmall();
+  }
 
+  // Content guard: a pool no bigger than the run-start offer leaves nothing new to
+  // offer on level-up once the start pick is made.
+  void WarnIfPoolTooSmall()
+  {
     int distinct = 0;
     for (int i = 0; i < weaponPool.Count; i++)
     {
