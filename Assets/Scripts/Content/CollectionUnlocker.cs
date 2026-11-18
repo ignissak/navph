@@ -4,10 +4,8 @@ using UnityEngine;
 [RequireComponent(typeof(PlayerInventory))]
 public class CollectionUnlocker : MonoBehaviour
 {
-    [Tooltip("Empty = EnemyManager.Instance.")]
-    [SerializeField] EnemyManager enemies;
-
     PlayerInventory inventory;
+    EnemyManager enemies;
 
     // Start, not OnEnable: the EnemyManager sets its Instance in its own Awake.
     void Start()
@@ -17,7 +15,7 @@ public class CollectionUnlocker : MonoBehaviour
         for (int i = 0; i < inventory.SlotCount(SlotKind.Active); i++) OnSlotChanged(SlotKind.Active, i);
         for (int i = 0; i < inventory.SlotCount(SlotKind.Passive); i++) OnSlotChanged(SlotKind.Passive, i);
 
-        if (enemies == null) enemies = EnemyManager.Instance;
+        enemies = EnemyManager.Instance;
         if (enemies != null) enemies.EnemyDied += OnEnemyDied;
     }
 

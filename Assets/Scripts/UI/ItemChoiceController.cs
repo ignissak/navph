@@ -47,6 +47,11 @@ public class ItemChoiceController : MonoBehaviour
         Open("Choose your weapon", offer);
     }
 
+    void OnValidate()
+    {
+        if (content != null && inventory != null) inventory.WarnIfPoolTooSmall(content.Weapons, this);
+    }
+
     // Subscribe to the player's level-up event (player stats issue #4).
     public void OnLeveledUp(int newLevel) => QueueLevelUps(1);
 
