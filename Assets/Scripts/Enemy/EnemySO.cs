@@ -13,6 +13,9 @@ public class EnemySO : ScriptableObject
   [Header("Identity")]
   public string id;
   public string displayName;
+  [TextArea] public string description; // Collection text
+  [Tooltip("Collection picture. Empty = the prefab's sprite.")]
+  public Sprite icon;
   [Tooltip("Pooled per asset. Needs an Enemy component, a Collider2D and a SpriteRenderer.")]
   public Enemy prefab;
 
