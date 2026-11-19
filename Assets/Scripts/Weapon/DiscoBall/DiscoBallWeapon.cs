@@ -14,7 +14,7 @@ public class DiscoBallWeapon : Weapon
     [SerializeField] LayerMask enemyMask;
     [Tooltip("Angular width of one beam, degrees.")]
     [SerializeField] float beamSpread = 10f;
-    [Tooltip("Seconds between damage ticks while the beams are lit. Interval passives (Energy drink) shorten it.")]
+    [Tooltip("Seconds between damage ticks while the beams are lit.")]
     [SerializeField] float tickInterval = 0.25f;
 
     readonly List<Target> overlaps = new List<Target>();
@@ -31,8 +31,7 @@ public class DiscoBallWeapon : Weapon
     public bool IsActive => activeLeft > 0f;
 
     // Floored, never 0: an unauthored 0 would tick every single frame.
-    // Energy drink shortens the ticks too (GDD §8, Energy drink).
-    float TickInterval => Mathf.Max(tickInterval * Modifiers.intervalMult, 0.01f);
+    float TickInterval => Mathf.Max(tickInterval, 0.01f);
 
     Vector2 Center
     {
