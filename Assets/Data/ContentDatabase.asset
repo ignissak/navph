@@ -26,6 +26,8 @@ MonoBehaviour:
   enemies:
   - {fileID: 11400000, guid: 79803f50d37e4a6ab548ee4d45e13901, type: 2}
   - {fileID: 11400000, guid: cef8cd3712fc4f389c94fe4af90e16a3, type: 2}
+  - {fileID: 11400000, guid: ed2a1a19dc7a4d3eb500584fe8ce088b, type: 2}
+  - {fileID: 11400000, guid: 88c192c6aa2547ffa32ef223f033f1d0, type: 2}
   - {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
   - {fileID: 11400000, guid: 9d6fd3b4d7bd28a4fb73ed52b1577706, type: 2}
   - {fileID: 11400000, guid: 1716f424fe1439f489e982c3be0369d5, type: 2}
