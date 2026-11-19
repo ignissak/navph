@@ -37,8 +37,7 @@ public class PassiveTestControls : MonoBehaviour
     if (kb.digit2Key.wasPressedThisFrame) Take(platformShoes);
     if (kb.digit3Key.wasPressedThisFrame) Take(energyDrink);
     if (kb.gKey.wasPressedThisFrame) ScatterGems();
-    if (kb.rKey.wasPressedThisFrame) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex >= 0
-      ? SceneManager.GetActiveScene().buildIndex : 0);
+    if (kb.rKey.wasPressedThisFrame) SceneManager.LoadScene(SceneManager.GetActiveScene().path);
     if (kb.f2Key.wasPressedThisFrame) visible = !visible;
 
     DrawRing();
@@ -107,7 +106,7 @@ public class PassiveTestControls : MonoBehaviour
         "1 = Magnet   2 = Platform shoes   3 = Energy drink   (press again to upgrade)   G = scatter gems   R = reset   F2 = hide\n" +
         $"Magnet {Level(magnet)}   Platform shoes {Level(platformShoes)}   Energy drink {Level(energyDrink)}\n" +
         $"Magnet radius {stats.MagnetRadius:0.00} units   gems on the floor {enemies.GemCount}\n" +
-        $"Speed {(movement != null ? movement.SpeedMultiplier * 100f : 0f):0} px/s\n" +
+        $"Speed {(movement != null ? movement.SpeedMultiplier * 100f : 0f):0} %\n" +
         $"CD interval {interval:0.00} s   XP {stats.CurrentXp:0.#}/{stats.XpToNextLevel}  level {stats.Level}";
     }
     GUI.Label(new Rect(12f, 12f, 1000f, 130f), overlayText);
