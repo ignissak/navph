@@ -21,10 +21,10 @@ public static class PassiveItemsSceneBuilder
   {
     Directory.CreateDirectory(DataDir);
 
-    // Level values are totals at that level (PassiveLevel), so level 2 of Magnet holds +100 %.
+    // Level values are totals at that level (PassiveLevel), so level 2 of Magnet holds +50 %.
     var magnet = MakeItem("Magnet", "magnet", "Magnet",
       "Pulls XP gems from farther away.",
-      Levels(3, l => new PassiveLevel { magnetBonus = 0.5f * l, upgradeText = $"+50% XP pickup radius (total +{50 * l}%)." }));
+      Levels(3, l => new PassiveLevel { magnetBonus = 0.25f * l, upgradeText = $"+25% XP pickup radius (total +{25 * l}%)." }));
     var shoes = MakeItem("PlatformShoes", "platform_shoes", "Platform Shoes",
       "Move 10% faster.",
       Levels(3, l => new PassiveLevel { moveSpeedBonus = 0.1f * l, upgradeText = $"+10% movement speed (total +{10 * l}%)." }));

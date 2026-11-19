@@ -24,8 +24,17 @@ MonoBehaviour:
     xpGainBonus: 0
     armor: 0
     moveSpeedBonus: 0
+    magnetBonus: 0.25
+    upgradeText: +25% XP pickup radius (total +25%).
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
     magnetBonus: 0.5
-    upgradeText: +50% XP pickup radius (total +50%).
+    upgradeText: +25% XP pickup radius (total +50%).
   - damageBonus: 0
     intervalBonus: 0
     areaBonus: 0
@@ -33,14 +42,5 @@ MonoBehaviour:
     xpGainBonus: 0
     armor: 0
     moveSpeedBonus: 0
-    magnetBonus: 1
-    upgradeText: +50% XP pickup radius (total +100%).
-  - damageBonus: 0
-    intervalBonus: 0
-    areaBonus: 0
-    countBonus: 0
-    xpGainBonus: 0
-    armor: 0
-    moveSpeedBonus: 0
-    magnetBonus: 1.5
-    upgradeText: +50% XP pickup radius (total +150%).
+    magnetBonus: 0.75
+    upgradeText: +25% XP pickup radius (total +75%).
