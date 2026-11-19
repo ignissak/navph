@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// TEMPORARY test helper until enemies (damage issue) and XP gems exist - delete it then.
+// Debug cheats, editor and development builds only. The class stays empty in release builds
+// so scenes that hold it don't get a missing-script reference.
 // H = hit for 10, J = heal 10, K = +5 XP, O = +40 XP (double level-up), U = +1 armor.
 [RequireComponent(typeof(PlayerStats))]
 public class PlayerStatsDebug : MonoBehaviour
 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
     PlayerStats stats;
 
     void Awake() => stats = GetComponent<PlayerStats>();
@@ -46,4 +48,5 @@ public class PlayerStatsDebug : MonoBehaviour
     void OnHealed(float amount) => Debug.Log($"[Debug] Healed {amount} -> HP {stats.CurrentHp}/{stats.MaxHp}");
     void OnLeveledUp(int level) => Debug.Log($"[Debug] LeveledUp -> {level} (XP {stats.CurrentXp}/{stats.XpToNextLevel})");
     void OnDied() => Debug.Log("[Debug] Died");
+#endif
 }
