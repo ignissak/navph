@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   id: drunk_friend
   displayName: Drunk friend
+  description: Staggers around erratically. Its breath spreads an aura that hurts you while you are in range.
+  icon: {fileID: 0}
   prefab: {fileID: 7714092841081853514, guid: 77f946a117414c71bd7beff37f69c82e, type: 3}
   hp: 18
   damage: 3
