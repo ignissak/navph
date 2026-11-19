@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Scene helper for WaveSystemTest: keys to jump through the run, kill bosses and stay alive,
-// plus a small text overlay. Not part of the game.
+// Scene helper for the wave test scenes: keys to jump through the run, kill bosses and stay
+// alive, plus a small text overlay. Not part of the game.
 public class WaveTestControls : MonoBehaviour
 {
   [SerializeField] WaveManager waves;
@@ -10,8 +10,11 @@ public class WaveTestControls : MonoBehaviour
   [SerializeField] PlayerStats playerStats;
   [SerializeField] PlayerInventory inventory;
   [SerializeField] WeaponDataSO startWeapon;
+  [Tooltip("God mode at the start. G toggles it.")]
+  [SerializeField] bool godMode = true;
+  [Tooltip("Top-left corner of the text overlay, screen pixels.")]
+  [SerializeField] Vector2 overlayPosition = new Vector2(12f, 70f);
 
-  bool godMode = true;
   bool visible = true;
   float fps;
   string overlayText = "";
@@ -32,7 +35,8 @@ public class WaveTestControls : MonoBehaviour
 
     if (kb.nKey.wasPressedThisFrame) waves.DebugSkipToWave(waves.CurrentWave + 1);
     if (kb.bKey.wasPressedThisFrame) waves.DebugSkipToWave((waves.CurrentWave / 10 + 1) * 10);
-    if (kb.kKey.wasPressedThisFrame) KillBosses();
+    // X, not K: K is PlayerStatsDebug's +5 XP.
+    if (kb.xKey.wasPressedThisFrame) KillBosses();
     if (kb.gKey.wasPressedThisFrame) godMode = !godMode;
     if (kb.rKey.wasPressedThisFrame) waves.StartRun();
     if (kb.f2Key.wasPressedThisFrame) visible = !visible;
@@ -59,11 +63,11 @@ public class WaveTestControls : MonoBehaviour
     {
       nextOverlay = Time.unscaledTime + 0.25f;
       overlayText =
-        "N = next wave   B = next boss wave   K = kill bosses   G = god mode   R = restart run   F2 = hide\n" +
+        "N = next wave   B = next boss wave   X = kill bosses   G = god mode   R = restart run   F2 = hide\n" +
         $"Wave {waves.CurrentWave}/{waves.TotalWaves}   time {waves.RunTime:0.0} s   running {waves.IsRunning}   won {wonCount}x\n" +
         $"Enemies {enemies.ActiveCount}   spawned this wave {waves.SpawnedThisWave}   bosses {waves.BossesAlive}   FPS {fps:0}\n" +
         $"HP {playerStats.CurrentHp:0}/{playerStats.MaxHp:0}   god mode {godMode}";
     }
-    GUI.Label(new Rect(12f, 70f, 900f, 120f), overlayText);
+    GUI.Label(new Rect(overlayPosition.x, overlayPosition.y, 900f, 120f), overlayText);
   }
 }
