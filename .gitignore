@@ -112,9 +112,6 @@ InitTestScene*.unity*
 /[Aa]ssets/[Tt]ests/
 /[Aa]ssets/[Tt]ests.meta
 
-PlayerHudBuilder.cs
-PlayerStatsDebug.cs
-
 # Patrik
 
 */patrik*.*
