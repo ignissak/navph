@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4056146562464341810
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8914865902900066376}
+  - component: {fileID: 2929389206981541791}
+  m_Layer: 0
+  m_Name: Glitter Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8914865902900066376
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4056146562464341810}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2929389206981541791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4056146562464341810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc4469dc463ae4f0cbf515be3d4c18db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VampireDisco.Combat::GlitterWeapon
+  data: {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
+  throwPrefab: {fileID: 5428213565873531936, guid: 0c48a727d8e48421794d589c9d81ee8c, type: 3}
+  cloudPrefab: {fileID: 988105243473188794, guid: a85e7447c0b6d41c294e762a487dc835, type: 3}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 64
+  screenMargin: 0.5
+  throwOrigin: {x: 0, y: 0.4}
+  throwPrewarmCount: 4
+  cloudPrewarmCount: 6
