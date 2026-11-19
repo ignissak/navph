@@ -20,8 +20,7 @@ public class CDProjectile : MonoBehaviour
   IObjectPool<CDProjectile> pool;
   Transform owner;
   Vector2 direction;
-  float damage;
-  float knockback;
+  DamageInfo hit;
   float speed;
   float range;
   LayerMask enemyMask;
@@ -32,13 +31,12 @@ public class CDProjectile : MonoBehaviour
   float age;
 
   public void Launch(IObjectPool<CDProjectile> pool, Transform owner, Vector2 origin, Vector2 direction,
-    float damage, float knockback, float speed, float range, LayerMask enemyMask)
+    in DamageInfo hit, float speed, float range, LayerMask enemyMask)
   {
     this.pool = pool;
     this.owner = owner;
     this.direction = direction.normalized;
-    this.damage = damage;
-    this.knockback = knockback;
+    this.hit = hit;
     // Floored: an unauthored 0 would never finish the outbound leg.
     this.speed = Mathf.Max(speed, 0.01f);
     this.range = Mathf.Max(range, 0.01f);
@@ -96,8 +94,8 @@ public class CDProjectile : MonoBehaviour
     TargetingService.Query(position, hitRadius, enemyMask, overlaps, onScreenOnly: false);
     for (int i = 0; i < overlaps.Count; i++)
     {
-      Collider2D hit = overlaps[i].collider;
-      if (hitThisLeg.Add(hit)) DamageResolver.Apply(hit, damage, position, knockback);
+      Collider2D target = overlaps[i].collider;
+      if (hitThisLeg.Add(target)) DamageResolver.Apply(target, hit, position);
     }
   }
 

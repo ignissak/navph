@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aeca66ccf91d0d4c9bd684f1fcba11b, type: 3}
+  m_Name: Spider
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySO
+  id: spider
+  displayName: Spider
+  prefab: {fileID: 1223691907027308970, guid: 1c4ddbed2fbd46379c189d6cf325811c, type: 3}
+  hp: 8
+  damage: 5
+  speedPx: 120
+  xp: 2
+  firstWave: 7
+  isBoss: 0
+  knockbackResistance: 0
+  movement: 3
+  zigZagAmplitudePx: 12
+  zigZagPeriod: 0.6
+  orbitRadius: 4
+  preferredRange: 6
+  swoopEllipseRatio: 0.6
+  swoopCircleTime: 2.5
+  swoopDiveSpeedMultiplier: 2
+  swoopDiveOvershoot: 2
+  attack: 0
+  attackRange: 1.5
+  attackCooldown: 1
+  projectile: {fileID: 0}
+  projectileSpeedPx: 160
+  secondaryShot: {fileID: 7545553398103868083, guid: e53f7f3fdb834198843425f2c3211089, type: 3}
+  secondaryDamage: 0
+  secondaryRange: 5
+  secondaryCooldown: 3.5
+  secondarySpeedPx: 150

@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2958798085847850218
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1776094610966435315}
+  - component: {fileID: 4411583424918951263}
+  m_Layer: 0
+  m_Name: Glass Bottle Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1776094610966435315
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2958798085847850218}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4411583424918951263
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2958798085847850218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70444496585745698d108708d102727f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VampireDisco.Combat::GlassBottleWeapon
+  data: {fileID: 11400000, guid: 6c95b0cb9d48ca9ae50fc2ae585757e9, type: 2}
+  projectilePrefab: {fileID: 3960099809082414090, guid: 171846f286b33e8239baf0a36244d91f, type: 3}
+  glassPrefab: {fileID: 7314958260417735204, guid: b0afcce292a244a0a98aa459fad3242d, type: 3}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 64
+  screenMargin: 0.5
+  critMultiplier: 2
+  critSeed: 0
+  glassTickShare: 0.25
+  prewarmCount: 6
+  glassPrewarmCount: 12

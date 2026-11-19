@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerMovement : MonoBehaviour, IMovementState
+public class PlayerMovement : MonoBehaviour, IMovementState, IFacing
 {
     static readonly int SpeedParam = Animator.StringToHash("Speed");
 
@@ -10,6 +10,8 @@ public class PlayerMovement : MonoBehaviour, IMovementState
     [SerializeField] float speedPxPerSecond = 100f;
     [SerializeField] float pixelsPerUnit = 32f;
     [SerializeField] float speedMultiplier = 1f; // Passive items to change speed
+    [Tooltip("Sprite tint while a slow effect is active.")]
+    [SerializeField] Color slowTint = new Color(0.65f, 0.8f, 1f);
 
     public float SpeedMultiplier
     {
@@ -19,21 +21,61 @@ public class PlayerMovement : MonoBehaviour, IMovementState
 
     public Vector2 MoveDir { get; private set; }
     public Vector2 LastMovedVector { get; private set; } = Vector2.right;
+    // Unsnapped last move direction, diagonals included. Aims the Broom.
+    public Vector2 Facing { get; private set; } = Vector2.right;
     public bool IsMoving => MoveDir != Vector2.zero;
+    public bool IsSlowed => slowTimer > 0f;
 
     Rigidbody2D rb;
     Animator animator;
     SpriteRenderer spriteRenderer;
     InputAction move;
     PlayerInventory inventory;
+    Color baseColor = Color.white;
+
+    // Slow status effect (spider web, GDD §3.7). Kept apart from the passive multiplier,
+    // which PlayerInventory overwrites whenever the modifiers change.
+    float slowMultiplier = 1f;
+    float slowTimer;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null) baseColor = spriteRenderer.color;
         inventory = GetComponent<PlayerInventory>();
         ResolveMove();
+    }
+
+    // Slows do not stack: the strongest one wins, an equal one extends to the longer
+    // duration and a weaker one is ignored while a stronger one is running.
+    public void ApplySlow(float multiplier, float duration)
+    {
+        multiplier = Mathf.Clamp01(multiplier);
+        if (duration <= 0f || multiplier >= 1f) return;
+
+        if (IsSlowed && Mathf.Approximately(multiplier, slowMultiplier))
+            slowTimer = Mathf.Max(slowTimer, duration);
+        else if (!IsSlowed || multiplier < slowMultiplier)
+        {
+            slowMultiplier = multiplier;
+            slowTimer = duration;
+        }
+        else
+            return;
+
+        if (spriteRenderer != null) spriteRenderer.color = slowTint;
+    }
+
+    void TickSlow(float dt)
+    {
+        if (!IsSlowed) return;
+        slowTimer -= dt;
+        if (slowTimer > 0f) return;
+        slowTimer = 0f;
+        slowMultiplier = 1f;
+        if (spriteRenderer != null) spriteRenderer.color = baseColor;
     }
 
     void ResolveMove()
@@ -70,11 +112,14 @@ public class PlayerMovement : MonoBehaviour, IMovementState
             move?.Enable();
         }
 
+        TickSlow(Time.deltaTime); // deltaTime is 0 while paused, so the slow waits too
+
         Vector2 input = move != null ? move.ReadValue<Vector2>() : Vector2.zero;
         MoveDir = Vector2.ClampMagnitude(input, 1f);
 
         if (IsMoving)
         {
+            Facing = MoveDir.normalized;
             LastMovedVector = Mathf.Abs(MoveDir.x) >= Mathf.Abs(MoveDir.y)
                 ? new Vector2(Mathf.Sign(MoveDir.x), 0f)
                 : new Vector2(0f, Mathf.Sign(MoveDir.y));
@@ -91,6 +136,6 @@ public class PlayerMovement : MonoBehaviour, IMovementState
     // Player cannot move when paused
     void FixedUpdate()
     {
-        rb.linearVelocity = MoveDir * (speedPxPerSecond * speedMultiplier / pixelsPerUnit);
+        rb.linearVelocity = MoveDir * (speedPxPerSecond * speedMultiplier * slowMultiplier / pixelsPerUnit);
     }
 }
