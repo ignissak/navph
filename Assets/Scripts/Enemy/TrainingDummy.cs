@@ -7,16 +7,27 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IKnockbackable
   [SerializeField] float maxHp = 30f;
   [SerializeField] float respawnDelay = 1.5f;
   [SerializeField] Color hitColor = Color.white;
+  [Tooltip("Flash colour for crit / combo hits (crit = yellow).")]
+  [SerializeField] Color critColor = Color.yellow;
+
+  [Header("Runtime (read only, reset on Play)")]
+  [SerializeField] float hp;
+  [SerializeField] int hitCount;
+  [SerializeField] int critCount;
+  [SerializeField] float lastHitAmount;
+  [SerializeField] DamageKind lastHitKind;
 
   SpriteRenderer sprite;
   Collider2D body;
   Color baseColor;
-  float hp;
+  Color flashColor;
   float flashTimer;
   float respawnTimer;
 
-  public int HitCount { get; private set; }
+  public int HitCount => hitCount;
+  public int CritCount => critCount;
   public float DamageTaken { get; private set; }
+  public DamageInfo LastHit { get; private set; }
 
   void Awake()
   {
@@ -24,14 +35,23 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IKnockbackable
     body = GetComponent<Collider2D>();
     if (sprite != null) baseColor = sprite.color;
     hp = maxHp;
+    hitCount = 0;
+    critCount = 0;
+    lastHitAmount = 0f;
+    lastHitKind = DamageKind.Normal;
   }
 
   public void TakeDamage(DamageInfo info)
   {
     if (hp <= 0f) return;
-    HitCount++;
+    hitCount++;
+    if (info.IsCrit) critCount++;
+    LastHit = info;
+    lastHitAmount = info.Amount;
+    lastHitKind = info.Kind;
     DamageTaken += info.Amount;
     hp -= info.Amount;
+    flashColor = info.IsCrit ? critColor : hitColor;
     flashTimer = 0.1f;
     if (hp <= 0f) SetAlive(false);
   }
@@ -44,7 +64,7 @@ public class TrainingDummy : MonoBehaviour, IDamageable, IKnockbackable
     if (flashTimer > 0f)
     {
       flashTimer -= Time.deltaTime;
-      if (sprite != null) sprite.color = flashTimer > 0f ? hitColor : baseColor;
+      if (sprite != null) sprite.color = flashTimer > 0f ? flashColor : baseColor;
     }
 
     if (hp > 0f) return;

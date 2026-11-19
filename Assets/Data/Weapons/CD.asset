@@ -19,7 +19,7 @@ MonoBehaviour:
   weaponPrefab: {fileID: 1908603719537275153, guid: 48d7604cea1164dd1ba02a0b824c91ed, type: 3}
   levels:
   - damage: 7
-    interval: 3
+    interval: 1.5
     area: 4
     count: 1
     duration: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
     knockback: 0.5
     upgradeText: Flies at the nearest enemy and comes back like a boomerang. Pierces.
   - damage: 8.4
-    interval: 3
+    interval: 1.5
     area: 4
     count: 1
     duration: 0
@@ -35,23 +35,15 @@ MonoBehaviour:
     knockback: 0.5
     upgradeText: +20% damage
   - damage: 8.4
-    interval: 3
+    interval: 1.5
     area: 4.8
     count: 1
     duration: 0
     speed: 9.6
     knockback: 0.5
     upgradeText: +20% range and CD speed
-  - damage: 9.8
-    interval: 3
-    area: 4.8
-    count: 1
-    duration: 0
-    speed: 9.6
-    knockback: 0.5
-    upgradeText: +20% damage
-  - damage: 9.8
-    interval: 2.55
+  - damage: 8.4
+    interval: 1.275
     area: 4.8
     count: 1
     duration: 0
@@ -59,10 +51,20 @@ MonoBehaviour:
     knockback: 0.5
     upgradeText: Throws 15% more often
   - damage: 9.8
-    interval: 2.55
+    interval: 1.275
+    area: 4.8
+    count: 1
+    duration: 0
+    speed: 9.6
+    knockback: 0.5
+    upgradeText: +20% damage
+  - damage: 9.8
+    interval: 1.275
     area: 4.8
     count: 2
     duration: 0
     speed: 9.6
     knockback: 0.5
     upgradeText: +1 CD
+  critChance: 0
+  comboSequence: 010000000300000000000000

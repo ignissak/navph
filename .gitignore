@@ -109,12 +109,8 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 
-PlayerHudBuilder.cs
-PlayerStatsDebug.cs
-/[Aa]ssets/[Ss]cripts/[Gg]ameplay/Navph.Gameplay.asmdef
-/[Aa]ssets/[Ss]cripts/[Gg]ameplay/Navph.Gameplay.asmdef.meta
-
 # Patrik
 
 */patrik*.*
 .vsconfig
+**/*.DS_Store

@@ -22,7 +22,7 @@ public class CDWeapon : Weapon
   readonly List<Transform> queued = new List<Transform>();
   ObjectPool<CDProjectile> pool;
   WeaponStats queuedStats;
-  float queuedDamageMultiplier;
+  DamageInfo queuedHit;
   float throwTimer;
 
   void Awake()
@@ -46,6 +46,15 @@ public class CDWeapon : Weapon
     return cd;
   }
 
+  // `damageMultiplier` is the one Fire() received: 1 for auto-fire, the combo
+  // multiplier for TryFireCombo. A combo CD is a crit for every enemy it hits.
+  public static DamageInfo ResolveHit(float damage, float damageMultiplier, bool isCombo,
+    float knockback, GameObject source)
+  {
+    return new DamageInfo(damage * damageMultiplier, isCombo ? DamageKind.Crit : DamageKind.Normal,
+      isCombo, knockback, source);
+  }
+
   protected override void Fire(in WeaponStats stats, float damageMultiplier)
   {
     if (projectilePrefab == null)
@@ -64,7 +73,8 @@ public class CDWeapon : Weapon
     queued.Clear();
     for (int i = 0; i < count; i++) queued.Add(picked[i % picked.Count].transform);
     queuedStats = stats;
-    queuedDamageMultiplier = damageMultiplier;
+    // Resolved now: IsComboShot is only set during Fire(), not for the staggered throws.
+    queuedHit = ResolveHit(stats.damage, damageMultiplier, IsComboShot, stats.knockback, Owner.gameObject);
     throwTimer = 0f;
     ThrowNext();
   }
@@ -98,7 +108,6 @@ public class CDWeapon : Weapon
     if (direction.sqrMagnitude < 0.0001f) direction = Vector2.right; // enemy on top of the player
 
     CDProjectile cd = pool.Get();
-    cd.Launch(pool, Owner, origin, direction, queuedStats.damage * queuedDamageMultiplier,
-      queuedStats.knockback, queuedStats.speed, queuedStats.area, enemyMask);
+    cd.Launch(pool, Owner, origin, direction, queuedHit, queuedStats.speed, queuedStats.area, enemyMask);
   }
 }

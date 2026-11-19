@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6aeca66ccf91d0d4c9bd684f1fcba11b, type: 3}
+  m_Name: Bat
+  m_EditorClassIdentifier: Assembly-CSharp::EnemySO
+  id: bat
+  displayName: Bat
+  prefab: {fileID: 5276720188221297664, guid: aa97ee1f075144b0b39bb491c77e5ec2, type: 3}
+  hp: 6
+  damage: 4
+  speedPx: 90
+  xp: 1
+  firstWave: 1
+  isBoss: 0
+  knockbackResistance: 0
+  movement: 4
+  zigZagAmplitudePx: 12
+  zigZagPeriod: 0.6
+  orbitRadius: 3
+  preferredRange: 6
+  swoopEllipseRatio: 0.6
+  swoopCircleTime: 2.5
+  swoopDiveSpeedMultiplier: 2
+  swoopDiveOvershoot: 2
+  attack: 0
+  attackRange: 1.5
+  attackCooldown: 1
+  projectile: {fileID: 0}
+  projectileSpeedPx: 160

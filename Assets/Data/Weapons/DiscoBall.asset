@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1821dda401e784d769f6c4fd3e12c837, type: 3}
+  m_Name: DiscoBall
+  m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
+  id: disco_ball
+  displayName: Disco Ball
+  description: Light beams spin around you every few seconds, damaging every enemy they cross.
+  icon: {fileID: -2627101080004319573, guid: 18ba32b6031614e65810df161e894020, type: 3}
+  weaponPrefab: {fileID: 1000000000000000001, guid: 956ca8c51b5046d28d5ec06a066b8dfe, type: 3}
+  levels:
+  - damage: 3
+    interval: 5
+    area: 3
+    count: 2
+    duration: 3
+    speed: 90
+    knockback: 0
+    critBonus: 0
+    upgradeText: Light beams spin around you every few seconds, damaging every enemy they cross.
+  - damage: 3.6
+    interval: 5
+    area: 3
+    count: 2
+    duration: 3
+    speed: 90
+    knockback: 0
+    critBonus: 0
+    upgradeText: +20% damage
+  - damage: 3.6
+    interval: 5
+    area: 3
+    count: 3
+    duration: 3
+    speed: 90
+    knockback: 0
+    critBonus: 0
+    upgradeText: +1 beam
+  - damage: 3.6
+    interval: 5
+    area: 3.6
+    count: 3
+    duration: 3
+    speed: 90
+    knockback: 0
+    critBonus: 0
+    upgradeText: +20% beam length
+  - damage: 3.6
+    interval: 5
+    area: 3.6
+    count: 4
+    duration: 3
+    speed: 90
+    knockback: 0
+    critBonus: 0
+    upgradeText: +1 beam
+  - damage: 3.6
+    interval: 5
+    area: 3.6
+    count: 4
+    duration: 3
+    speed: 117
+    knockback: 0
+    critBonus: 0
+    upgradeText: Beams spin 30% faster
+  critChance: 0
+  comboSequence: 030000000000000002000000

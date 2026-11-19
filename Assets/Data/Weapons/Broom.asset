@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1821dda401e784d769f6c4fd3e12c837, type: 3}
+  m_Name: Broom
+  m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
+  id: broom
+  displayName: Broom
+  description: Sweeps the floor in front of you, hitting enemies and breaking enemy shots.
+  icon: {fileID: 7901622571200134146, guid: 22968e59dc38d45aab51b65a2e602510, type: 3}
+  weaponPrefab: {fileID: 2738377920671366349, guid: b273e5262eeef4fcd959a75d1cab9e12, type: 3}
+  levels:
+  - damage: 5
+    interval: 1
+    area: 90
+    count: 1
+    duration: 0.2
+    speed: 0
+    knockback: 0.5
+    critBonus: 0
+    upgradeText: Sweeps the floor in front of you, hitting enemies and breaking enemy shots.
+  - damage: 6
+    interval: 1
+    area: 90
+    count: 1
+    duration: 0.2
+    speed: 0
+    knockback: 0.5
+    critBonus: 0
+    upgradeText: +20% damage
+  - damage: 6
+    interval: 1
+    area: 108
+    count: 1
+    duration: 0.2
+    speed: 0
+    knockback: 0.5
+    critBonus: 0
+    upgradeText: +20% sweep width
+  - damage: 6
+    interval: 1
+    area: 108
+    count: 2
+    duration: 0.2
+    speed: 0
+    knockback: 0.5
+    critBonus: 0
+    upgradeText: Sweeps behind you too
+  - damage: 7
+    interval: 1
+    area: 108
+    count: 2
+    duration: 0.2
+    speed: 0
+    knockback: 0.5
+    critBonus: 0
+    upgradeText: +20% damage
+  - damage: 7
+    interval: 1
+    area: 108
+    count: 2
+    duration: 0.2
+    speed: 0
+    knockback: 0.5
+    critBonus: 0
+    upgradeText: Swept enemy shots fly back at enemies
+  critChance: 0
+  comboSequence: 020000000200000003000000
