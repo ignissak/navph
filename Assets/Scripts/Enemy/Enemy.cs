@@ -16,6 +16,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   [Tooltip("Half the sprite's width, units. Used for contact range and separation.")]
   [SerializeField] float bodyRadius = 0.4f;
   [SerializeField] Color hitColor = Color.white;
+  [Tooltip("Optional. Aura enemies: child sprite drawn 1 unit across, scaled to the aura's diameter.")]
+  [SerializeField] Transform auraVisual;
 
   public EnemySO Data { get; private set; }
   public float Hp { get; private set; }
@@ -46,6 +48,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   float secondaryTimer;
   SwoopMotion swoop;
   ZigZagMotion zigZag;
+  StaggerMotion stagger;
 
   void Awake()
   {
@@ -63,6 +66,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     playerStats = stats;
     playerBody = stats != null ? stats.GetComponent<Collider2D>() : null;
     MaxHp = data.hp * Mathf.Max(0.01f, hpMultiplier);
+    // The radius lives only in the asset, so the circle always matches the damage range.
+    if (auraVisual != null) auraVisual.localScale = Vector3.one * (data.attackRange * 2f);
     ResetForSpawn();
   }
 
@@ -80,6 +85,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       secondaryTimer = Data.secondaryCooldown * UnityEngine.Random.Range(0.5f, 1f);
       swoop.Reset(Data);
       zigZag.Reset(Data);
+      stagger.Reset();
     }
     if (sprite != null) sprite.color = baseColor;
   }
@@ -178,6 +184,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
 
       case EnemyMovement.Swoop:
         return swoop.Step(Data, dir, dist, dt);
+
+      case EnemyMovement.Stagger:
+        return stagger.Step(Data, dir, dt);
 
       default:
         return dir;
