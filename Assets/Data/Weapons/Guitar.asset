@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1821dda401e784d769f6c4fd3e12c837, type: 3}
+  m_Name: Guitar
+  m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
+  id: guitar
+  displayName: Guitar
+  description: Chain lightning that jumps between the nearest enemies.
+  icon: {fileID: -4876614519491423539, guid: 2ac3a2fd8846b4442a60b656040318c2, type: 3}
+  weaponPrefab: {fileID: 5756816224780153588, guid: 92ae4f40c6e254a2c81e810d332458b2, type: 3}
+  levels:
+  - damage: 4
+    interval: 1.5
+    area: 2.5
+    count: 3
+    duration: 0
+    speed: 0
+    knockback: 0
+    critBonus: 0
+    upgradeText: Chain lightning that jumps between the nearest enemies.
+  - damage: 4
+    interval: 1.5
+    area: 2.5
+    count: 4
+    duration: 0
+    speed: 0
+    knockback: 0
+    critBonus: 0
+    upgradeText: +1 jump
+  - damage: 4.8
+    interval: 1.5
+    area: 2.5
+    count: 4
+    duration: 0
+    speed: 0
+    knockback: 0
+    critBonus: 0
+    upgradeText: +20% damage
+  - damage: 4.8
+    interval: 1.5
+    area: 3
+    count: 4
+    duration: 0
+    speed: 0
+    knockback: 0
+    critBonus: 0
+    upgradeText: +20% jump range
+  - damage: 4.8
+    interval: 1.5
+    area: 3
+    count: 5
+    duration: 0
+    speed: 0
+    knockback: 0
+    critBonus: 0
+    upgradeText: +1 jump
+  - damage: 5.6
+    interval: 1.5
+    area: 3
+    count: 5
+    duration: 0
+    speed: 0
+    knockback: 0
+    critBonus: 0
+    upgradeText: +20% damage
+  critChance: 0
+  comboSequence: 010000000000000001000000i
