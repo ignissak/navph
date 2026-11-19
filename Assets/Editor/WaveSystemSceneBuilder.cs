@@ -24,17 +24,14 @@ public static class WaveSystemSceneBuilder
   public static void Build()
   {
     Directory.CreateDirectory(WaveDir);
-    EnemySO shooter = Load<EnemySO>($"{EnemyDir}/TestShooter.asset");
     EnemySO zombie = Load<EnemySO>($"{EnemyDir}/DancingZombie.asset");
+    EnemySO bat = Load<EnemySO>($"{EnemyDir}/Bat.asset");
+    EnemySO drunk = Load<EnemySO>($"{EnemyDir}/DrunkFriend.asset");
     EnemySO spider = Load<EnemySO>($"{EnemyDir}/Spider.asset");
-    if (shooter == null)
+    EnemySO skeleton = Load<EnemySO>($"{EnemyDir}/DiscoSkeleton.asset");
+    if (zombie == null || bat == null || drunk == null || spider == null || skeleton == null)
     {
-      Debug.LogError("WaveSystemSceneBuilder: run Tools > Build Enemy Runtime Test Scene first (needs TestShooter).");
-      return;
-    }
-    if (zombie == null || spider == null)
-    {
-      Debug.LogError($"WaveSystemSceneBuilder: {EnemyDir}/DancingZombie.asset or Spider.asset is missing.");
+      Debug.LogError($"WaveSystemSceneBuilder: an enemy asset is missing in {EnemyDir} (DancingZombie, Bat, DrunkFriend, Spider, DiscoSkeleton).");
       return;
     }
 
@@ -56,9 +53,11 @@ public static class WaveSystemSceneBuilder
     config.spawnInterval = 0.5f; config.maxAlive = 300; config.spawnMargin = 2f;
     config.roster = new List<RosterEntry>
     {
-      new RosterEntry { enemy = zombie,  minWave = 1, maxWave = 0, weight = 4f },
-      new RosterEntry { enemy = shooter, minWave = 3, maxWave = 0, weight = 1.5f },
-      new RosterEntry { enemy = spider,  minWave = 7, maxWave = 0, weight = 2f },
+      new RosterEntry { enemy = zombie,   minWave = 1, maxWave = 0, weight = 4f },
+      new RosterEntry { enemy = bat,      minWave = 1, maxWave = 0, weight = 3f },
+      new RosterEntry { enemy = drunk,    minWave = 3, maxWave = 0, weight = 1.5f },
+      new RosterEntry { enemy = spider,   minWave = 7, maxWave = 0, weight = 2f },
+      new RosterEntry { enemy = skeleton, minWave = 5, maxWave = 0, weight = 2f },
     };
     config.bossWaves = new List<BossWave>
     {

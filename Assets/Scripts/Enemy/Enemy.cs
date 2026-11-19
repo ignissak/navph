@@ -16,6 +16,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   [Tooltip("Half the sprite's width, units. Used for contact range and separation.")]
   [SerializeField] float bodyRadius = 0.4f;
   [SerializeField] Color hitColor = Color.white;
+  [Tooltip("Optional. Aura enemies: child sprite drawn 1 unit across, scaled to the aura's diameter.")]
+  [SerializeField] Transform auraVisual;
 
   public EnemySO Data { get; private set; }
   public float Hp { get; private set; }
@@ -46,6 +48,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   float secondaryTimer;
   SwoopMotion swoop;
   ZigZagMotion zigZag;
+  StaggerMotion stagger;
 
   void Awake()
   {
@@ -63,6 +66,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     playerStats = stats;
     playerBody = stats != null ? stats.GetComponent<Collider2D>() : null;
     MaxHp = data.hp * Mathf.Max(0.01f, hpMultiplier);
+    // The radius lives only in the asset, so the circle always matches the damage range.
+    if (auraVisual != null) auraVisual.localScale = Vector3.one * (data.attackRange * 2f);
     ResetForSpawn();
   }
 
@@ -80,6 +85,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       secondaryTimer = Data.secondaryCooldown * UnityEngine.Random.Range(0.5f, 1f);
       swoop.Reset(Data);
       zigZag.Reset(Data);
+      stagger.Reset();
     }
     if (sprite != null) sprite.color = baseColor;
   }
@@ -132,9 +138,11 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     transform.position = new Vector3(pos.x, pos.y, transform.position.z);
 
     // Sprites are drawn facing right; mirror for left (§5.1). Facing follows the walk, not the push.
-    // Zig-zag legs swing sideways every half period, so a zig-zagging enemy faces the player's
-    // side instead; the dead zone keeps it steady when the player is straight above or below.
-    float faceX = Data.movement == EnemyMovement.ZigZag ? (Mathf.Abs(dir.x) > 0.1f ? dir.x : 0f) : walk.x;
+    // Zig-zag legs swing sideways every half period, and a kiting enemy backs off and throws
+    // at the player, so both face the player's side instead; the dead zone keeps them steady
+    // when the player is straight above or below.
+    bool facePlayer = Data.movement == EnemyMovement.ZigZag || Data.movement == EnemyMovement.Kite;
+    float faceX = facePlayer ? (Mathf.Abs(dir.x) > 0.1f ? dir.x : 0f) : walk.x;
     if (sprite != null && Mathf.Abs(faceX) > 0.01f) sprite.flipX = faceX < 0f;
 
     if (flashTimer > 0f)
@@ -176,6 +184,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
 
       case EnemyMovement.Swoop:
         return swoop.Step(Data, dir, dist, dt);
+
+      case EnemyMovement.Stagger:
+        return stagger.Step(Data, dir, dt);
 
       default:
         return dir;
