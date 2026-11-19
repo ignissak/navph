@@ -23,7 +23,7 @@ MonoBehaviour:
     area: 3
     count: 2
     duration: 3
-    speed: 112.5
+    speed: 90
     knockback: 0
     critBonus: 0
     upgradeText: Light beams spin around you every few seconds, damaging every enemy they cross.
@@ -32,7 +32,7 @@ MonoBehaviour:
     area: 3
     count: 2
     duration: 3
-    speed: 112.5
+    speed: 90
     knockback: 0
     critBonus: 0
     upgradeText: +20% damage
@@ -41,36 +41,36 @@ MonoBehaviour:
     area: 3
     count: 3
     duration: 3
-    speed: 112.5
+    speed: 90
     knockback: 0
     critBonus: 0
     upgradeText: +1 beam
-  - damage: 4.2
+  - damage: 3.6
     interval: 5
-    area: 3
+    area: 3.6
     count: 3
     duration: 3
-    speed: 112.5
+    speed: 90
     knockback: 0
     critBonus: 0
-    upgradeText: +20% damage
-  - damage: 4.2
+    upgradeText: +20% beam length
+  - damage: 3.6
     interval: 5
-    area: 3
+    area: 3.6
     count: 4
     duration: 3
-    speed: 112.5
+    speed: 90
     knockback: 0
     critBonus: 0
     upgradeText: +1 beam
-  - damage: 4.2
+  - damage: 3.6
     interval: 5
-    area: 3
+    area: 3.6
     count: 4
     duration: 3
-    speed: 150
+    speed: 117
     knockback: 0
     critBonus: 0
-    upgradeText: Beams spin faster
+    upgradeText: Beams spin 30% faster
   critChance: 0
-  comboSequence: 03000000010000000200000000000000
+  comboSequence: 030000000000000002000000
