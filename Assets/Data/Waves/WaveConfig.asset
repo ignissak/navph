@@ -38,6 +38,10 @@ MonoBehaviour:
     minWave: 7
     maxWave: 0
     weight: 2
+  - enemy: {fileID: 11400000, guid: 88c192c6aa2547ffa32ef223f033f1d0, type: 2}
+    minWave: 5
+    maxWave: 0
+    weight: 2
   bossWaves:
   - wave: 10
     boss: {fileID: 11400000, guid: 9d6fd3b4d7bd28a4fb73ed52b1577706, type: 2}
