@@ -226,6 +226,7 @@ MonoBehaviour:
   maxHp: 100
   armor: 0
   xpGainMultiplier: 1
+  magnetRadius: 1.5
 --- !u!114 &3074092908397999512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -269,6 +270,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ef097fd3653f408f9ac521a2b9aac64c, type: 2}
   - {fileID: 11400000, guid: 8106981e5c5145babb27d86b5545a16a, type: 2}
   - {fileID: 11400000, guid: 9958318f9d634555a518b7e5e1eaa4b4, type: 2}
+  - {fileID: 11400000, guid: eaa5a6e1870ef5c40921a1c4e80aad51, type: 2}
+  - {fileID: 11400000, guid: c096b15c69fdb7344919b0a634f48af6, type: 2}
+  - {fileID: 11400000, guid: 7cf00f0ee1351ef4f853337b32256355, type: 2}
   startingOfferCount: 3
 --- !u!114 &-5665007744373610257
 MonoBehaviour:

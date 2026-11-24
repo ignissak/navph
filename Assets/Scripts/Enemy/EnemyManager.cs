@@ -157,7 +157,8 @@ public class EnemyManager : MonoBehaviour
     enemy.Pool.Release(enemy);
   }
 
-  void DropGem(Vector2 position, float xp)
+  // Also used by test scenes to scatter gems without killing anything.
+  public void DropGem(Vector2 position, float xp)
   {
     if (gemPool == null || xp <= 0f) return;
     XpGem gem = gemPool.Get();
