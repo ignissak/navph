@@ -91,7 +91,7 @@ public class EnemyManager : MonoBehaviour
 
   // ---- spawning
 
-  public Enemy Spawn(EnemySO data, Vector2 position, float hpMultiplier = 1f)
+  public Enemy Spawn(EnemySO data, Vector2 position, float hpMultiplier = 1f, float damageMultiplier = 1f)
   {
     if (data == null || data.prefab == null)
     {
@@ -108,7 +108,7 @@ public class EnemyManager : MonoBehaviour
 
     Enemy enemy = pool.Get();
     enemy.transform.position = new Vector3(position.x, position.y, enemy.transform.position.z);
-    enemy.Init(data, hpMultiplier, this, playerStats);
+    enemy.Init(data, hpMultiplier, this, playerStats, damageMultiplier);
     enemy.ActiveIndex = active.Count;
     active.Add(enemy);
     return enemy;
