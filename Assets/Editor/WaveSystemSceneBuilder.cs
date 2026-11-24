@@ -48,8 +48,9 @@ public static class WaveSystemSceneBuilder
       AssetDatabase.CreateAsset(config, $"{WaveDir}/WaveConfig.asset");
     }
     config.waveDuration = 30f; config.totalWaves = 30;
-    config.baseCount = 8; config.countPerWave = 3;
-    config.hpGrowthPerWave = 0.08f; config.hpGrowth = HpGrowthMode.Linear;
+    config.baseCount = 10; config.countPerWave = 3;
+    config.hpGrowthPerWave = 0.08f; config.hpGrowth = HpGrowthMode.Linear; config.damageGrowthPerWave = 0.04f;
+    config.enrageAfter = 45f; config.enrageEvery = 30f; config.enrageBonus = 0.25f;
     config.spawnInterval = 0.5f; config.maxAlive = 300; config.spawnMargin = 2f;
     config.roster = new List<RosterEntry>
     {
