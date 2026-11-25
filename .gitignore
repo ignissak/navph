@@ -117,3 +117,5 @@ InitTestScene*.unity*
 */patrik*.*
 .vsconfig
 **/*.DS_Store
+# Player builds (BuildScript)
+/Builds/
