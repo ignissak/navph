@@ -16,6 +16,10 @@ public static class WaveMath
       : 1f + growthPerWave * steps;
   }
 
+  // Enemy damage grows linearly: 1 + g(n-1), GDD §3.8 (+4 % per wave).
+  public static float DamageMultiplier(int wave, float growthPerWave) =>
+    1f + growthPerWave * (Mathf.Max(1, wave) - 1);
+
   // Wave number after `runTime` seconds, waves advance on time only. Stops at the last wave.
   public static int WaveAt(float runTime, float waveDuration, int totalWaves) =>
     Mathf.Min(totalWaves, 1 + Mathf.FloorToInt(Mathf.Max(0f, runTime) / waveDuration));
