@@ -173,14 +173,19 @@ public static class WaveSystemSceneBuilder
     return enemy;
   }
 
-  static EnemySO MakeBoss(string name, string display, Enemy prefab, float hp, float damage, float speedPx, float xp) =>
-    MakeAsset(name, prefab, so =>
+  static EnemySO MakeBoss(string name, string display, Enemy prefab, float hp, float damage, float speedPx, float xp)
+  {
+    // A finished boss (BossSO, e.g. SBSkár #27) keeps its own data and prefab.
+    var existing = Load<EnemySO>($"{EnemyDir}/{name}.asset");
+    if (existing is BossSO) return existing;
+    return MakeAsset(name, prefab, so =>
     {
       so.id = name.ToLowerInvariant(); so.displayName = display;
       so.hp = hp; so.damage = damage; so.speedPx = speedPx; so.xp = xp;
       so.isBoss = true; so.knockbackResistance = 0.95f;
       so.movement = EnemyMovement.Chase; so.attack = EnemyAttack.Contact; so.attackCooldown = 1f;
     });
+  }
 
   static EnemySO MakeAsset(string name, Enemy prefab, Action<EnemySO> fill)
   {
