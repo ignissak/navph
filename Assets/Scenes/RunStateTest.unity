@@ -698,7 +698,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RunStateManager
   waves: {fileID: 1187793681}
   player: {fileID: 36344372}
-  menuScene: MainMenu
+  menuScene: main-menu-test
 --- !u!4 &907714914
 Transform:
   m_ObjectHideFlags: 0
