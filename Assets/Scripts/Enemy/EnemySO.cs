@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Serialized as ints: add new values at the end only.
-public enum EnemyMovement { Chase, Orbit, Kite, ZigZag, Swoop, Flock }
+public enum EnemyMovement { Chase, Orbit, Kite, ZigZag, Swoop, Flock, Stagger }
 public enum EnemyAttack { Contact, Aura, Ranged }
 
 // Authoring asset for one enemy type. New enemies are new assets, not new code.
@@ -55,6 +55,10 @@ public class EnemySO : ScriptableObject
   public float alignmentWeight = 0.5f;
   [Tooltip("Flock: push away from mates closer than the spacing.")]
   public float spacingWeight = 1f;
+  [Tooltip("Stagger: largest swerve from the line to the player, degrees. Under 90 so it always closes in.")]
+  [Range(0f, 80f)] public float staggerAngle = 50f;
+  [Tooltip("Stagger: how fast the swerve drifts from side to side, noise steps per second.")]
+  public float staggerFrequency = 0.8f;
 
   [Header("Attack")]
   public EnemyAttack attack = EnemyAttack.Contact;
@@ -100,6 +104,8 @@ public class EnemySO : ScriptableObject
     cohesionWeight = Mathf.Max(0f, cohesionWeight);
     alignmentWeight = Mathf.Max(0f, alignmentWeight);
     spacingWeight = Mathf.Max(0f, spacingWeight);
+    staggerAngle = Mathf.Clamp(staggerAngle, 0f, 80f);
+    staggerFrequency = Mathf.Max(0f, staggerFrequency);
     attackCooldown = Mathf.Max(0.05f, attackCooldown);
     attackRange = Mathf.Max(0f, attackRange);
     secondaryDamage = Mathf.Max(0f, secondaryDamage);
