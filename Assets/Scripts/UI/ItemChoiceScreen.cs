@@ -10,6 +10,8 @@ using UnityEngine.UI;
 public class ItemChoiceScreen : MonoBehaviour
 {
     [SerializeField] int maxCards = 3;
+    [Tooltip("Font of every text on the screen, same as the menu. Empty = the built-in font.")]
+    [SerializeField] Font headingFont;
     [SerializeField] Color dimColor = new Color(0f, 0f, 0f, 0.75f);
     [SerializeField] Color cardColor = new Color(0.16f, 0.08f, 0.24f, 1f);
     [SerializeField] Color cardSelectedColor = new Color(0.55f, 0.15f, 0.6f, 1f);
@@ -127,7 +129,7 @@ public class ItemChoiceScreen : MonoBehaviour
         columnLayout.childForceExpandWidth = false;
         columnLayout.childForceExpandHeight = false;
 
-        title = RuntimeUI.CreateText(column, "Title", 64, TextAnchor.MiddleCenter);
+        title = CreateText(column, "Title", 64, TextAnchor.MiddleCenter);
         RuntimeUI.Size(title, 1200f, 90f);
 
         var row = RuntimeUI.CreateRect(column, "Cards");
@@ -141,7 +143,7 @@ public class ItemChoiceScreen : MonoBehaviour
 
         for (int i = 0; i < maxCards; i++) cards.Add(BuildCard(row, i));
 
-        Text hint = RuntimeUI.CreateText(column, "Hint", 28, TextAnchor.MiddleCenter);
+        Text hint = CreateText(column, "Hint", 28, TextAnchor.MiddleCenter);
         hint.text = "1-3 or arrows + Enter, or click a card";
         hint.color = new Color(1f, 1f, 1f, 0.6f);
         RuntimeUI.Size(hint, 1200f, 40f);
@@ -172,12 +174,19 @@ public class ItemChoiceScreen : MonoBehaviour
         card.icon.raycastTarget = false;
         RuntimeUI.Size(card.icon, 0f, 128f);
 
-        card.name = RuntimeUI.CreateText(card.root.transform, "Name", 36, TextAnchor.MiddleCenter);
+        card.name = CreateText(card.root.transform, "Name", 36, TextAnchor.MiddleCenter);
         RuntimeUI.Size(card.name, 0f, 50f);
-        card.level = RuntimeUI.CreateText(card.root.transform, "Level", 26, TextAnchor.MiddleCenter);
+        card.level = CreateText(card.root.transform, "Level", 26, TextAnchor.MiddleCenter);
         RuntimeUI.Size(card.level, 0f, 36f);
-        card.description = RuntimeUI.CreateText(card.root.transform, "Description", 26, TextAnchor.UpperCenter);
+        card.description = CreateText(card.root.transform, "Description", 26, TextAnchor.UpperCenter);
         RuntimeUI.Size(card.description, 0f, 180f);
         return card;
+    }
+
+    Text CreateText(Transform parent, string name, int size, TextAnchor anchor)
+    {
+        Text text = RuntimeUI.CreateText(parent, name, size, anchor);
+        if (headingFont != null) text.font = headingFont;
+        return text;
     }
 }
