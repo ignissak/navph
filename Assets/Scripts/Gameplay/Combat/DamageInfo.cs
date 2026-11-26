@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// TODO(damage issue #5): minimal subset of the shared damage pipeline -- kind, combo flag
-// and knockback, enough for crits (glass bottle, #16). Still missing from #5: the
-// DamageDealt event and the IDamageable `in` signature.
+// What a hit carries through DamageResolver (#5): amount, kind, combo flag, knockback and source.
 public interface IDamageable
 {
     void TakeDamage(DamageInfo info);

@@ -24,7 +24,7 @@ public sealed class SpriteFlash
       return;
     }
     sprite.GetPropertyBlock(block);
-    block.SetFloat(FlashAmount, 1f);
+    block.SetFloat(FlashAmount, AccessibilitySettings.FlashStrength);
     sprite.SetPropertyBlock(block);
   }
 }

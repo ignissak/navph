@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   id: bat
   displayName: Bat
+  description: Flier. Circles you on an ellipse, then dives straight at you.
+  icon: {fileID: 0}
   prefab: {fileID: 5276720188221297664, guid: aa97ee1f075144b0b39bb491c77e5ec2, type: 3}
   hp: 6
   damage: 4

@@ -119,3 +119,6 @@ InitTestScene*.unity*
 **/*.DS_Store
 # Player builds (BuildScript)
 /Builds/
+
+# Marek
+/marek
