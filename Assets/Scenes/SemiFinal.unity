@@ -133,7 +133,7 @@ PrefabInstance:
       objectReference: {fileID: 1500000013}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: weaponPool.Array.size
-      value: 7
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: 'weaponPool.Array.data[0]'
@@ -163,6 +163,10 @@ PrefabInstance:
       propertyPath: 'weaponPool.Array.data[6]'
       value: 
       objectReference: {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
+    - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
+      propertyPath: 'weaponPool.Array.data[7]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
     - target: {fileID: 5696051852215738940, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.5
