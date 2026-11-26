@@ -34,6 +34,7 @@ public class MusicController : MonoBehaviour
   float volume = 1f;
   bool started;
   bool paused;
+  bool waitingForResume;   // Play was asked for while the game was paused (the weapon pick at the start)
   bool quiet;   // end-of-run screen or menu: only the base layers, quieter, and the pause does not stop it
 
   public int Wave => wave;
@@ -121,6 +122,9 @@ public class MusicController : MonoBehaviour
   public void Play()
   {
     if (started || config == null) return;
+    // The first weapon pick pauses the game before this runs; music must not play through a pause.
+    if (PauseManager.IsPaused && !quiet) { waitingForResume = true; return; }
+    waitingForResume = false;
     started = true;
     double at = AudioSettings.dspTime + 0.15;
     foreach (Stem s in layers) s.source.PlayScheduled(at);
@@ -239,6 +243,7 @@ public class MusicController : MonoBehaviour
   {
     if (quiet) return;
     paused = false;
+    if (waitingForResume) { Play(); return; }
     foreach (Stem s in layers) s.source.UnPause();
     foreach (Stem s in bossStems.Values) s.source.UnPause();
   }
