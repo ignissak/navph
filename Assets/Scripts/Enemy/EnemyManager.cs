@@ -177,7 +177,10 @@ public class EnemyManager : MonoBehaviour
 
   // ---- enemy shots
 
-  public void FireProjectile(EnemyProjectile prefab, Vector2 origin, Vector2 direction, float damage, float speed)
+  // `deflectable` false keeps the shot off HostileProjectiles, so the Broom can neither
+  // shatter nor reflect it. Bosses fire such shots.
+  public void FireProjectile(EnemyProjectile prefab, Vector2 origin, Vector2 direction, float damage, float speed,
+    bool deflectable = true)
   {
     if (!shotPools.TryGetValue(prefab, out var pool))
     {
@@ -192,6 +195,7 @@ public class EnemyManager : MonoBehaviour
     EnemyProjectile shot = pool.Get();
     shots.Add(shot);
     shot.Launch(pool, origin, direction, speed, damage, playerStats, player, playerMovement);
+    if (!deflectable) HostileProjectiles.Unregister(shot);
   }
 
   // ---- frame loop

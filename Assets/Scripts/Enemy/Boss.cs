@@ -56,7 +56,7 @@ public class Boss : Enemy
 
       case Phase.Locked:
         if (timer > 0f) break;
-        Manager.FireProjectile(boss.special, pos, aim, HitDamage(boss.specialDamage), boss.SpecialSpeedUnits);
+        Manager.FireProjectile(boss.special, pos, aim, HitDamage(boss.specialDamage), boss.SpecialSpeedUnits, deflectable: false);
         SetPhase(Phase.Recovering, boss.specialRecovery);
         break;
 
