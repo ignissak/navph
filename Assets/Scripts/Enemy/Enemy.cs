@@ -15,7 +15,6 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
 
   [Tooltip("Half the sprite's width, units. Used for contact range and separation.")]
   [SerializeField] float bodyRadius = 0.4f;
-  [SerializeField] Color hitColor = Color.white;
   [Tooltip("Optional. Aura enemies: child sprite drawn 1 unit across, scaled to the aura's diameter.")]
   [SerializeField] Transform auraVisual;
 
@@ -38,7 +37,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   internal Vector2 Heading { get; private set; }
 
   SpriteRenderer sprite;
-  Color baseColor = Color.white;
+  SpriteFlash flash;
   EnemyManager manager;
   PlayerStats playerStats;
   Collider2D playerBody;
@@ -55,7 +54,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   void Awake()
   {
     sprite = GetComponent<SpriteRenderer>();
-    if (sprite != null) baseColor = sprite.color;
+    flash = new SpriteFlash(sprite);
     int layer = LayerMask.NameToLayer(LayerName);
     if (layer >= 0) gameObject.layer = layer;
   }
@@ -104,7 +103,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       zigZag.Reset(Data);
       stagger.Reset();
     }
-    if (sprite != null) sprite.color = baseColor;
+    flash.Set(false);
   }
 
   public void TakeDamage(DamageInfo info)
@@ -113,7 +112,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Hp -= info.Amount;
     HpChanged?.Invoke(Mathf.Max(0f, Hp), MaxHp);
     flashTimer = FlashTime;
-    if (sprite != null) sprite.color = hitColor;
+    flash.Set(true);
     if (Hp <= 0f) Die();
   }
 
@@ -165,7 +164,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     if (flashTimer > 0f)
     {
       flashTimer -= dt;
-      if (flashTimer <= 0f && sprite != null) sprite.color = baseColor;
+      if (flashTimer <= 0f) flash.Set(false);
     }
 
     Attack(dt, pos, dir, dist);
