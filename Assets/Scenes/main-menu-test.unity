@@ -164,7 +164,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 992e1556459f420c816e145ef621c613, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameScene: Betka-test
+  gameScene: SemiFinal
   titleFrames:
   - {fileID: 4369572136041557648, guid: 7f220bf2b34efb9b5a58b48a638f933c, type: 3}
   - {fileID: 3918735734063839423, guid: 7f220bf2b34efb9b5a58b48a638f933c, type: 3}
