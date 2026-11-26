@@ -4,7 +4,7 @@ using UnityEngine.Pool;
 
 // One enemy instance. It does not move itself: EnemyManager calls Step() once per frame
 // for every active enemy, so 300 enemies cost one Update, not 300.
-public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
+public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
 {
   public const string LayerName = "Enemy";
   const float PlayerRadius = 0.35f;
@@ -23,6 +23,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   public float MaxHp { get; private set; }
   public bool IsDead { get; private set; }
   public float BodyRadius => bodyRadius;
+  public bool IsBoss => Data != null && Data.isBoss;
 
   // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
   public event Action<Enemy> Died;
@@ -51,7 +52,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   ZigZagMotion zigZag;
   StaggerMotion stagger;
 
-  void Awake()
+  protected EnemyManager Manager => manager;
+  protected SpriteRenderer Sprite => sprite;
+
+  protected virtual void Awake()
   {
     sprite = GetComponent<SpriteRenderer>();
     flash = new SpriteFlash(sprite);
@@ -102,6 +106,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       swoop.Reset(Data);
       zigZag.Reset(Data);
       stagger.Reset();
+      OnSpawn();
     }
     flash.Set(false);
   }
@@ -138,7 +143,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     float dist = toPlayer.magnitude;
     Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
 
-    Heading = MoveDirection(dir, dist, dt, flock);
+    Heading = IsHolding ? Vector2.zero : MoveDirection(dir, dist, dt, flock);
     Vector2 walk = Heading * (Data.SpeedUnits * enrageMultiplier);
 
     // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
@@ -213,6 +218,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   {
     if (playerStats == null || playerBody == null || playerStats.IsDead) return;
     SecondaryShot(dt, pos, dir, dist);
+    AttackStep(dt, pos, dir, dist);
     attackTimer -= dt;
     if (attackTimer > 0f) return;
 
@@ -252,4 +258,14 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     secondaryTimer = Data.secondaryCooldown;
     manager.FireProjectile(Data.secondaryShot, pos, dir, HitDamage(Data.secondaryDamage), Data.SecondarySpeedUnits);
   }
+
+  // Hooks for enemies with more behaviour, e.g. Boss.
+  // Called on every spawn, after the base state is reset.
+  protected virtual void OnSpawn() { }
+
+  // True while the enemy stands still on purpose (winding up an attack). Knockback still moves it.
+  protected virtual bool IsHolding => false;
+
+  // Each frame the player is alive, after movement and facing.
+  protected virtual void AttackStep(float dt, Vector2 pos, Vector2 dir, float dist) { }
 }

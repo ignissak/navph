@@ -1,0 +1,99 @@
+using UnityEngine;
+
+// A boss (GDD §3.5): the shared enemy runtime plus the special attack from its BossSO.
+// The boss stops, shows an aim line that follows the player, holds the aim still so a
+// moving player can step out of it, then fires along the held line (the DJ's beat).
+public class Boss : Enemy
+{
+  static readonly int WalkState = Animator.StringToHash("Walk");
+  static readonly int ChargeState = Animator.StringToHash("Charge");
+  static readonly int AttackState = Animator.StringToHash("Attack");
+
+  [Tooltip("Plays the Walk, Charge and Attack states.")]
+  [SerializeField] Animator animator;
+  [Tooltip("Aim line shown before the shot. Tiled sprite with its pivot on the left edge.")]
+  [SerializeField] SpriteRenderer aimLine;
+
+  enum Phase { Ready, Aiming, Locked, Recovering }
+
+  BossSO boss;
+  Phase phase;
+  float timer;
+  Vector2 aim;
+  Color aimColor;
+
+  protected override void Awake()
+  {
+    base.Awake();
+    if (aimLine != null) aimColor = aimLine.color;
+  }
+
+  protected override void OnSpawn()
+  {
+    boss = Data as BossSO;
+    // The first special comes half a cooldown after the spawn.
+    SetPhase(Phase.Ready, boss != null ? boss.specialCooldown * 0.5f : 0f);
+  }
+
+  protected override bool IsHolding => phase != Phase.Ready;
+
+  protected override void AttackStep(float dt, Vector2 pos, Vector2 dir, float dist)
+  {
+    if (boss == null || boss.special == null) return;
+    timer -= dt;
+    switch (phase)
+    {
+      case Phase.Ready:
+        if (timer > 0f || dist > boss.specialRange) return;
+        aim = dist > 0.0001f ? dir : Vector2.right;
+        SetPhase(Phase.Aiming, boss.specialAimTime);
+        break;
+
+      case Phase.Aiming:
+        if (dist > 0.0001f) aim = dir;
+        if (timer <= 0f) SetPhase(Phase.Locked, boss.specialLockTime);
+        break;
+
+      case Phase.Locked:
+        if (timer > 0f) break;
+        Manager.FireProjectile(boss.special, pos, aim, HitDamage(boss.specialDamage), boss.SpecialSpeedUnits);
+        SetPhase(Phase.Recovering, boss.specialRecovery);
+        break;
+
+      case Phase.Recovering:
+        if (timer <= 0f) SetPhase(Phase.Ready, boss.specialCooldown);
+        break;
+    }
+
+    // Standing still, so face the aim rather than the (zero) walk.
+    if (phase != Phase.Ready && Sprite != null && Mathf.Abs(aim.x) > 0.01f) Sprite.flipX = aim.x < 0f;
+    PlaceAimLine();
+  }
+
+  void SetPhase(Phase next, float time)
+  {
+    phase = next;
+    timer = time;
+    if (aimLine != null)
+    {
+      aimLine.enabled = next == Phase.Aiming || next == Phase.Locked;
+      // As long as the shot's reach and as wide as its hit.
+      if (next == Phase.Aiming)
+        aimLine.size = new Vector2(boss.SpecialSpeedUnits * boss.special.Lifetime, boss.special.Radius * 2f);
+    }
+    if (animator == null) return;
+    if (next == Phase.Ready) animator.Play(WalkState);
+    else if (next == Phase.Aiming) animator.Play(ChargeState);
+    else if (next == Phase.Recovering) animator.Play(AttackState);
+  }
+
+  // Pulses while it follows the player, solid once the aim holds still.
+  void PlaceAimLine()
+  {
+    if (aimLine == null || !aimLine.enabled) return;
+    aimLine.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
+    Color c = aimColor;
+    if (phase == Phase.Aiming) c.a *= 0.3f + 0.4f * Mathf.PingPong(timer * 4f, 1f);
+    aimLine.color = c;
+  }
+}
