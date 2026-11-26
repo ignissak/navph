@@ -112,7 +112,7 @@ public class RunStateManager : MonoBehaviour
   {
     if (!string.IsNullOrEmpty(menuScene) && Application.CanStreamedLevelBeLoaded(menuScene))
     {
-      PauseManager.ResetAll();
+      PauseManager.ResumeAll();
       SceneManager.LoadScene(menuScene);
       return;
     }
@@ -123,7 +123,7 @@ public class RunStateManager : MonoBehaviour
   static void Load(Scene scene)
   {
     // Static pause sources survive a scene load; a clean run starts unpaused at timeScale 1.
-    PauseManager.ResetAll();
+    PauseManager.ResumeAll();
     if (scene.buildIndex >= 0)
     {
       SceneManager.LoadScene(scene.buildIndex);
