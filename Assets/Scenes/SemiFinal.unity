@@ -389,6 +389,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreHUD
   score: {fileID: 0}
   offset: {x: -24, y: -24}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!114 &442327862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -887,6 +888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveHUD
   waves: {fileID: 1187793681}
   infoOffset: {x: 24, y: -96}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!4 &1124887178
 Transform:
   m_ObjectHideFlags: 0
@@ -1079,6 +1081,7 @@ MonoBehaviour:
   slotSize: 88
   activeFrameColor: {r: 0.55, g: 0.15, b: 0.6, a: 0.85}
   passiveFrameColor: {r: 0.15, g: 0.35, b: 0.6, a: 0.85}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!1001 &1500000030
 PrefabInstance:
   m_ObjectHideFlags: 0
