@@ -38,6 +38,7 @@ public class Boss : Enemy
   protected override bool IsHolding => phase != Phase.Ready;
 
   protected BossSO BossData => boss;
+  protected Animator Animator => animator;
 
   // The special is a shot along the held aim. A boss with another special (SBSkár's charge)
   // overrides these three.

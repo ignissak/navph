@@ -7,6 +7,7 @@ using UnityEngine;
 public class ChargeBoss : Boss
 {
   const float PlayerRadius = 0.35f; // same as Enemy's
+  static readonly int RestState = Animator.StringToHash("Rest");
 
   ChargeBossSO charge;
   ClubWorld world;
@@ -54,13 +55,20 @@ public class ChargeBoss : Boss
     Vector2 next = pos + chargeDir * step;
     if (WallAhead(next))
     {
-      IsCharging = false;
+      EndCharge();
       return;
     }
     transform.position = new Vector3(next.x, next.y, transform.position.z);
     chargeLeft -= step;
     HitPlayer(next);
-    if (chargeLeft <= 0f) IsCharging = false;
+    if (chargeLeft <= 0f) EndCharge();
+  }
+
+  // Winded after the run until the recovery ends and Boss goes back to Walk.
+  void EndCharge()
+  {
+    IsCharging = false;
+    if (Animator != null) Animator.Play(RestState);
   }
 
   void HitPlayer(Vector2 pos)

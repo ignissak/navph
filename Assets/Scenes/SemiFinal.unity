@@ -450,6 +450,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunEndScreen
   runState: {fileID: 0}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
   fadeDuration: 1.5
   winFade: {r: 1, g: 0.85, b: 0.55, a: 0.85}
   loseFade: {r: 0.25, g: 0, b: 0.05, a: 0.85}
@@ -531,11 +532,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
   m_ComponentVersion: 1
   m_AssetsPPU: 32
-  m_RefResolutionX: 960
-  m_RefResolutionY: 540
-  m_CropFrame: 0
+  m_RefResolutionX: 854
+  m_RefResolutionY: 480
+  m_CropFrame: 4
   m_GridSnapping: 2
-  m_FilterMode: 0
+  m_FilterMode: 1
   m_UpscaleRT: 0
   m_PixelSnapping: 0
   m_CropFrameX: 0
@@ -996,6 +997,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemChoiceScreen
   maxCards: 3
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
   dimColor: {r: 0, g: 0, b: 0, a: 0.75}
   cardColor: {r: 0.16, g: 0.08, b: 0.24, a: 1}
   cardSelectedColor: {r: 0.55, g: 0.15, b: 0.6, a: 1}

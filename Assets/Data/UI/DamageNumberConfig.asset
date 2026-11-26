@@ -13,8 +13,14 @@ MonoBehaviour:
   m_Name: DamageNumberConfig
   m_EditorClassIdentifier: Assembly-CSharp::DamageNumberConfigSO
   maxActive: 60
-  lifetime: 0.7
+  lifetime: 0.8
+  font: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
+  enemyOffset: {x: 0, y: 0.2}
   rise: 0.8
+  side: 0.5
+  springFrequency: 14
+  springDamping: 6
+  startScale: 0.3
   minSize: 0.07
   maxSize: 0.11
   amountForMaxSize: 50
