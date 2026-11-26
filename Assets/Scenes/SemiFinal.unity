@@ -1310,19 +1310,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BloodDropSpawner
   prefab: {fileID: 1177483638792861993, guid: d70b1ca1d95b4029b14ff9889303aef4, type: 3}
+  config: {fileID: 11400000, guid: f75381170b5b477d90a09a2ba9478014, type: 2}
   player: {fileID: 0}
-  healShare: 0.15
-  pickupRadius: 0.5
-  spawnInterval: 30
-  maxActive: 3
-  minDistance: 4
-  maxDistance: 12
-  despawnDistance: 30
-  obstacleMask:
-    serializedVersion: 2
-    m_Bits: 1
-  obstacleRadius: 0.3
-  placementTries: 8
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
