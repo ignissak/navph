@@ -8,6 +8,8 @@ public class WaveHUD : MonoBehaviour
   [SerializeField] WaveManager waves;
   [Tooltip("Offset from the top-left corner, in reference pixels. Leave room for the XP bar.")]
   [SerializeField] Vector2 infoOffset = new Vector2(24f, -24f);
+  [Tooltip("Font of every text on the HUD, same as the menu. Empty = the built-in font.")]
+  [SerializeField] Font headingFont;
 
   static readonly Color Pink = new Color32(0xFF, 0x2E, 0x93, 0xFF);
   static readonly Color Gold = new Color32(0xFF, 0xC9, 0x4D, 0xFF);
@@ -49,6 +51,7 @@ public class WaveHUD : MonoBehaviour
     Canvas canvas = RuntimeUI.CreateCanvas(transform, "Wave HUD", 20);
 
     info = RuntimeUI.CreateText(canvas.transform, "Run info", 34, TextAnchor.UpperLeft);
+    if (headingFont != null) info.font = headingFont;
     info.rectTransform.anchorMin = info.rectTransform.anchorMax = new Vector2(0f, 1f);
     info.rectTransform.pivot = new Vector2(0f, 1f);
     info.rectTransform.anchoredPosition = infoOffset;
@@ -73,6 +76,7 @@ public class WaveHUD : MonoBehaviour
     RuntimeUI.Stretch(bossFill);
 
     bossName = RuntimeUI.CreateText(root, "Name", 28, TextAnchor.LowerCenter);
+    if (headingFont != null) bossName.font = headingFont;
     bossName.color = Gold;
     bossName.rectTransform.anchorMin = new Vector2(0f, 0.45f);
     bossName.rectTransform.anchorMax = Vector2.one;

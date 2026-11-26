@@ -470,6 +470,7 @@ MonoBehaviour:
   fill: {fileID: 5202432166505612061}
   levelLabel: {fileID: 4876150452421168477}
   xpLabel: {fileID: 5187780786829406537}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!1 &6898079588389741678
 GameObject:
   m_ObjectHideFlags: 0
