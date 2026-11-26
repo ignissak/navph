@@ -17,9 +17,12 @@ public readonly struct RunSummary
   public readonly int TotalWaves;
   public readonly int Level;
   public readonly float RunTime;
-  public readonly int? Score; // TODO(#36): null until the score system lands
+  public readonly int? Score; // null in a scene without a ScoreManager
+  public readonly int BestScore;
+  public readonly bool IsNewBest;
 
-  public RunSummary(bool won, int wave, int totalWaves, int level, float runTime, int? score)
+  public RunSummary(bool won, int wave, int totalWaves, int level, float runTime,
+    int? score, int bestScore, bool isNewBest)
   {
     Won = won;
     Wave = wave;
@@ -27,6 +30,8 @@ public readonly struct RunSummary
     Level = level;
     RunTime = runTime;
     Score = score;
+    BestScore = bestScore;
+    IsNewBest = isNewBest;
   }
 }
 
@@ -37,6 +42,8 @@ public class RunStateManager : MonoBehaviour
 {
   [SerializeField] WaveManager waves;
   [SerializeField] PlayerStats player;
+  [Tooltip("Optional. Without it the end screen shows no score.")]
+  [SerializeField] ScoreManager score;
   [Tooltip("Scene loaded by Menu. Until the main menu exists (#37) the current scene reloads instead.")]
   [SerializeField] string menuScene = "MainMenu";
 
@@ -52,6 +59,7 @@ public class RunStateManager : MonoBehaviour
   {
     if (waves == null) waves = FindAnyObjectByType<WaveManager>();
     if (player == null) player = FindAnyObjectByType<PlayerStats>();
+    if (score == null) score = FindAnyObjectByType<ScoreManager>();
     if (player != null) movement = player.GetComponent<PlayerMovement>();
     if (waves == null || player == null)
       Debug.LogError("RunStateManager: needs a WaveManager and the player's PlayerStats.", this);
@@ -79,13 +87,17 @@ public class RunStateManager : MonoBehaviour
   {
     if (IsOver) return;
     State = result;
+    bool won = result == RunState.Won;
+    int? finalScore = score != null ? score.Finish(won, player != null ? player.CurrentHp : 0f) : (int?)null;
     Summary = new RunSummary(
-      result == RunState.Won,
+      won,
       waves != null ? waves.CurrentWave : 0,
       waves != null ? waves.TotalWaves : 0,
       player != null ? player.Level : 0,
       waves != null ? waves.RunTime : 0f,
-      null);
+      finalScore,
+      score != null ? score.BestScore : 0,
+      score != null && score.IsNewBest);
 
     PauseManager.Pause(this);
     // timeScale 0 already stops movement; this also keeps the sprite from turning on input.
