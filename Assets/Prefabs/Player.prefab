@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 3074092908397999512}
   - component: {fileID: -1724152829632400719}
   - component: {fileID: -5665007744373610257}
+  - component: {fileID: 4410572233109843171}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -67,7 +68,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 68adcdb19cb24030a9cff8f4ae92d2aa, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -265,6 +266,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b587610f21bc9488fa259854a23e7ede, type: 2}
   - {fileID: 11400000, guid: 130d174cd6484257aa4acba70092eb40, type: 2}
   - {fileID: 11400000, guid: 27b7484ec0bd94ce3bb29a07a41059c1, type: 2}
+  - {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
   passivePool:
   - {fileID: 11400000, guid: b56f90b390fc470f83be0093075d7a97, type: 2}
   - {fileID: 11400000, guid: ef097fd3653f408f9ac521a2b9aac64c, type: 2}
@@ -289,3 +291,16 @@ MonoBehaviour:
   stats: {fileID: -5745139472714378565}
   inventory: {fileID: -1724152829632400719}
   itemChoice: {fileID: 0}
+--- !u!114 &4410572233109843171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7617695888430037667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88404a675826496f9cfa0c892af7fbe7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHitFlash
+  flashTime: 0.1

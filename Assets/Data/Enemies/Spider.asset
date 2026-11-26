@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   id: spider
   displayName: Spider
+  description: Fast zig-zag runner. Shoots webs that slow you down.
+  icon: {fileID: 0}
   prefab: {fileID: 1223691907027308970, guid: 1c4ddbed2fbd46379c189d6cf325811c, type: 3}
   hp: 8
   damage: 5

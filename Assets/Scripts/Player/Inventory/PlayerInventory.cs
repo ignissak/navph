@@ -283,23 +283,34 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
     ModifiersChanged?.Invoke();
   }
 
-  // Content guard: a pool no bigger than the run-start offer leaves nothing new to
-  // offer on level-up once the start pick is made.
+  // Replaces the offer pools, e.g. with the content database's lists before the run starts.
+  public void SetPools(IEnumerable<WeaponDataSO> weapons, IEnumerable<PassiveItemSO> passiveItems)
+  {
+    weaponPool = new List<WeaponDataSO>(weapons);
+    passivePool = new List<PassiveItemSO>(passiveItems);
+    WarnIfPoolTooSmall(weaponPool, this);
+  }
+
+  // An empty pool is filled at run start (SetPools), so only an authored one is checked here.
   void OnValidate()
   {
     activeItemsSlotCount = Mathf.Max(1, activeItemsSlotCount);
     passiveItemsSlotCount = Mathf.Max(0, passiveItemsSlotCount);
     startingOfferCount = Mathf.Max(1, startingOfferCount);
+    if (weaponPool.Count > 0) WarnIfPoolTooSmall(weaponPool, this);
+  }
 
-    int distinct = 0;
-    for (int i = 0; i < weaponPool.Count; i++)
-    {
-      if (!IsOfferable(weaponPool[i])) continue;
-      if (weaponPool.IndexOf(weaponPool[i]) == i) distinct++;
-    }
-    if (distinct <= startingOfferCount)
+  // Content guard: a pool no bigger than the run-start offer leaves nothing new to
+  // offer on level-up once the start pick is made. Public so the pool's source can
+  // run it at edit time.
+  public void WarnIfPoolTooSmall(IEnumerable<WeaponDataSO> pool, UnityEngine.Object context)
+  {
+    var distinct = new HashSet<WeaponDataSO>();
+    foreach (WeaponDataSO data in pool)
+      if (IsOfferable(data)) distinct.Add(data);
+    if (distinct.Count <= startingOfferCount)
       Debug.LogWarning(
-        $"PlayerInventory: weapon pool has {distinct} usable weapon(s) but the run start offers {startingOfferCount}; " +
-        "the pool must be larger or nothing new can be offered later.", this);
+        $"PlayerInventory: weapon pool has {distinct.Count} usable weapon(s) but the run start offers {startingOfferCount}; " +
+        "the pool must be larger or nothing new can be offered later.", context);
   }
 }

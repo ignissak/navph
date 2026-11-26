@@ -13,6 +13,24 @@ public static class PauseManager
 
   public static bool IsPausedBy(object source) => activeSources.Contains(source);
 
+  // Domain reload is off: drop the previous Play session's sources and listeners.
+  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+  static void ResetStatics()
+  {
+    activeSources.Clear();
+    Paused = null;
+    Resumed = null;
+  }
+
+  // Drops every source, e.g. when leaving a run, so no stale pause carries over.
+  public static void ResumeAll()
+  {
+    bool wasPaused = IsPaused;
+    activeSources.Clear();
+    Time.timeScale = 1f;
+    if (wasPaused) Resumed?.Invoke();
+  }
+
   public static void Pause(object source)
   {
     if (source == null) throw new ArgumentNullException(nameof(source));
@@ -23,6 +41,26 @@ public static class PauseManager
       Time.timeScale = 0f;
       Paused?.Invoke();
     }
+  }
+
+  // Drops every source at once. The run state calls it before a restart so no
+  // destroyed screen can leave the next run frozen.
+  public static void ResetAll()
+  {
+    bool wasPaused = IsPaused;
+    activeSources.Clear();
+    Time.timeScale = 1f;
+    if (wasPaused) Resumed?.Invoke();
+  }
+
+  // Domain reload is off: drop the previous Play session's sources and listeners.
+  [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+  static void ResetStatics()
+  {
+    activeSources.Clear();
+    Paused = null;
+    Resumed = null;
+    Time.timeScale = 1f;
   }
 
   public static void Resume(object source)

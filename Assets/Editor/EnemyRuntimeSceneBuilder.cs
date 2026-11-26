@@ -102,6 +102,7 @@ public static class EnemyRuntimeSceneBuilder
     go.transform.localScale = new Vector3(scale, scale, 1f);
     var sr = go.AddComponent<SpriteRenderer>();
     sr.sprite = sprite;
+    sr.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Shaders/SpriteFlash.mat");   // white hit flash
     sr.color = color;
     sr.sortingOrder = 2;
     var col = go.AddComponent<CircleCollider2D>();

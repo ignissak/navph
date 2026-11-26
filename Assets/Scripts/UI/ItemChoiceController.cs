@@ -9,6 +9,8 @@ public class ItemChoiceController : MonoBehaviour
 {
     [SerializeField] PlayerInventory inventory;
     [SerializeField] ItemChoiceScreen screen;
+    [Tooltip("Source of the weapon and passive pools (GDD §9.1). Empty = the inventory keeps its own lists.")]
+    [SerializeField] ContentDatabase content;
     [SerializeField] int cardCount = 3;
     [Tooltip("Fixed seed for reproducible rolls; 0 = random each run.")]
     [SerializeField] int seed;
@@ -28,6 +30,8 @@ public class ItemChoiceController : MonoBehaviour
         if (screen == null) screen = GetComponent<ItemChoiceScreen>();
         if (inventory == null || screen == null)
             Debug.LogError("ItemChoiceController: needs a PlayerInventory and an ItemChoiceScreen.", this);
+        else if (content != null)
+            inventory.SetPools(content.Weapons, content.Passives);
     }
 
     void Start()
@@ -41,6 +45,11 @@ public class ItemChoiceController : MonoBehaviour
         }
         startPickOpen = true;
         Open("Choose your weapon", offer);
+    }
+
+    void OnValidate()
+    {
+        if (content != null && inventory != null) inventory.WarnIfPoolTooSmall(content.Weapons, this);
     }
 
     // Subscribe to the player's level-up event (player stats issue #4).
