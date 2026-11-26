@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Armor
   m_EditorClassIdentifier: VampireDisco.Combat::PassiveItemSO
   id: armor
-  displayName: Armor
-  description: Take 1 less damage per hit.
+  displayName: Wig
+  description: Every enemy hit deals 1 less damage (at least 1).
   icon: {fileID: 0}
   levels:
   - damageBonus: 0

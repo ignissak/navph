@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f373cda326278e42895c8661dad0deb, type: 3}
+  m_Name: GlowStick
+  m_EditorClassIdentifier: VampireDisco.Combat::GlowStickSO
+  id: glow_stick
+  displayName: Glow Stick Bracelet
+  description: Slowly regenerates HP, even while you are hit.
+  icon: {fileID: 0}
+  levels:
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: Regenerates 0.25 HP per second.
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: Regenerates 0.5 HP per second
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: Regenerates 0.75 HP per second
+  regenPerSecond:
+  - 0.25
+  - 0.5
+  - 0.75
