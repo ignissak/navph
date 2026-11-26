@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Staggers around erratically. Its breath spreads an aura that hurts you while you are in range.
   icon: {fileID: 0}
   prefab: {fileID: 7714092841081853514, guid: 77f946a117414c71bd7beff37f69c82e, type: 3}
-  hp: 18
+  hp: 16
   damage: 3
   speedPx: 50
   xp: 2
@@ -41,7 +41,7 @@ MonoBehaviour:
   staggerAngle: 50
   staggerFrequency: 0.8
   attack: 1
-  attackRange: 1.5
+  attackRange: 1.3
   attackCooldown: 1
   projectile: {fileID: 0}
   projectileSpeedPx: 160
