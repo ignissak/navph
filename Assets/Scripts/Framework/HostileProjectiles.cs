@@ -12,8 +12,9 @@ public interface IHostileProjectile
   void Reflect(Vector2 direction, in DamageInfo hit, LayerMask enemyMask);
 }
 
-// Every live enemy shot. Shots register while active; they have no colliders,
-// so this list is how weapons find them.
+// Every live enemy shot that player weapons may destroy or reflect. Shots register while
+// active (boss shots are taken off again); they have no colliders, so this list is how
+// weapons find them.
 public static class HostileProjectiles
 {
   static readonly List<IHostileProjectile> active = new List<IHostileProjectile>(64);
