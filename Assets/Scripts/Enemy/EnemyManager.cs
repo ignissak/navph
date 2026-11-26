@@ -50,6 +50,7 @@ public class EnemyManager : MonoBehaviour
 
   // Fires once per kill, before the enemy returns to its pool. Score (#36) listens here.
   public event Action<Enemy> EnemyDied;
+  public event Action<float> GemCollected;   // XP value of a gem the player just picked up
 
   // Domain reload is off: drop the previous Play session's instance.
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -336,6 +337,7 @@ public class EnemyManager : MonoBehaviour
       if (sqr <= gemPickupRadius * gemPickupRadius)
       {
         playerStats.AddXp(gem.Value);
+        GemCollected?.Invoke(gem.Value);
         gems.RemoveAt(i);
         gemPool.Release(gem);
         continue;
