@@ -109,11 +109,10 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 
-PlayerHudBuilder.cs
-PlayerStatsDebug.cs
-
 # Patrik
 
 */patrik*.*
 .vsconfig
 **/*.DS_Store
+# Player builds (BuildScript)
+/Builds/

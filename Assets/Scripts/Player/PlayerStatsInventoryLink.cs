@@ -14,13 +14,14 @@ public class PlayerStatsInventoryLink : MonoBehaviour
 
     void OnEnable()
     {
-        if (stats == null || inventory == null || itemChoice == null)
+        if (stats == null || inventory == null)
         {
-            Debug.LogError("PlayerStatsInventoryLink: assign PlayerStats, PlayerInventory and ItemChoiceController.", this);
+            Debug.LogError("PlayerStatsInventoryLink: assign PlayerStats and PlayerInventory.", this);
             return;
         }
 
-        stats.LeveledUp += itemChoice.OnLeveledUp;
+        // The choice screen is optional: scenes without one still get passive bonuses on the player.
+        if (itemChoice != null) stats.LeveledUp += itemChoice.OnLeveledUp;
         inventory.ModifiersChanged += ApplyModifiers;
         ApplyModifiers(); // passives may already be owned
     }
