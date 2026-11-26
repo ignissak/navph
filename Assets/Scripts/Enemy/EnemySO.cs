@@ -88,7 +88,7 @@ public class EnemySO : ScriptableObject
   public float ProjectileSpeedUnits => projectileSpeedPx / PixelsPerUnit;
   public float SecondarySpeedUnits => secondarySpeedPx / PixelsPerUnit;
 
-  void OnValidate()
+  protected virtual void OnValidate()
   {
     hp = Mathf.Max(1f, hp);
     damage = Mathf.Max(0f, damage);

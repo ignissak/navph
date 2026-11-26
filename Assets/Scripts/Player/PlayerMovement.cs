@@ -2,9 +2,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerMovement : MonoBehaviour, IMovementState, IFacing
+public class PlayerMovement : MonoBehaviour, IMovementState, IFacing, IKnockbackable
 {
     static readonly int SpeedParam = Animator.StringToHash("Speed");
+    // Same push scale as Enemy, so a force means the same distance for both.
+    const float KnockbackSpeedPerForce = 10f; // units/s of initial push per unit of force
+    const float KnockbackDecay = 8f;          // per second
 
     [SerializeField] InputActionReference moveAction;
     [SerializeField] float speedPxPerSecond = 100f;
@@ -37,6 +40,7 @@ public class PlayerMovement : MonoBehaviour, IMovementState, IFacing
     // which PlayerInventory overwrites whenever the modifiers change.
     float slowMultiplier = 1f;
     float slowTimer;
+    Vector2 knockback; // units/s on top of the walk, fades out
 
     void Awake()
     {
@@ -67,6 +71,10 @@ public class PlayerMovement : MonoBehaviour, IMovementState, IFacing
 
         if (spriteRenderer != null) spriteRenderer.color = slowTint;
     }
+
+    // Hits such as the DJ's beat shove the player; walls still stop the push.
+    public void ApplyKnockback(Vector2 direction, float force) =>
+        knockback += direction * (force * KnockbackSpeedPerForce);
 
     void TickSlow(float dt)
     {
@@ -136,6 +144,8 @@ public class PlayerMovement : MonoBehaviour, IMovementState, IFacing
     // Player cannot move when paused
     void FixedUpdate()
     {
-        rb.linearVelocity = MoveDir * (speedPxPerSecond * speedMultiplier * slowMultiplier / pixelsPerUnit);
+        rb.linearVelocity = MoveDir * (speedPxPerSecond * speedMultiplier * slowMultiplier / pixelsPerUnit) + knockback;
+        knockback *= Mathf.Exp(-KnockbackDecay * Time.fixedDeltaTime);
+        if (knockback.sqrMagnitude < 0.0001f) knockback = Vector2.zero;
     }
 }

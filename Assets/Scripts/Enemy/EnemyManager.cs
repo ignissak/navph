@@ -50,6 +50,7 @@ public class EnemyManager : MonoBehaviour
 
   // Fires once per kill, before the enemy returns to its pool. Score (#36) listens here.
   public event Action<Enemy> EnemyDied;
+  public event Action<float> GemCollected;   // XP value of a gem the player just picked up
 
   // Domain reload is off: drop the previous Play session's instance.
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -177,7 +178,10 @@ public class EnemyManager : MonoBehaviour
 
   // ---- enemy shots
 
-  public void FireProjectile(EnemyProjectile prefab, Vector2 origin, Vector2 direction, float damage, float speed)
+  // `deflectable` false keeps the shot off HostileProjectiles, so the Broom can neither
+  // shatter nor reflect it. Bosses fire such shots.
+  public void FireProjectile(EnemyProjectile prefab, Vector2 origin, Vector2 direction, float damage, float speed,
+    bool deflectable = true)
   {
     if (!shotPools.TryGetValue(prefab, out var pool))
     {
@@ -192,6 +196,7 @@ public class EnemyManager : MonoBehaviour
     EnemyProjectile shot = pool.Get();
     shots.Add(shot);
     shot.Launch(pool, origin, direction, speed, damage, playerStats, player, playerMovement);
+    if (!deflectable) HostileProjectiles.Unregister(shot);
   }
 
   // ---- frame loop
@@ -336,6 +341,7 @@ public class EnemyManager : MonoBehaviour
       if (sqr <= gemPickupRadius * gemPickupRadius)
       {
         playerStats.AddXp(gem.Value);
+        GemCollected?.Invoke(gem.Value);
         gems.RemoveAt(i);
         gemPool.Release(gem);
         continue;
