@@ -10,7 +10,7 @@ public class ScoreManager : MonoBehaviour
   [SerializeField] EnemyManager enemies;
   [SerializeField] WaveManager waves;
 
-  IScoreStore store = new InMemoryScoreStore();
+  IScoreStore store = new SaveScoreStore();
 
   public int Score { get; private set; }
   public int Kills { get; private set; }
@@ -22,7 +22,7 @@ public class ScoreManager : MonoBehaviour
   public IScoreStore Store
   {
     get => store;
-    set => store = value ?? new InMemoryScoreStore();
+    set => store = value ?? new SaveScoreStore();
   }
 
   public event Action<int> ScoreChanged;
