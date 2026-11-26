@@ -7,6 +7,7 @@ public struct WeaponStats
     public float damage;
     public float interval;
     public float area;
+    public float radius;
     public int count;
     public float duration;
     public float speed;
@@ -21,6 +22,8 @@ public struct WeaponStats
             // a runaway interval passive would otherwise fire every single frame.
             interval = Mathf.Max(0.01f, level.interval * mods.intervalMult),
             area = level.area * mods.areaMult,
+            // The range passive scales reach (`area`), not the size of a cloud or zone (GDD §7.2).
+            radius = level.radius,
             duration = level.duration,
             speed = level.speed,
             // Knockback is a feel constant, not a power stat.

@@ -14,12 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveConfigSO
   waveDuration: 30
   totalWaves: 30
-  baseCount: 10
-  countPerWave: 3
+  baseCount: 15
+  countPerWave: 10
   hpGrowthPerWave: 0.08
   hpGrowth: 0
-  damageGrowthPerWave: 0.04
-  spawnInterval: 0.5
+  spawnInterval: 0.3
   maxAlive: 300
   spawnMargin: 2
   roster:

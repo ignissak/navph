@@ -76,6 +76,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
         if (justDied) IsDead = true;
 
         Damaged?.Invoke(info.WithAmount(damage));
+        DamageEvents.Raise(transform.position, damage, DamageKind.PlayerHit);
         HpChanged?.Invoke(CurrentHp, maxHp);
         if (justDied) Died?.Invoke();
     }
@@ -90,6 +91,7 @@ public class PlayerStats : MonoBehaviour, IDamageable
 
         CurrentHp += healed;
         Healed?.Invoke(healed);
+        DamageEvents.Raise(transform.position, healed, DamageKind.Heal);
         HpChanged?.Invoke(CurrentHp, maxHp);
     }
 

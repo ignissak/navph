@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemySO
   id: dancing_zombie
   displayName: Dancing zombie
+  description: Saturday night fever. Moves in herds and keeps its distance from the others.
+  icon: {fileID: 0}
   prefab: {fileID: 8581413146917978616, guid: 117867742d064ddb9e73b582c356572f, type: 3}
   hp: 10
   damage: 5
