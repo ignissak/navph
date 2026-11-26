@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Drives the item choice flow (GDD §3.7):
-//  - run start: pause, offer distinct random weapons, equip the pick at level 1
+//  - run start: equip the starting weapon, pause, offer distinct random weapons,
+//    equip the pick at level 1
 //  - level-up: one card selection per pending level; the game stays paused until
 //    the last one is picked (pause issue #3)
 public class ItemChoiceController : MonoBehaviour
@@ -37,6 +38,7 @@ public class ItemChoiceController : MonoBehaviour
     void Start()
     {
         if (inventory == null || screen == null) return;
+        if (inventory.startingWeapon != null) inventory.Equip(inventory.startingWeapon);
         List<ItemChoice> offer = inventory.RollStartingWeapons(inventory.startingOfferCount, rng);
         if (offer.Count == 0)
         {
