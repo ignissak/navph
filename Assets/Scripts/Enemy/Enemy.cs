@@ -52,7 +52,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
   ZigZagMotion zigZag;
   StaggerMotion stagger;
 
-  void Awake()
+  protected EnemyManager Manager => manager;
+  protected SpriteRenderer Sprite => sprite;
+
+  protected virtual void Awake()
   {
     sprite = GetComponent<SpriteRenderer>();
     flash = new SpriteFlash(sprite);
@@ -103,6 +106,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
       swoop.Reset(Data);
       zigZag.Reset(Data);
       stagger.Reset();
+      OnSpawn();
     }
     flash.Set(false);
   }
@@ -142,7 +146,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     float dist = toPlayer.magnitude;
     Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
 
-    Heading = MoveDirection(dir, dist, dt, flock);
+    Heading = IsHolding ? Vector2.zero : MoveDirection(dir, dist, dt, flock);
     Vector2 walk = Heading * (Data.SpeedUnits * enrageMultiplier);
 
     // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
@@ -217,6 +221,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
   {
     if (playerStats == null || playerBody == null || playerStats.IsDead) return;
     SecondaryShot(dt, pos, dir, dist);
+    AttackStep(dt, pos, dir, dist);
     attackTimer -= dt;
     if (attackTimer > 0f) return;
 
@@ -242,7 +247,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
       case EnemyAttack.Ranged:
         if (dist > Data.attackRange || Data.projectile == null) return;
         attackTimer = Data.attackCooldown;
-        manager.FireProjectile(Data.projectile, pos, dir, HitDamage(Data.damage), Data.ProjectileSpeedUnits);
+        manager.FireProjectile(Data.projectile, pos, dir, HitDamage(Data.damage), Data.ProjectileSpeedUnits, !IsBoss);
         break;
     }
   }
@@ -254,6 +259,16 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     secondaryTimer = Mathf.Max(0f, secondaryTimer - dt);
     if (secondaryTimer > 0f || dist > Data.secondaryRange) return;
     secondaryTimer = Data.secondaryCooldown;
-    manager.FireProjectile(Data.secondaryShot, pos, dir, HitDamage(Data.secondaryDamage), Data.SecondarySpeedUnits);
+    manager.FireProjectile(Data.secondaryShot, pos, dir, HitDamage(Data.secondaryDamage), Data.SecondarySpeedUnits, !IsBoss);
   }
+
+  // Hooks for enemies with more behaviour, e.g. Boss.
+  // Called on every spawn, after the base state is reset.
+  protected virtual void OnSpawn() { }
+
+  // True while the enemy stands still on purpose (winding up an attack). Knockback still moves it.
+  protected virtual bool IsHolding => false;
+
+  // Each frame the player is alive, after movement and facing.
+  protected virtual void AttackStep(float dt, Vector2 pos, Vector2 dir, float dist) { }
 }
