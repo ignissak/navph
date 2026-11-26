@@ -73,6 +73,7 @@ public abstract class Weapon : MonoBehaviour
     // Entry point for the combo system (GDD §3.1): fires right now with `multiplier`,
     // whatever the cooldown, then restarts the cooldown from a full interval.
     // False (nothing fired) without level data or for a non-positive multiplier.
+    // The combo system passes DamageResolver.ComboMultiplier.
     public bool TryFireCombo(float multiplier)
     {
         if (!HasLevels || multiplier <= 0f) return false;

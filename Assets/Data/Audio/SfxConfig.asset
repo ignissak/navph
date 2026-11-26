@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00444f33c893517409b013612d1c50a2, type: 3}
+  m_Name: SfxConfig
+  m_EditorClassIdentifier: Assembly-CSharp::SfxConfigSO
+  maxVoices: 24
+  scale: 000000000300000005000000070000000a0000000c000000i
+  gemChainWindow: 0.6
+  cues:
+  - cue: 0
+    clip: {fileID: 8300000, guid: 332d7a0f4b5189642adfd4eff9a1f803, type: 3}
+    volume: 0.9
+    priority: 4
+    minInterval: 0.2
+    ignorePause: 1
+  - cue: 1
+    clip: {fileID: 8300000, guid: 7c73820d71ad45743ac0a17e554e304b, type: 3}
+    volume: 0.8
+    priority: 3
+    minInterval: 0.05
+    ignorePause: 0
+  - cue: 2
+    clip: {fileID: 8300000, guid: b2c3c109c305fed4a8ec34d565119be4, type: 3}
+    volume: 0.6
+    priority: 1
+    minInterval: 0.03
+    ignorePause: 0
+  - cue: 3
+    clip: {fileID: 8300000, guid: f89ea87a6b13e9847929bd0507ba5833, type: 3}
+    volume: 0.9
+    priority: 3
+    minInterval: 0.1
+    ignorePause: 0
+  - cue: 4
+    clip: {fileID: 8300000, guid: 39066e82a6e06a7488ef03d85075d087, type: 3}
+    volume: 1
+    priority: 5
+    minInterval: 1
+    ignorePause: 0
+  weapons:
+  - weapon: {fileID: 11400000, guid: 85645ed1775ab40ff9e6cfeb28995307, type: 2}
+    clip: {fileID: 8300000, guid: e53965c505cfd11499452a1ab7ae04c1, type: 3}
+    volume: 0.5
+    startStep: 0
+    minInterval: 0.05
+  - weapon: {fileID: 11400000, guid: 4667364287db4e62ae14391095119e52, type: 2}
+    clip: {fileID: 8300000, guid: 94114bffd15322a40b75aba68f897ec2, type: 3}
+    volume: 0.5
+    startStep: 2
+    minInterval: 0.05
+  - weapon: {fileID: 11400000, guid: b587610f21bc9488fa259854a23e7ede, type: 2}
+    clip: {fileID: 8300000, guid: c63ce166b96e8574f83cde1eadae185c, type: 3}
+    volume: 0.5
+    startStep: 1
+    minInterval: 0.05
+  - weapon: {fileID: 11400000, guid: 130d174cd6484257aa4acba70092eb40, type: 2}
+    clip: {fileID: 8300000, guid: d6fae3ec9fc7a2c4c90d660e42f9bb05, type: 3}
+    volume: 0.5
+    startStep: 3
+    minInterval: 0.05
+  - weapon: {fileID: 11400000, guid: 6c95b0cb9d48ca9ae50fc2ae585757e9, type: 2}
+    clip: {fileID: 8300000, guid: 61769b5b33ffe8a469af120c73fa37d2, type: 3}
+    volume: 0.5
+    startStep: 4
+    minInterval: 0.05
+  - weapon: {fileID: 11400000, guid: 27b7484ec0bd94ce3bb29a07a41059c1, type: 2}
+    clip: {fileID: 8300000, guid: 56150a68d6666f843ae981855b02182e, type: 3}
+    volume: 0.5
+    startStep: 0
+    minInterval: 0.05
+  - weapon: {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
+    clip: {fileID: 8300000, guid: 11963634a090ee04fbd0aca1d20e2f36, type: 3}
+    volume: 0.5
+    startStep: 2
+    minInterval: 0.05
