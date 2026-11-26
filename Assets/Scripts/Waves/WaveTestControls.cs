@@ -15,7 +15,7 @@ public class WaveTestControls : MonoBehaviour
   [Tooltip("Top-left corner of the text overlay, screen pixels.")]
   [SerializeField] Vector2 overlayPosition = new Vector2(12f, 70f);
 
-  bool visible = true;
+  bool visible;   // F2 shows the counters; hidden so they do not cover the wave HUD
   float fps;
   string overlayText = "";
   float nextOverlay;
