@@ -244,7 +244,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
       case EnemyAttack.Ranged:
         if (dist > Data.attackRange || Data.projectile == null) return;
         attackTimer = Data.attackCooldown;
-        manager.FireProjectile(Data.projectile, pos, dir, HitDamage(Data.damage), Data.ProjectileSpeedUnits);
+        manager.FireProjectile(Data.projectile, pos, dir, HitDamage(Data.damage), Data.ProjectileSpeedUnits, !IsBoss);
         break;
     }
   }
@@ -256,7 +256,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     secondaryTimer = Mathf.Max(0f, secondaryTimer - dt);
     if (secondaryTimer > 0f || dist > Data.secondaryRange) return;
     secondaryTimer = Data.secondaryCooldown;
-    manager.FireProjectile(Data.secondaryShot, pos, dir, HitDamage(Data.secondaryDamage), Data.SecondarySpeedUnits);
+    manager.FireProjectile(Data.secondaryShot, pos, dir, HitDamage(Data.secondaryDamage), Data.SecondarySpeedUnits, !IsBoss);
   }
 
   // Hooks for enemies with more behaviour, e.g. Boss.
