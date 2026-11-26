@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d2e3f40516273849a5b6c7d8e9f0a1b, type: 3}
+  m_Name: DJ
+  m_EditorClassIdentifier: Assembly-CSharp::BossSO
+  id: dj
+  displayName: DJ
+  prefab: {fileID: 7301845528610394107, guid: 91e5c27e8d304fbed16c7a8d9eafb0c7, type: 3}
+  hp: 600
+  damage: 12
+  speedPx: 55
+  xp: 50
+  firstWave: 10
+  isBoss: 1
+  knockbackResistance: 0.95
+  movement: 0
+  zigZagAmplitudePx: 12
+  zigZagPeriod: 0.6
+  orbitRadius: 4
+  preferredRange: 6
+  swoopEllipseRatio: 0.6
+  swoopCircleTime: 2.5
+  swoopDiveSpeedMultiplier: 2
+  swoopDiveOvershoot: 2
+  flockRadius: 2
+  flockSpacing: 1
+  cohesionWeight: 0.4
+  alignmentWeight: 0.5
+  spacingWeight: 1
+  staggerAngle: 50
+  staggerFrequency: 0.8
+  attack: 0
+  attackRange: 1.5
+  attackCooldown: 1
+  projectile: {fileID: 0}
+  projectileSpeedPx: 160
+  secondaryShot: {fileID: 0}
+  secondaryDamage: 0
+  secondaryRange: 5
+  secondaryCooldown: 3.5
+  secondarySpeedPx: 150
+  special: {fileID: 7301845528610394204, guid: a2f6d38f9e41406fe27d8b9eafb0c1d8, type: 3}
+  specialDamage: 20
+  specialRange: 7
+  specialCooldown: 5
+  specialAimTime: 0.8
+  specialLockTime: 0.4
+  specialRecovery: 0.5
+  specialSpeedPx: 192
