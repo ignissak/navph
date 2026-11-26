@@ -48,6 +48,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
   void OnDisable() => HostileProjectiles.Unregister(this);
 
   protected float Age => age;
+  protected float Damage => damage;
 
   public virtual void Launch(IObjectPool<EnemyProjectile> pool, Vector2 origin, Vector2 direction, float speed,
     float damage, PlayerStats target, Transform targetTransform, PlayerMovement targetMovement)
