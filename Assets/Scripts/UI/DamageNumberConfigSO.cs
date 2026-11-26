@@ -1,15 +1,29 @@
 using UnityEngine;
 
-// Look of the floating damage numbers (GDD §5.3, §6.2). Size grows with the amount.
+// Look and motion of the floating damage numbers (GDD §5.3, §6.2). Size grows with the amount.
 [CreateAssetMenu(fileName = "DamageNumberConfig", menuName = "Vampire Disco/Damage number config")]
 public class DamageNumberConfigSO : ScriptableObject
 {
   [Tooltip("Most numbers on screen at once. When full, the oldest one is reused.")]
   public int maxActive = 60;
   [Tooltip("Seconds a number stays. Game time, so numbers freeze while paused.")]
-  public float lifetime = 0.7f;
-  [Tooltip("Units a number rises over its lifetime.")]
+  public float lifetime = 0.8f;
+  [Tooltip("Font of the numbers, same as the menu. Empty = the built-in font.")]
+  public Font font;
+
+  [Header("Motion")]
+  [Tooltip("Where an enemy number starts, relative to the hit.")]
+  public Vector2 enemyOffset = new Vector2(0f, 0.2f);
+  [Tooltip("Units a number rises.")]
   public float rise = 0.8f;
+  [Tooltip("Units a number drifts to the side. Enemy numbers alternate left and right.")]
+  public float side = 0.5f;
+  [Tooltip("Spring speed. Higher = snappier.")]
+  public float springFrequency = 14f;
+  [Tooltip("Spring damping. Lower = more overshoot and wobble.")]
+  public float springDamping = 6f;
+  [Tooltip("Size a number pops in from, as a fraction of its full size.")]
+  [Range(0f, 1f)] public float startScale = 0.3f;
 
   [Header("Size")]
   [Tooltip("Character size of the smallest and the biggest number, in world units.")]
@@ -30,6 +44,10 @@ public class DamageNumberConfigSO : ScriptableObject
 
   public float SizeFor(float amount) =>
     Mathf.Lerp(minSize, maxSize, amountForMaxSize > 0f ? Mathf.Clamp01(amount / amountForMaxSize) : 1f);
+
+  // Damped spring from 0 to 1 that overshoots, then settles. Seconds since the number appeared.
+  public float Spring(float seconds, float frequencyScale = 1f) =>
+    1f - Mathf.Exp(-springDamping * seconds) * Mathf.Cos(springFrequency * frequencyScale * seconds);
 
   public Color ColorFor(DamageKind kind)
   {

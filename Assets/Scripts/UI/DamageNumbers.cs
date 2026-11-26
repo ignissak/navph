@@ -16,6 +16,7 @@ public class DamageNumbers : MonoBehaviour
   TextMesh[] texts;
   Renderer[] renderers;
   Vector3[] origins;
+  Vector2[] targets;
   Color[] colors;
   float[] ages;
   int next;
@@ -52,9 +53,10 @@ public class DamageNumbers : MonoBehaviour
     texts = new TextMesh[count];
     renderers = new Renderer[count];
     origins = new Vector3[count];
+    targets = new Vector2[count];
     colors = new Color[count];
     ages = new float[count];
-    Font font = RuntimeUI.DefaultFont;
+    Font font = config.font != null ? config.font : RuntimeUI.DefaultFont;
 
     for (int i = 0; i < count; i++)
     {
@@ -82,11 +84,12 @@ public class DamageNumbers : MonoBehaviour
     next = (next + 1) % texts.Length;
 
     bool onPlayer = kind == DamageKind.PlayerHit || kind == DamageKind.Heal;
-    // A small fixed spread per slot, so hits on one spot don't stack exactly.
-    float spread = ((i * 7) % 5 - 2) * 0.12f;
-    Vector2 offset = onPlayer ? config.playerOffset : new Vector2(spread, 0.4f);
+    Vector2 offset = onPlayer ? config.playerOffset : config.enemyOffset;
+    // Enemy numbers alternate sides with a small fixed spread per slot; player numbers go right, away from the player.
+    float side = onPlayer ? 1f : (i % 2 == 0 ? 1f : -1f) * (0.7f + (i * 7) % 5 * 0.15f);
 
     origins[i] = new Vector3(position.x + offset.x, position.y + offset.y, 0f);
+    targets[i] = new Vector2(config.side * side, config.rise);
     colors[i] = config.ColorFor(kind);
     ages[i] = 0f;
 
@@ -95,6 +98,7 @@ public class DamageNumbers : MonoBehaviour
     text.characterSize = config.SizeFor(amount);
     text.color = colors[i];
     text.transform.position = origins[i];
+    text.transform.localScale = Vector3.one * config.startScale;
     renderers[i].enabled = true;
   }
 
@@ -115,8 +119,12 @@ public class DamageNumbers : MonoBehaviour
         renderers[i].enabled = false;
         continue;
       }
-      float eased = 1f - (1f - t) * (1f - t); // fast up, then slows
-      texts[i].transform.position = origins[i] + Vector3.up * (config.rise * eased);
+      // Up springs faster than sideways, so the number pops up first, then swings out in an arc.
+      float up = config.Spring(ages[i]);
+      float across = config.Spring(ages[i], 0.6f);
+      Transform tr = texts[i].transform;
+      tr.position = origins[i] + new Vector3(targets[i].x * across, targets[i].y * up, 0f);
+      tr.localScale = Vector3.one * Mathf.LerpUnclamped(config.startScale, 1f, up);
       Color c = colors[i];
       c.a = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
       texts[i].color = c;
