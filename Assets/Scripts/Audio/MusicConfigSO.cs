@@ -43,6 +43,8 @@ public class MusicConfigSO : ScriptableObject
   [Tooltip("Seconds of the crossfade between the main theme and a boss theme.")]
   public float bossFadeSeconds = 1.5f;
   [Range(0f, 1f)] public float masterVolume = 0.8f;
+  [Tooltip("Menu and end screen: only the base layers, at this share of the volume.")]
+  [Range(0f, 1f)] public float quietVolume = 0.5f;
 
   public float LoopSeconds => bars * 4f * 60f / bpm;
 

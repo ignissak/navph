@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 // Builds the MusicTest scene: the wave system without a club (the music only needs wave and boss
-// events), the player with a CD and the MusicController with its debug panel.
+// events), the run state (the end screen quiets the music), the player with a CD and the MusicController.
 public static class MusicSceneBuilder
 {
   const string ScenePath = "Assets/Scenes/MusicTest.unity";
@@ -76,6 +76,8 @@ public static class MusicSceneBuilder
     cso.FindProperty("startWeapon").objectReferenceValue = Load<WeaponDataSO>(CdPath);
     cso.ApplyModifiedPropertiesWithoutUndo();
 
+    new GameObject("Run State").AddComponent<RunStateManager>();   // finds the waves and the player itself
+
     var music = new GameObject("Music Controller").AddComponent<MusicController>();
     var muso = new SerializedObject(music);
     muso.FindProperty("config").objectReferenceValue = Load<MusicConfigSO>(MusicConfigPath);
@@ -95,6 +97,42 @@ public static class MusicSceneBuilder
     EditorSceneManager.SaveScene(scene, ScenePath);
     AssetDatabase.SaveAssets();
     Debug.Log("MusicSceneBuilder: built " + ScenePath);
+  }
+
+  const string PrefabPath = "Assets/Prefabs/MusicController.prefab";
+
+  // Puts the music into the real game: the full run (SemiFinal) and the main menu, which plays the
+  // quiet version. Safe to run twice. The controller finds the waves and the run state by itself.
+  [MenuItem("Tools/Add Music To Game Scenes")]
+  public static void AddToGameScenes()
+  {
+    var go = new GameObject("Music Controller");
+    var mc = go.AddComponent<MusicController>();
+    var so = new SerializedObject(mc);
+    so.FindProperty("config").objectReferenceValue = Load<MusicConfigSO>(MusicConfigPath);
+    so.ApplyModifiedPropertiesWithoutUndo();
+    PrefabUtility.SaveAsPrefabAsset(go, PrefabPath);
+    Object.DestroyImmediate(go);
+
+    Place("Assets/Scenes/SemiFinal.unity", false);
+    Place("Assets/Scenes/main-menu-test.unity", true);
+  }
+
+  static void Place(string scenePath, bool quiet)
+  {
+    var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+    if (Object.FindAnyObjectByType<MusicController>() != null)
+    {
+      Debug.Log($"MusicSceneBuilder: {scenePath} already has music.");
+      return;
+    }
+    var instance = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>(PrefabPath));
+    var so = new SerializedObject(instance.GetComponent<MusicController>());
+    so.FindProperty("quietMode").boolValue = quiet;
+    so.ApplyModifiedPropertiesWithoutUndo();
+    EditorSceneManager.MarkSceneDirty(scene);
+    EditorSceneManager.SaveScene(scene);
+    Debug.Log($"MusicSceneBuilder: added music to {scenePath}");
   }
 
   static T Load<T>(string path) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(path);
