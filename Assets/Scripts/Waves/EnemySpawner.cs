@@ -91,6 +91,7 @@ public class EnemySpawner : MonoBehaviour
     }
 
     float hpMultiplier = WaveMath.HpMultiplier(wave, config.hpGrowthPerWave, config.hpGrowth);
+    float damageMultiplier = WaveMath.DamageMultiplier(wave, config.damageGrowthPerWave);
     while (Pending > 0)
     {
       if (enemies.ActiveCount >= config.maxAlive) return; // hold; resumes when slots free up
@@ -99,9 +100,12 @@ public class EnemySpawner : MonoBehaviour
       if (!TryPlace(out Vector2 where)) return; // try again next tick
       if (backlog > 0) backlog--;
       else spawnedRegular++;
-      Announce(enemies.Spawn(config.roster[pick].enemy, where, hpMultiplier));
+      Announce(enemies.Spawn(config.roster[pick].enemy, where, hpMultiplier, damageMultiplier));
     }
   }
+
+  // The wave ends before it earned its whole quota (a boss died): the rest is not owed.
+  public void EndWaveEarly() => DropPending();
 
   void DropPending()
   {
@@ -109,7 +113,7 @@ public class EnemySpawner : MonoBehaviour
     spawnedRegular = (int)Math.Floor(earned + CountEpsilon);
   }
 
-  // Bosses keep their table stats (GDD §3.5): no wave HP multiplier.
+  // Bosses keep their table stats (GDD §3.5): no wave HP or damage multiplier.
   public Enemy SpawnBoss(EnemySO boss)
   {
     if (boss == null || enemies == null) return null;
