@@ -9,14 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6aeca66ccf91d0d4c9bd684f1fcba11b, type: 3}
+  m_Script: {fileID: 11500000, guid: 1d2e3f40516273849a5b6c7d8e9f0a1b, type: 3}
   m_Name: TestBossUpratovacka
-  m_EditorClassIdentifier: Assembly-CSharp::EnemySO
-  id: testbossupratovacka
+  m_EditorClassIdentifier: Assembly-CSharp::BossSO
+  id: upratovacka
   displayName: Upratovacka
   description: Who can't clean the toilet after themselves?! Throws bleach that leaves lasting poison zones on the floor.
   icon: {fileID: 0}
-  prefab: {fileID: 8713830128580284749, guid: 60159e13bacc3344d90bd29a907e9262, type: 3}
+  prefab: {fileID: 6317908051587029356, guid: 4f670d086b91c634984be3542ff3c68d, type: 3}
   hp: 3000
   damage: 15
   speedPx: 60
@@ -29,8 +29,32 @@ MonoBehaviour:
   zigZagPeriod: 0.6
   orbitRadius: 4
   preferredRange: 6
+  swoopEllipseRatio: 0.6
+  swoopCircleTime: 2.5
+  swoopDiveSpeedMultiplier: 2
+  swoopDiveOvershoot: 2
+  flockRadius: 2
+  flockSpacing: 1
+  cohesionWeight: 0.4
+  alignmentWeight: 0.5
+  spacingWeight: 1
+  staggerAngle: 50
+  staggerFrequency: 0.8
   attack: 0
   attackRange: 1.5
   attackCooldown: 1
   projectile: {fileID: 0}
   projectileSpeedPx: 160
+  secondaryShot: {fileID: 0}
+  secondaryDamage: 0
+  secondaryRange: 5
+  secondaryCooldown: 3.5
+  secondarySpeedPx: 150
+  special: {fileID: 2627651728026561512, guid: 074cc628358e9214582c2a859aa0b286, type: 3}
+  specialDamage: 4
+  specialRange: 7
+  specialCooldown: 4
+  specialAimTime: 0.6
+  specialLockTime: 0.3
+  specialRecovery: 0.6
+  specialSpeedPx: 160
