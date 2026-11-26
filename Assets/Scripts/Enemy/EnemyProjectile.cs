@@ -19,6 +19,12 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
   [Tooltip("Seconds; 0 = no slow.")]
   [SerializeField] float slowDuration;
 
+  [Header("Hit")]
+  [Tooltip("Push on the player, same force scale as weapon knockback; 0 = none.")]
+  [SerializeField] float knockback;
+  [Tooltip("Flies on through the player instead of stopping. It still hits only once.")]
+  [SerializeField] bool piercing;
+
   IObjectPool<EnemyProjectile> pool;
   PlayerStats target;
   Transform targetTransform;
@@ -27,6 +33,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
   Vector2 velocity;
   float damage;
   float age;
+  bool hitPlayer;
 
   // Set by Reflect: the shot now hits enemies instead of the player.
   bool reflected;
@@ -35,6 +42,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
 
   public Vector2 Position => transform.position;
   public float Radius => hitRadius;
+  public float Lifetime => lifetime;
 
   void OnEnable() => HostileProjectiles.Register(this);
   void OnDisable() => HostileProjectiles.Unregister(this);
@@ -53,6 +61,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
     velocity = direction.normalized * speed;
     age = 0f;
     reflected = false;
+    hitPlayer = false;
     transform.position = new Vector3(origin.x, origin.y, transform.position.z);
   }
 
@@ -79,7 +88,8 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
     else UpdateFlight(dt);
   }
 
-  // Flies straight until it hits the player or runs out of time. LobbedProjectile flies an arc instead.
+  // Flies straight until it hits the player (or through them when piercing) or runs out of time.
+  // LobbedProjectile flies an arc instead.
   protected virtual void UpdateFlight(float dt)
   {
     Vector2 pos = Move(dt);
@@ -106,15 +116,21 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
     return pos;
   }
 
-  // Hits and removes the shot when the player is within reach of `pos`.
+  // Hits the player once when they are within reach of `pos`; true when that removed the shot.
   protected bool TryHitPlayer(Vector2 pos)
   {
-    if (targetBody == null || targetTransform == null || target.IsDead) return false;
+    if (hitPlayer || targetBody == null || targetTransform == null || target.IsDead) return false;
+    Vector2 playerPos = targetTransform.position;
     float reach = hitRadius + PlayerRadius;
-    if (((Vector2)targetTransform.position - pos).sqrMagnitude > reach * reach) return false;
+    if ((playerPos - pos).sqrMagnitude > reach * reach) return false;
 
-    if (damage > 0f) DamageResolver.Apply(targetBody, new DamageInfo(damage, DamageKind.PlayerHit, false, 0f, gameObject), pos);
+    hitPlayer = true;
+    // Pushed along the flight, so a grazing hit still shoves the player forward, not sideways.
+    Vector2 from = velocity.sqrMagnitude > 0f ? playerPos - velocity.normalized : pos;
+    if (damage > 0f || knockback > 0f)
+      DamageResolver.Apply(targetBody, new DamageInfo(damage, DamageKind.PlayerHit, false, knockback, gameObject), from);
     if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
+    if (piercing) return false;
     Release();
     return true;
   }
