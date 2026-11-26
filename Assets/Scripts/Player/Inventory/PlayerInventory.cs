@@ -22,6 +22,9 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
   [Tooltip("Every passive item that may be offered on level-up.")]
   public List<PassiveItemSO> passivePool = new List<PassiveItemSO>();
 
+  [Tooltip("Equipped at every run start before the offer, outside it (GDD §2.2). Empty = none.")]
+  public WeaponDataSO startingWeapon;
+
   [Tooltip("Weapons offered at run start; the player picks one.")]
   public int startingOfferCount = 3;
 
