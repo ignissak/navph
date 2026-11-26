@@ -18,10 +18,10 @@ public class MainMenu : MonoBehaviour
     [SerializeField] Font headingFont;
     [SerializeField] Color buttonColor = NeonPalette.WithAlpha(NeonPalette.Violet, 0.35f);
     [SerializeField] Color buttonSelectedColor = NeonPalette.Violet;
+    [SerializeField] SettingsScreen settings;
 
-    // The Collection screen opens itself on this; Settings is a separate issue.
+    // The Collection screen opens itself on this.
     public event Action CollectionRequested;
-    public event Action SettingsRequested;
 
     class Entry
     {
@@ -118,8 +118,13 @@ public class MainMenu : MonoBehaviour
 
     void OpenSettings()
     {
-        if (SettingsRequested != null) SettingsRequested();
-        else Debug.Log("MainMenu: the Settings screen is not built yet.", this);
+        if (settings == null)
+        {
+            Debug.LogWarning("MainMenu: no Settings screen is linked to this menu.", this);
+            return;
+        }
+        Suspend();
+        settings.Open(Resume);
     }
 
     void Quit()
