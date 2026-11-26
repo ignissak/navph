@@ -10,8 +10,11 @@ public class MusicController : MonoBehaviour
 {
   [SerializeField] MusicConfigSO config;
   [SerializeField] WaveManager waves;
-  [Tooltip("The Music group of the Settings mixer. Empty is fine until that exists.")]
+  [SerializeField] RunStateManager run;
+  [Tooltip("Empty: the Music group of the Settings mixer (Master/Music) is used.")]
   [SerializeField] AudioMixerGroup mixerGroup;
+  [Tooltip("For the main menu: plays the quiet version of the theme from the start.")]
+  [SerializeField] bool quietMode;
   [SerializeField] bool playOnStart = true;
 
   class Stem
@@ -31,6 +34,7 @@ public class MusicController : MonoBehaviour
   float volume = 1f;
   bool started;
   bool paused;
+  bool quiet;   // end-of-run screen or menu: only the base layers, quieter, and the pause does not stop it
 
   public int Wave => wave;
   public bool BossThemeActive => bossClip != null;
@@ -43,10 +47,23 @@ public class MusicController : MonoBehaviour
   {
     if (config == null) { Debug.LogError("MusicController: no config assigned.", this); enabled = false; return; }
     volume = config.masterVolume;
+    quiet = quietMode;
+    if (run == null) run = FindAnyObjectByType<RunStateManager>();
+    if (waves == null) waves = FindAnyObjectByType<WaveManager>();
+    if (mixerGroup == null) mixerGroup = SettingsMusicGroup();
     foreach (MusicLayer l in config.layers)
       if (l.clip != null) layers.Add(MakeStem(l.clip, l.fromWave));
     foreach (BossTheme t in config.bossThemes) AddBoss(t.clip);
     AddBoss(config.fallbackBossTheme);
+  }
+
+  // Marek's Settings mixer: the Music slider changes this group's volume.
+  static AudioMixerGroup SettingsMusicGroup()
+  {
+    AudioMixer mixer = SettingsService.Mixer;
+    if (mixer == null) return null;
+    AudioMixerGroup[] found = mixer.FindMatchingGroups("Master/Music");
+    return found != null && found.Length > 0 ? found[0] : null;
   }
 
   void AddBoss(AudioClip clip)
@@ -73,6 +90,7 @@ public class MusicController : MonoBehaviour
   {
     PauseManager.Paused += OnPaused;
     PauseManager.Resumed += OnResumed;
+    if (run != null) run.RunEnded += OnRunEnded;
     if (waves == null) return;
     waves.RunStarted += OnRunStarted;
     waves.WaveStarted += OnWaveStarted;
@@ -85,6 +103,7 @@ public class MusicController : MonoBehaviour
   {
     PauseManager.Paused -= OnPaused;
     PauseManager.Resumed -= OnResumed;
+    if (run != null) run.RunEnded -= OnRunEnded;
     if (waves == null) return;
     waves.RunStarted -= OnRunStarted;
     waves.WaveStarted -= OnWaveStarted;
@@ -173,10 +192,10 @@ public class MusicController : MonoBehaviour
 
   void Retarget()
   {
-    bool boss = bossClip != null;
+    bool boss = bossClip != null && !quiet;
     foreach (Stem s in layers)
     {
-      s.target = !boss && wave >= s.fromWave ? 1f : 0f;
+      s.target = !boss && wave >= (quiet ? 1 : s.fromWave) && (!quiet || s.fromWave <= 1) ? 1f : 0f;
       s.fadeSeconds = boss ? config.bossFadeSeconds : config.fadeSeconds;
     }
     foreach (KeyValuePair<AudioClip, Stem> pair in bossStems)
@@ -202,13 +221,15 @@ public class MusicController : MonoBehaviour
 
   void ApplyVolumes()
   {
-    foreach (Stem s in layers) s.source.volume = s.level * volume;
-    foreach (Stem s in bossStems.Values) s.source.volume = s.level * volume;
+    float v = quiet ? volume * config.quietVolume : volume;
+    foreach (Stem s in layers) s.source.volume = s.level * v;
+    foreach (Stem s in bossStems.Values) s.source.volume = s.level * v;
   }
 
   // Pause keeps each source's position, so resuming continues in phase.
   void OnPaused()
   {
+    if (quiet) return;
     paused = true;
     foreach (Stem s in layers) s.source.Pause();
     foreach (Stem s in bossStems.Values) s.source.Pause();
@@ -216,6 +237,7 @@ public class MusicController : MonoBehaviour
 
   void OnResumed()
   {
+    if (quiet) return;
     paused = false;
     foreach (Stem s in layers) s.source.UnPause();
     foreach (Stem s in bossStems.Values) s.source.UnPause();
@@ -231,6 +253,16 @@ public class MusicController : MonoBehaviour
   void OnWaveStarted(int w) => SetWave(w);
   void OnBossSpawned(Enemy e) => EnterBoss(e != null ? e.Data : null);
   void OnBossDefeated(Enemy e) => ExitBoss(e != null ? e.Data : null);
+
+  // The end screen pauses the game, but the music carries on quietly (only the base layers).
+  void OnRunEnded(RunSummary summary)
+  {
+    quiet = true;
+    paused = false;
+    foreach (Stem s in layers) s.source.UnPause();
+    foreach (Stem s in bossStems.Values) s.source.UnPause();
+    Retarget();
+  }
 
   void OnRunWon()
   {
