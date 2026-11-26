@@ -156,6 +156,7 @@ public static class WaveSystemSceneBuilder
     go.transform.localScale = new Vector3(3f, 3f, 1f);   // bosses are 64 x 64 px, twice a regular enemy
     var sr = go.AddComponent<SpriteRenderer>();
     sr.sprite = sprite;
+    sr.sharedMaterial = Load<Material>("Assets/Shaders/SpriteFlash.mat");   // white hit flash
     sr.color = new Color32(0xFF, 0xC9, 0x4D, 0xFF);      // gold marks a boss (GDD §5.3)
     sr.sortingOrder = 2;
     var col = go.AddComponent<CircleCollider2D>();
