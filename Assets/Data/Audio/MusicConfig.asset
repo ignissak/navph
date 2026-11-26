@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ec959c614d7cfb4bb340a3c05f9d35d, type: 3}
+  m_Name: MusicConfig
+  m_EditorClassIdentifier: Assembly-CSharp::MusicConfigSO
+  bpm: 120
+  bars: 8
+  layers:
+  - name: Bicie
+    clip: {fileID: 8300000, guid: e2457360aac64c348b919b71fb6eb827, type: 3}
+    fromWave: 1
+  - name: Basa
+    clip: {fileID: 8300000, guid: fde7509856f693d4597dc0fffbe5e549, type: 3}
+    fromWave: 1
+  - name: "Syntetiz\xE1tor"
+    clip: {fileID: 8300000, guid: 9efdfab6bed08624cbf50bb212afe4b6, type: 3}
+    fromWave: 4
+  - name: Perkusie
+    clip: {fileID: 8300000, guid: e6b89b1ca537ea94582260c004faa702, type: 3}
+    fromWave: 8
+  - name: Gitara
+    clip: {fileID: 8300000, guid: 4b36b72a8771d2149ba14a6ed05eb4a2, type: 3}
+    fromWave: 13
+  - name: "Mel\xF3dia"
+    clip: {fileID: 8300000, guid: 94ba6329a7abd884ebc7274f2694a0e8, type: 3}
+    fromWave: 21
+  bossThemes:
+  - boss: {fileID: 11400000, guid: 9d6fd3b4d7bd28a4fb73ed52b1577706, type: 2}
+    clip: {fileID: 8300000, guid: 4c91ddeb95615ae43bd45ab9adebf7e0, type: 3}
+  - boss: {fileID: 11400000, guid: 1716f424fe1439f489e982c3be0369d5, type: 2}
+    clip: {fileID: 8300000, guid: 1229696d812509d46a6069dabd3bfabf, type: 3}
+  - boss: {fileID: 11400000, guid: 6a59a18663e1d2d46bc829ee0069cd61, type: 2}
+    clip: {fileID: 8300000, guid: 91098079d682c064786f8f2ddc90ce52, type: 3}
+  fallbackBossTheme: {fileID: 8300000, guid: 4c91ddeb95615ae43bd45ab9adebf7e0, type: 3}
+  fadeSeconds: 2
+  bossFadeSeconds: 1.5
+  masterVolume: 0.8
