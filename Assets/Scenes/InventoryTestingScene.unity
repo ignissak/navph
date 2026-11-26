@@ -1350,6 +1350,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemChoiceController
   inventory: {fileID: 6528831471969492866}
   screen: {fileID: 1243084925}
+  content: {fileID: 11400000, guid: b9e29ad619974387ae021f50993993e0, type: 2}
   cardCount: 3
   seed: 0
 --- !u!114 &1243084925

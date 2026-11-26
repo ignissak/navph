@@ -127,7 +127,8 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
     hitPlayer = true;
     // Pushed along the flight, so a grazing hit still shoves the player forward, not sideways.
     Vector2 from = velocity.sqrMagnitude > 0f ? playerPos - velocity.normalized : pos;
-    if (damage > 0f || knockback > 0f) DamageResolver.Apply(targetBody, damage, from, knockback);
+    if (damage > 0f || knockback > 0f)
+      DamageResolver.Apply(targetBody, new DamageInfo(damage, DamageKind.PlayerHit, false, knockback, gameObject), from);
     if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
     if (piercing) return false;
     Release();

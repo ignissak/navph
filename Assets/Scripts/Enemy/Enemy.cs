@@ -22,8 +22,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
   public float Hp { get; private set; }
   public float MaxHp { get; private set; }
   public bool IsDead { get; private set; }
-  public float BodyRadius => bodyRadius;
   public bool IsBoss => Data != null && Data.isBoss;
+  public float BodyRadius => bodyRadius;
 
   // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
   public event Action<Enemy> Died;
@@ -110,6 +110,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     }
     flash.Set(false);
   }
+
+  // The enemy is the source, so the run can tell what killed the player.
+  DamageInfo PlayerHit(float amount) => new DamageInfo(amount, DamageKind.PlayerHit, false, 0f, gameObject);
 
   public void TakeDamage(DamageInfo info)
   {
@@ -230,7 +233,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
         if (dist > reach) return;
         attackTimer = Data.attackCooldown;
         // Computed per hit from the asset, never written back, so damage cannot compound.
-        DamageResolver.Apply(playerBody, HitDamage(Data.damage), pos, 0f);
+        DamageResolver.Apply(playerBody, PlayerHit(HitDamage(Data.damage)), pos);
         break;
       }
 
@@ -238,7 +241,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
         if (dist > Data.attackRange) return;
         attackTimer = Data.attackCooldown;
         // Damage per second
-        DamageResolver.Apply(playerBody, Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown, pos, 0f);
+        DamageResolver.Apply(playerBody, PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown), pos);
         break;
 
       case EnemyAttack.Ranged:
