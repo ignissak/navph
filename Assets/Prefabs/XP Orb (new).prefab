@@ -105,3 +105,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a19760e48a166245861635e9bd3ef14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::XpGem
+  strongSprite: {fileID: 21300000, guid: 851f82c92ed94ef2ac8f362c74fe0de9, type: 3}
