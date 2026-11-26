@@ -29,15 +29,15 @@ public static class WaveSystemSceneBuilder
     EnemySO drunk = Load<EnemySO>($"{EnemyDir}/DrunkFriend.asset");
     EnemySO spider = Load<EnemySO>($"{EnemyDir}/Spider.asset");
     EnemySO skeleton = Load<EnemySO>($"{EnemyDir}/DiscoSkeleton.asset");
-    if (zombie == null || bat == null || drunk == null || spider == null || skeleton == null)
+    EnemySO dj = Load<EnemySO>($"{EnemyDir}/DJ.asset");
+    if (zombie == null || bat == null || drunk == null || spider == null || skeleton == null || dj == null)
     {
-      Debug.LogError($"WaveSystemSceneBuilder: an enemy asset is missing in {EnemyDir} (DancingZombie, Bat, DrunkFriend, Spider, DiscoSkeleton).");
+      Debug.LogError($"WaveSystemSceneBuilder: an enemy asset is missing in {EnemyDir} (DancingZombie, Bat, DrunkFriend, Spider, DiscoSkeleton, DJ).");
       return;
     }
 
     var circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
     Enemy bossPrefab = MakeBossPrefab(circle);
-    EnemySO dj = MakeBoss("TestBossDJ", "DJ", bossPrefab, 600f, 12f, 55f, 50f);
     EnemySO bouncer = MakeBoss("TestBossSBSkar", "SBSkar", bossPrefab, 1500f, 18f, 70f, 100f);
     EnemySO cleaner = MakeBoss("TestBossUpratovacka", "Upratovacka", bossPrefab, 3000f, 15f, 60f, 200f);
 
