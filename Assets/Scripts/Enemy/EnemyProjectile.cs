@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-// Straight-flying shot from a ranged enemy. Pooled by EnemyManager.
+// Straight-flying shot from a ranged enemy, and the base of other shot kinds. Pooled by EnemyManager.
 // The Broom can shatter it or reflect it back at enemies.
 public class EnemyProjectile : MonoBehaviour, IHostileProjectile
 {
@@ -39,7 +39,9 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
   void OnEnable() => HostileProjectiles.Register(this);
   void OnDisable() => HostileProjectiles.Unregister(this);
 
-  public void Launch(IObjectPool<EnemyProjectile> pool, Vector2 origin, Vector2 direction, float speed,
+  protected float Age => age;
+
+  public virtual void Launch(IObjectPool<EnemyProjectile> pool, Vector2 origin, Vector2 direction, float speed,
     float damage, PlayerStats target, Transform targetTransform, PlayerMovement targetMovement)
   {
     this.pool = pool;
@@ -56,7 +58,7 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
 
   public void Shatter() => Release();
 
-  public void Reflect(Vector2 direction, in DamageInfo hit, LayerMask enemyMask)
+  public virtual void Reflect(Vector2 direction, in DamageInfo hit, LayerMask enemyMask)
   {
     // A reflected shot can't be swept again.
     HostileProjectiles.Unregister(this);
@@ -73,31 +75,48 @@ public class EnemyProjectile : MonoBehaviour, IHostileProjectile
     if (dt <= 0f) return; // paused
 
     age += dt;
+    if (reflected) UpdateReflected(dt);
+    else UpdateFlight(dt);
+  }
+
+  // Flies straight until it hits the player or runs out of time. LobbedProjectile flies an arc instead.
+  protected virtual void UpdateFlight(float dt)
+  {
+    Vector2 pos = Move(dt);
+    if (TryHitPlayer(pos)) return;
+    if (age >= lifetime) Release();
+  }
+
+  void UpdateReflected(float dt)
+  {
+    Vector2 pos = Move(dt);
+    if (TargetingService.Query(pos, hitRadius, enemyMask, overlaps, onScreenOnly: false) > 0)
+    {
+      DamageResolver.Apply(overlaps[0].collider, reflectedHit, pos);
+      Release();
+      return;
+    }
+    if (age >= lifetime) Release();
+  }
+
+  Vector2 Move(float dt)
+  {
     Vector2 pos = (Vector2)transform.position + velocity * dt;
     transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+    return pos;
+  }
 
-    if (reflected)
-    {
-      if (TargetingService.Query(pos, hitRadius, enemyMask, overlaps, onScreenOnly: false) > 0)
-      {
-        DamageResolver.Apply(overlaps[0].collider, reflectedHit, pos);
-        Release();
-        return;
-      }
-    }
-    else if (targetBody != null && targetTransform != null && !target.IsDead)
-    {
-      float reach = hitRadius + PlayerRadius;
-      if (((Vector2)targetTransform.position - pos).sqrMagnitude <= reach * reach)
-      {
-        if (damage > 0f) DamageResolver.Apply(targetBody, new DamageInfo(damage, DamageKind.PlayerHit, false, 0f, gameObject), pos);
-        if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
-        Release();
-        return;
-      }
-    }
+  // Hits and removes the shot when the player is within reach of `pos`.
+  protected bool TryHitPlayer(Vector2 pos)
+  {
+    if (targetBody == null || targetTransform == null || target.IsDead) return false;
+    float reach = hitRadius + PlayerRadius;
+    if (((Vector2)targetTransform.position - pos).sqrMagnitude > reach * reach) return false;
 
-    if (age >= lifetime) Release();
+    if (damage > 0f) DamageResolver.Apply(targetBody, new DamageInfo(damage, DamageKind.PlayerHit, false, 0f, gameObject), pos);
+    if (slowDuration > 0f && targetMovement != null) targetMovement.ApplySlow(slowMultiplier, slowDuration);
+    Release();
+    return true;
   }
 
   internal void Release()

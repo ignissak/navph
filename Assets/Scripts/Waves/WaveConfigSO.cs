@@ -32,12 +32,15 @@ public class WaveConfigSO : ScriptableObject
 
   [Header("Regular enemies")]
   [Tooltip("Regular enemies in wave 1; each next wave adds Count Per Wave.")]
-  public int baseCount = 8;
+  public int baseCount = 10;
   public int countPerWave = 3;
   [Tooltip("0.08 means +8 % HP per wave.")]
   public float hpGrowthPerWave = 0.08f;
-  [Tooltip("Linear: 1 + g(n-1). Compound: (1+g)^(n-1). Team decision pending.")]
+  [Tooltip("GDD §3.8: linear, 1 + g(n-1). Compound: (1+g)^(n-1).")]
   public HpGrowthMode hpGrowth = HpGrowthMode.Linear;
+
+  [Tooltip("0.04 means +4 % damage per wave (GDD §3.8).")]
+  public float damageGrowthPerWave = 0.04f;
 
   [Header("Spawning")]
   [Tooltip("Spawns come in batches this many seconds apart.")]
@@ -52,6 +55,12 @@ public class WaveConfigSO : ScriptableObject
   [Header("Bosses")]
   public List<BossWave> bossWaves = new List<BossWave>();
   [Range(0f, 1f)] public float bossSpawnRateMultiplier = 0.3f;
+  [Tooltip("A boss alive longer than this gets stronger (GDD §3.8).")]
+  public float enrageAfter = 45f;
+  [Tooltip("...and again every this many seconds.")]
+  public float enrageEvery = 30f;
+  [Tooltip("Speed and damage bonus per enrage step.")]
+  public float enrageBonus = 0.25f;
 
   void OnValidate()
   {
@@ -60,6 +69,10 @@ public class WaveConfigSO : ScriptableObject
     baseCount = Mathf.Max(0, baseCount);
     countPerWave = Mathf.Max(0, countPerWave);
     hpGrowthPerWave = Mathf.Max(0f, hpGrowthPerWave);
+    damageGrowthPerWave = Mathf.Max(0f, damageGrowthPerWave);
+    enrageAfter = Mathf.Max(0f, enrageAfter);
+    enrageEvery = Mathf.Max(1f, enrageEvery);
+    enrageBonus = Mathf.Max(0f, enrageBonus);
     spawnInterval = Mathf.Max(0.05f, spawnInterval);
     maxAlive = Mathf.Max(300, maxAlive); // GDD §4.2: the game must hold 300 at once
     spawnMargin = Mathf.Max(0f, spawnMargin);
