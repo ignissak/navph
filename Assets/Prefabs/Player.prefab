@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: -5665007744373610257}
   - component: {fileID: 4410572233109843171}
   - component: {fileID: 8263519406713850742}
+  - component: {fileID: 5785943129212050228}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -205,6 +206,7 @@ MonoBehaviour:
   speedPxPerSecond: 100
   pixelsPerUnit: 32
   speedMultiplier: 1
+  slowTint: {r: 0.65, g: 0.8, b: 1, a: 1}
 --- !u!81 &-5553356143377865119
 AudioListener:
   m_ObjectHideFlags: 0
@@ -276,6 +278,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eaa5a6e1870ef5c40921a1c4e80aad51, type: 2}
   - {fileID: 11400000, guid: c096b15c69fdb7344919b0a634f48af6, type: 2}
   - {fileID: 11400000, guid: 7cf00f0ee1351ef4f853337b32256355, type: 2}
+  - {fileID: 11400000, guid: 6e25fb84212673a48b0344fa2f5439b1, type: 2}
   startingOfferCount: 3
 --- !u!114 &-5665007744373610257
 MonoBehaviour:
@@ -315,5 +318,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93f93eed42ee490791e3cd53d9a56d56, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CollectionUnlocker
+--- !u!114 &5785943129212050228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7617695888430037667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bf87e703d29839458f5851fc2e3be96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SkeletonSquad

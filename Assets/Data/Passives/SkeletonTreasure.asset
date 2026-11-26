@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 701b410c30e99a1419fc2620e7f6af75, type: 3}
+  m_Name: SkeletonTreasure
+  m_EditorClassIdentifier: VampireDisco.Combat::SkeletonTreasureSO
+  id: skeleton_treasure
+  displayName: Skeleton Treasure
+  description: Allied skeletons throw bones at enemies and draw them away from you.
+  icon: {fileID: 693273017, guid: 5989368dbbec40b492ce565a1e0d2658, type: 3}
+  levels:
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: Allied skeletons throw bones at enemies and draw them away from you.
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: A skeleton every 10 s, up to 3, faster throws
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: A skeleton every 8 s, up to 4, faster throws
+  squadLevels:
+  - spawnInterval: 12
+    maxAlive: 2
+    throwInterval: 2
+  - spawnInterval: 10
+    maxAlive: 3
+    throwInterval: 1.6
+  - spawnInterval: 8
+    maxAlive: 4
+    throwInterval: 1.2
+  lifetime: 20
+  hpShare: 0.1
+  moveSpeedPx: 60
+  lurePx: 100
+  boneDamage: 4
+  throwRange: 4
+  boneSpeedPx: 160
+  skeletonPrefab: {fileID: 8069874835150832072, guid: 4d64ddc693edf734194a7b9c95a3e9c2, type: 3}
+  bonePrefab: {fileID: 5747645981643646747, guid: 52764bd5fddf9af4ab3a2106c7d5d85a, type: 3}
