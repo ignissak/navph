@@ -2528,7 +2528,7 @@ PrefabInstance:
       objectReference: {fileID: 1605447462}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: weaponPool.Array.size
-      value: 6
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: passivePool.Array.size
@@ -2558,6 +2558,10 @@ PrefabInstance:
       propertyPath: 'weaponPool.Array.data[5]'
       value: 
       objectReference: {fileID: 11400000, guid: 27b7484ec0bd94ce3bb29a07a41059c1, type: 2}
+    - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
+      propertyPath: 'weaponPool.Array.data[6]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: 'passivePool.Array.data[0]'
       value: 

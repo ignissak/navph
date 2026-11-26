@@ -12,6 +12,8 @@ public struct WeaponLevel
     public float interval;
     [Tooltip("Range / radius / width in px.")]
     public float area;
+    [Tooltip("Size of what a shot leaves behind (cloud, zone), units. Not scaled by the range passive.")]
+    public float radius;
     public int count;
     public float duration;
     public float speed;
