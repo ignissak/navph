@@ -271,4 +271,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
 
   // Each frame the player is alive, after movement and facing.
   protected virtual void AttackStep(float dt, Vector2 pos, Vector2 dir, float dist) { }
+
+  // Restarts the normal attack's cooldown, so a special that just hit is not followed by a contact hit.
+  protected void RestartAttackCooldown() => attackTimer = Data.attackCooldown;
 }
