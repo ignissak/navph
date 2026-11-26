@@ -1939,6 +1939,10 @@ MonoBehaviour:
     count: 1
   - type: {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
     count: 1
+  - type: {fileID: 11400000, guid: ed2a1a19dc7a4d3eb500584fe8ce088b, type: 2}
+    count: 3
+  - type: {fileID: 11400000, guid: 88c192c6aa2547ffa32ef223f033f1d0, type: 2}
+    count: 1
 --- !u!1 &1605447461
 GameObject:
   m_ObjectHideFlags: 0
@@ -2524,7 +2528,7 @@ PrefabInstance:
       objectReference: {fileID: 1605447462}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: weaponPool.Array.size
-      value: 5
+      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: passivePool.Array.size
@@ -2550,6 +2554,10 @@ PrefabInstance:
       propertyPath: 'weaponPool.Array.data[4]'
       value: 
       objectReference: {fileID: 11400000, guid: 130d174cd6484257aa4acba70092eb40, type: 2}
+    - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
+      propertyPath: 'weaponPool.Array.data[5]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 27b7484ec0bd94ce3bb29a07a41059c1, type: 2}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: 'passivePool.Array.data[0]'
       value: 

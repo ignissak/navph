@@ -112,11 +112,10 @@ InitTestScene*.unity*
 /[Aa]ssets/[Tt]ests/
 /[Aa]ssets/[Tt]ests.meta
 
-PlayerHudBuilder.cs
-PlayerStatsDebug.cs
-
 # Patrik
 
 */patrik*.*
 .vsconfig
 **/*.DS_Store
+# Player builds (BuildScript)
+/Builds/
