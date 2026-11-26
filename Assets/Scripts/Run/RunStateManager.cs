@@ -44,8 +44,8 @@ public class RunStateManager : MonoBehaviour
   [SerializeField] PlayerStats player;
   [Tooltip("Optional. Without it the end screen shows no score.")]
   [SerializeField] ScoreManager score;
-  [Tooltip("Scene loaded by Menu. Until the main menu exists (#37) the current scene reloads instead.")]
-  [SerializeField] string menuScene = "MainMenu";
+  [Tooltip("Scene loaded by Menu. If it is not in the Build Settings the current scene reloads instead.")]
+  [SerializeField] string menuScene = "main-menu-test";
 
   PlayerMovement movement;
 
