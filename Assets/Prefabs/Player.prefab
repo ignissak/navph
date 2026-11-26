@@ -205,6 +205,7 @@ MonoBehaviour:
   speedPxPerSecond: 100
   pixelsPerUnit: 32
   speedMultiplier: 1
+  slowTint: {r: 0.65, g: 0.8, b: 1, a: 1}
 --- !u!81 &-5553356143377865119
 AudioListener:
   m_ObjectHideFlags: 0
@@ -263,6 +264,7 @@ MonoBehaviour:
   passiveItemsSlotCount: 4
   weaponRoot: {fileID: 0}
   weaponPool:
+  - {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
   - {fileID: 11400000, guid: 4667364287db4e62ae14391095119e52, type: 2}
   - {fileID: 11400000, guid: b587610f21bc9488fa259854a23e7ede, type: 2}
   - {fileID: 11400000, guid: 130d174cd6484257aa4acba70092eb40, type: 2}
@@ -276,7 +278,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eaa5a6e1870ef5c40921a1c4e80aad51, type: 2}
   - {fileID: 11400000, guid: c096b15c69fdb7344919b0a634f48af6, type: 2}
   - {fileID: 11400000, guid: 7cf00f0ee1351ef4f853337b32256355, type: 2}
-  startingOfferCount: 3
+  startingWeapon: {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
+  startingOfferCount: 2
 --- !u!114 &-5665007744373610257
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -315,5 +318,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93f93eed42ee490791e3cd53d9a56d56, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CollectionUnlocker

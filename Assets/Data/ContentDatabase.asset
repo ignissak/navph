@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ContentDatabase
   m_EditorClassIdentifier: Assembly-CSharp::ContentDatabase
   weapons:
+  - {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
   - {fileID: 11400000, guid: 4667364287db4e62ae14391095119e52, type: 2}
   - {fileID: 11400000, guid: 6c95b0cb9d48ca9ae50fc2ae585757e9, type: 2}
   - {fileID: 11400000, guid: b587610f21bc9488fa259854a23e7ede, type: 2}
