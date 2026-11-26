@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveConfigSO
   waveDuration: 30
   totalWaves: 30
-  baseCount: 8
-  countPerWave: 3
+  baseCount: 15
+  countPerWave: 10
   hpGrowthPerWave: 0.08
   hpGrowth: 0
-  spawnInterval: 0.5
+  spawnInterval: 0.3
   maxAlive: 300
   spawnMargin: 2
   roster:
@@ -50,3 +50,6 @@ MonoBehaviour:
   - wave: 30
     boss: {fileID: 11400000, guid: 6a59a18663e1d2d46bc829ee0069cd61, type: 2}
   bossSpawnRateMultiplier: 0.3
+  enrageAfter: 45
+  enrageEvery: 30
+  enrageBonus: 0.25

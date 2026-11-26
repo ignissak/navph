@@ -15,7 +15,6 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
 
   [Tooltip("Half the sprite's width, units. Used for contact range and separation.")]
   [SerializeField] float bodyRadius = 0.4f;
-  [SerializeField] Color hitColor = Color.white;
   [Tooltip("Optional. Aura enemies: child sprite drawn 1 unit across, scaled to the aura's diameter.")]
   [SerializeField] Transform auraVisual;
 
@@ -38,10 +37,12 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   internal Vector2 Heading { get; private set; }
 
   SpriteRenderer sprite;
-  Color baseColor = Color.white;
+  SpriteFlash flash;
   EnemyManager manager;
   PlayerStats playerStats;
   Collider2D playerBody;
+  float damageMultiplier = 1f; // wave scaling, set at spawn
+  float enrageMultiplier = 1f; // boss enrage, set by the wave manager
   Vector2 knockback;
   float flashTimer;
   float attackTimer;
@@ -53,14 +54,15 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
   void Awake()
   {
     sprite = GetComponent<SpriteRenderer>();
-    if (sprite != null) baseColor = sprite.color;
+    flash = new SpriteFlash(sprite);
     int layer = LayerMask.NameToLayer(LayerName);
     if (layer >= 0) gameObject.layer = layer;
   }
 
   // Called by the manager each time the enemy leaves the pool.
-  public void Init(EnemySO data, float hpMultiplier, EnemyManager owner, PlayerStats stats)
+  public void Init(EnemySO data, float hpMultiplier, EnemyManager owner, PlayerStats stats, float damageMultiplier = 1f)
   {
+    this.damageMultiplier = Mathf.Max(0f, damageMultiplier);
     Data = data;
     manager = owner;
     playerStats = stats;
@@ -71,8 +73,22 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     ResetForSpawn();
   }
 
+  // Boss enrage (GDD §3.8): +bonus speed and damage per step. Always computed from the asset, never stacked into a field.
+  public void SetEnrage(int steps, float bonusPerStep) => enrageMultiplier = 1f + bonusPerStep * Mathf.Max(0, steps);
+
+  // A hit never drops below 1; zero stays zero (a shot that only applies an effect).
+  public float DamageMultiplier => damageMultiplier;
+  public float EnrageMultiplier => enrageMultiplier;
+
+  public float HitDamage(float baseDamage)
+  {
+    if (baseDamage <= 0f) return 0f;
+    return Mathf.Max(1f, Mathf.Floor(baseDamage * damageMultiplier * enrageMultiplier));
+  }
+
   public void ResetForSpawn()
   {
+    enrageMultiplier = 1f;
     Hp = MaxHp;
     IsDead = false;
     knockback = Vector2.zero;
@@ -87,7 +103,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
       zigZag.Reset(Data);
       stagger.Reset();
     }
-    if (sprite != null) sprite.color = baseColor;
+    flash.Set(false);
   }
 
   public void TakeDamage(DamageInfo info)
@@ -96,7 +112,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Hp -= info.Amount;
     HpChanged?.Invoke(Mathf.Max(0f, Hp), MaxHp);
     flashTimer = FlashTime;
-    if (sprite != null) sprite.color = hitColor;
+    flash.Set(true);
     if (Hp <= 0f) Die();
   }
 
@@ -123,7 +139,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
 
     Heading = MoveDirection(dir, dist, dt, flock);
-    Vector2 walk = Heading * Data.SpeedUnits;
+    Vector2 walk = Heading * (Data.SpeedUnits * enrageMultiplier);
 
     // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
     float push = knockback.magnitude;
@@ -148,7 +164,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     if (flashTimer > 0f)
     {
       flashTimer -= dt;
-      if (flashTimer <= 0f && sprite != null) sprite.color = baseColor;
+      if (flashTimer <= 0f) flash.Set(false);
     }
 
     Attack(dt, pos, dir, dist);
@@ -208,7 +224,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         if (dist > reach) return;
         attackTimer = Data.attackCooldown;
         // Computed per hit from the asset, never written back, so damage cannot compound.
-        DamageResolver.Apply(playerBody, Data.damage, pos, 0f);
+        DamageResolver.Apply(playerBody, HitDamage(Data.damage), pos, 0f);
         break;
       }
 
@@ -216,13 +232,13 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
         if (dist > Data.attackRange) return;
         attackTimer = Data.attackCooldown;
         // Damage per second
-        DamageResolver.Apply(playerBody, Data.damage * Data.attackCooldown, pos, 0f);
+        DamageResolver.Apply(playerBody, Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown, pos, 0f);
         break;
 
       case EnemyAttack.Ranged:
         if (dist > Data.attackRange || Data.projectile == null) return;
         attackTimer = Data.attackCooldown;
-        manager.FireProjectile(Data.projectile, pos, dir, Data.damage, Data.ProjectileSpeedUnits);
+        manager.FireProjectile(Data.projectile, pos, dir, HitDamage(Data.damage), Data.ProjectileSpeedUnits);
         break;
     }
   }
@@ -234,6 +250,6 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable
     secondaryTimer = Mathf.Max(0f, secondaryTimer - dt);
     if (secondaryTimer > 0f || dist > Data.secondaryRange) return;
     secondaryTimer = Data.secondaryCooldown;
-    manager.FireProjectile(Data.secondaryShot, pos, dir, Data.secondaryDamage, Data.SecondarySpeedUnits);
+    manager.FireProjectile(Data.secondaryShot, pos, dir, HitDamage(Data.secondaryDamage), Data.SecondarySpeedUnits);
   }
 }
