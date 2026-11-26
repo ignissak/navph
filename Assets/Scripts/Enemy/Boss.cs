@@ -37,9 +37,18 @@ public class Boss : Enemy
 
   protected override bool IsHolding => phase != Phase.Ready;
 
+  protected BossSO BossData => boss;
+
+  // The special is a shot along the held aim. A boss with another special (SBSkár's charge)
+  // overrides these three.
+  protected virtual bool HasSpecial => boss != null && boss.special != null;
+  protected virtual Vector2 AimLineSize => new Vector2(boss.SpecialSpeedUnits * boss.special.Lifetime, boss.special.Radius * 2f);
+  protected virtual void FireSpecial(Vector2 pos, Vector2 aim) =>
+    Manager.FireProjectile(boss.special, pos, aim, HitDamage(boss.specialDamage), boss.SpecialSpeedUnits, deflectable: false);
+
   protected override void AttackStep(float dt, Vector2 pos, Vector2 dir, float dist)
   {
-    if (boss == null || boss.special == null) return;
+    if (!HasSpecial) return;
     timer -= dt;
     switch (phase)
     {
@@ -56,7 +65,7 @@ public class Boss : Enemy
 
       case Phase.Locked:
         if (timer > 0f) break;
-        Manager.FireProjectile(boss.special, pos, aim, HitDamage(boss.specialDamage), boss.SpecialSpeedUnits, deflectable: false);
+        FireSpecial(pos, aim);
         SetPhase(Phase.Recovering, boss.specialRecovery);
         break;
 
@@ -78,8 +87,7 @@ public class Boss : Enemy
     {
       aimLine.enabled = next == Phase.Aiming || next == Phase.Locked;
       // As long as the shot's reach and as wide as its hit.
-      if (next == Phase.Aiming)
-        aimLine.size = new Vector2(boss.SpecialSpeedUnits * boss.special.Lifetime, boss.special.Radius * 2f);
+      if (next == Phase.Aiming) aimLine.size = AimLineSize;
     }
     if (animator == null) return;
     if (next == Phase.Ready) animator.Play(WalkState);
