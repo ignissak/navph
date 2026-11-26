@@ -12,6 +12,8 @@ public class StressSceneRunner : MonoBehaviour
   [SerializeField] EnemyManager enemies;
   [SerializeField] PlayerStats playerStats;
   [SerializeField] PlayerInventory inventory;
+  [Tooltip("Optional. When set, the report also says how the sound effects coped.")]
+  [SerializeField] SfxService sfx;
   [SerializeField] List<EnemySO> roster = new List<EnemySO>();
   [SerializeField] List<WeaponDataSO> weapons = new List<WeaponDataSO>();
   [SerializeField] int targetEnemies = 300;
@@ -31,10 +33,12 @@ public class StressSceneRunner : MonoBehaviour
     public int allocFrames;
     public long enemySum;
     public int kills;
+    public int sfxMaxVoices, sfxDropped, sfxPlayed;
   }
 
   Phase phase = Phase.Warmup;
   float phaseTime;
+  int sfxDroppedAtStart, sfxPlayedAtStart;
   Result current;
   readonly Result[] results = new Result[2];
   Rigidbody2D playerBody;
@@ -86,6 +90,12 @@ public class StressSceneRunner : MonoBehaviour
       if (frameAlloc > 0) current.allocFrames++;
       if (frameAlloc > current.allocWorst) current.allocWorst = frameAlloc;
       current.enemySum += enemies.ActiveCount;
+      if (sfx != null)
+      {
+        current.sfxMaxVoices = Mathf.Max(current.sfxMaxVoices, sfx.VoicesInUse);
+        current.sfxDropped = sfx.Dropped - sfxDroppedAtStart;
+        current.sfxPlayed = sfx.TotalPlayed - sfxPlayedAtStart;
+      }
     }
     fpsText = Mathf.Lerp(fpsText, 1f / Mathf.Max(dt, 0.0001f), 0.05f);
     Advance();
@@ -120,6 +130,7 @@ public class StressSceneRunner : MonoBehaviour
     phaseTime = 0f;
     current = into;
     killsThisPhase = 0;
+    if (sfx != null) { sfxDroppedAtStart = sfx.Dropped; sfxPlayedAtStart = sfx.TotalPlayed; }
     Debug.Log($"[STRESS] phase {next}");
   }
 
@@ -219,6 +230,7 @@ public class StressSceneRunner : MonoBehaviour
     sb.AppendLine($"  frames {n}, average {avgFps:0.0} FPS, 1% low {lowFps:0.0} FPS, worst frame {sorted[n - 1] * 1000f:0.0} ms, median {sorted[n / 2] * 1000f:0.00} ms");
     sb.AppendLine($"  GC allocation per frame: average {r.allocTotal / (float)n:0.0} B, {r.allocFrames} of {n} frames allocate, worst frame {r.allocWorst} B");
     sb.AppendLine($"  enemies alive: average {r.enemySum / (float)n:0.0}, kills {r.kills}");
+    if (r.sfxPlayed > 0 || r.sfxMaxVoices > 0) sb.AppendLine($"  sound effects: {r.sfxPlayed} played, most voices at once {r.sfxMaxVoices}, dropped {r.sfxDropped}");
     sb.AppendLine($"  verdict: {(avgFps >= 60f && lowFps >= 60f ? "60 FPS held" : avgFps >= 60f ? "average above 60, dips below" : "below 60 FPS")}");
   }
 
