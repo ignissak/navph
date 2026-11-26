@@ -2,71 +2,39 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
-// Drops blood on free floor near the player now and then; touching one heals a share of max HP (#43).
+// Drops blood on free floor around the view now and then; picking one up heals a share of max HP (#43).
 public class BloodDropSpawner : MonoBehaviour
 {
+  // Keeps a drop inside the view far enough from the edge that it shows whole.
+  const float EdgeInset = 0.5f;
+
   [SerializeField] BloodDrop prefab;
+  [SerializeField] BloodDropConfigSO config;
   [Tooltip("Optional. Found by the Player tag when empty.")]
   [SerializeField] PlayerStats player;
-
-  [Header("Healing")]
-  [Tooltip("Share of max HP one drop heals. 0.15 = 15 %.")]
-  [Range(0f, 1f)]
-  [SerializeField] float healShare = 0.15f;
-  [Tooltip("Units from the player at which a drop is picked up.")]
-  [SerializeField] float pickupRadius = 0.5f;
-
-  [Header("Spawning")]
-  [Tooltip("Seconds between drops.")]
-  [SerializeField] float spawnInterval = 30f;
-  [Tooltip("Drops on the map at once. No new drop while this many are out.")]
-  [SerializeField] int maxActive = 3;
-  [Tooltip("A drop lands this many units or more from the player.")]
-  [SerializeField] float minDistance = 4f;
-  [Tooltip("A drop lands this many units or less from the player.")]
-  [SerializeField] float maxDistance = 12f;
-  [Tooltip("A drop left this far behind is recycled.")]
-  [SerializeField] float despawnDistance = 30f;
-
-  [Header("Placement")]
-  [Tooltip("Spots that overlap a collider on these layers are rejected.")]
-  [SerializeField] LayerMask obstacleMask = 1;
-  [SerializeField] float obstacleRadius = 0.3f;
-  [SerializeField] int placementTries = 8;
 
   readonly List<BloodDrop> drops = new List<BloodDrop>(8);
   ObjectPool<BloodDrop> pool;
   Transform playerTransform;
   float timer;
 
-  void OnValidate()
-  {
-    pickupRadius = Mathf.Max(0.05f, pickupRadius);
-    spawnInterval = Mathf.Max(0.1f, spawnInterval);
-    maxActive = Mathf.Max(1, maxActive);
-    minDistance = Mathf.Max(0f, minDistance);
-    maxDistance = Mathf.Max(minDistance, maxDistance);
-    despawnDistance = Mathf.Max(maxDistance, despawnDistance);
-    obstacleRadius = Mathf.Max(0f, obstacleRadius);
-    placementTries = Mathf.Max(1, placementTries);
-  }
-
   void Awake()
   {
-    if (prefab == null)
+    if (prefab == null || config == null)
     {
-      Debug.LogError("BloodDropSpawner: no blood drop prefab assigned.", this);
+      Debug.LogError("BloodDropSpawner: assign the blood drop prefab and a BloodDropConfig.", this);
       return;
     }
+    int max = Mathf.Max(1, config.maxActive);
     pool = new ObjectPool<BloodDrop>(
       () => { var d = Instantiate(prefab, transform); d.gameObject.SetActive(false); return d; },
       d => d.gameObject.SetActive(true),
       d => d.gameObject.SetActive(false),
       d => { if (d != null) Destroy(d.gameObject); },
-      collectionCheck: false, defaultCapacity: maxActive, maxSize: maxActive);
+      collectionCheck: false, defaultCapacity: max, maxSize: max);
 
     // Warm-up: every drop that can be out at once exists from the start.
-    for (int i = 0; i < maxActive; i++) drops.Add(pool.Get());
+    for (int i = 0; i < max; i++) drops.Add(pool.Get());
     for (int i = 0; i < drops.Count; i++) pool.Release(drops[i]);
     drops.Clear();
   }
@@ -89,12 +57,12 @@ public class BloodDropSpawner : MonoBehaviour
     if (!ResolvePlayer() || player.IsDead) return;
 
     Vector2 playerPos = playerTransform.position;
-    TickDrops(playerPos);
+    TickDrops(dt, playerPos);
 
     timer += dt;
-    if (timer < spawnInterval) return;
-    timer -= spawnInterval; // keep the remainder so drops do not drift
-    if (drops.Count < maxActive && TryPlace(playerPos, out Vector2 where)) Spawn(where);
+    if (timer < config.spawnInterval) return;
+    timer -= config.spawnInterval; // keep the remainder so drops do not drift
+    if (drops.Count < config.maxActive && TryPlace(playerPos, out Vector2 where)) Spawn(where);
   }
 
   void Spawn(Vector2 where)
@@ -104,26 +72,43 @@ public class BloodDropSpawner : MonoBehaviour
     drops.Add(drop);
   }
 
-  void TickDrops(Vector2 playerPos)
+  // Same pickup as an XP gem: inside the player's magnet radius the drop flies in, so the Magnet passive
+  // widens it too. The player's pivot is at the feet, so a drop is never reached just by walking over it.
+  void TickDrops(float dt, Vector2 playerPos)
   {
+    if (drops.Count == 0) return;
+    // At full HP drops stay on the floor, so their heal is never wasted.
     bool hurt = player.CurrentHp < player.MaxHp;
-    float pickupSqr = pickupRadius * pickupRadius;
-    float despawnSqr = despawnDistance * despawnDistance;
+    float magnet = player.MagnetRadius;
+    float pickupSqr = config.pickupRadius * config.pickupRadius;
+    float despawnSqr = config.despawnDistance * config.despawnDistance;
 
     for (int i = drops.Count - 1; i >= 0; i--)
     {
       BloodDrop drop = drops[i];
-      float sqr = ((Vector2)drop.transform.position - playerPos).sqrMagnitude;
+      Vector2 pos = drop.transform.position;
+      Vector2 to = playerPos - pos;
+      float sqr = to.sqrMagnitude;
 
-      // At full HP the drop stays on the floor, so its heal is never wasted.
-      if (hurt && sqr <= pickupSqr)
+      if (sqr > despawnSqr)
       {
-        player.Heal(player.MaxHp * healShare);
+        Remove(i);
+        continue;
+      }
+      if (!hurt) continue;
+      if (sqr <= pickupSqr)
+      {
+        player.Heal(player.MaxHp * config.healShare);
         Remove(i);
         hurt = player.CurrentHp < player.MaxHp;
         continue;
       }
-      if (sqr > despawnSqr) Remove(i);
+      if (sqr <= magnet * magnet)
+      {
+        // Speeds up as it closes in, so a drop never hovers just out of reach.
+        float speed = config.magnetSpeed * (1f + magnet / Mathf.Max(0.1f, Mathf.Sqrt(sqr)));
+        drop.Place(pos + to.normalized * (speed * dt));
+      }
     }
   }
 
@@ -137,19 +122,46 @@ public class BloodDropSpawner : MonoBehaviour
     pool.Release(drop);
   }
 
-  // A random spot in the ring around the player that is not inside a wall or furniture.
+  // Mostly just past the edge of the view, so the player walks into it; now and then inside the view.
+  // Spots inside a wall or furniture are rejected.
   bool TryPlace(Vector2 playerPos, out Vector2 where)
   {
-    for (int i = 0; i < placementTries; i++)
+    where = default;
+    // Without a camera there is no view edge to place around.
+    if (Camera.main == null) return false;
+
+    Rect view = ScreenBounds.World;
+    bool onScreen = Random.value < config.onScreenChance;
+    float nearSqr = config.minPlayerDistance * config.minPlayerDistance;
+
+    for (int i = 0; i < config.placementTries; i++)
     {
-      Vector2 dir = Random.insideUnitCircle;
-      if (dir.sqrMagnitude < 0.0001f) continue;
-      Vector2 p = playerPos + dir.normalized * Random.Range(minDistance, maxDistance);
-      if (obstacleMask.value != 0 && Physics2D.OverlapCircle(p, obstacleRadius, obstacleMask) != null) continue;
+      Vector2 p = onScreen ? InsideView(view) : OutsideView(view);
+      if (onScreen && (p - playerPos).sqrMagnitude < nearSqr) continue;
+      if (config.obstacleMask.value != 0
+          && Physics2D.OverlapCircle(p, config.obstacleRadius, config.obstacleMask) != null) continue;
       where = p;
       return true;
     }
-    where = default;
     return false;
+  }
+
+  static Vector2 InsideView(Rect view) => new Vector2(
+    Random.Range(view.xMin + EdgeInset, view.xMax - EdgeInset),
+    Random.Range(view.yMin + EdgeInset, view.yMax - EdgeInset));
+
+  // A point on the view's rectangle grown by a random depth, spread evenly along its perimeter.
+  Vector2 OutsideView(Rect view)
+  {
+    float d = Random.Range(config.offScreenMin, config.offScreenMax);
+    float xMin = view.xMin - d, yMin = view.yMin - d;
+    float w = view.width + 2f * d, h = view.height + 2f * d;
+    float t = Random.value * 2f * (w + h);
+    if (t < w) return new Vector2(xMin + t, yMin);
+    t -= w;
+    if (t < w) return new Vector2(xMin + t, yMin + h);
+    t -= w;
+    if (t < h) return new Vector2(xMin, yMin + t);
+    return new Vector2(xMin + w, yMin + t - h);
   }
 }
