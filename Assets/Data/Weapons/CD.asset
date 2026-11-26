@@ -42,15 +42,7 @@ MonoBehaviour:
     speed: 9.6
     knockback: 0.5
     upgradeText: +20% range and CD speed
-  - damage: 9.8
-    interval: 1.5
-    area: 4.8
-    count: 1
-    duration: 0
-    speed: 9.6
-    knockback: 0.5
-    upgradeText: +20% damage
-  - damage: 9.8
+  - damage: 8.4
     interval: 1.275
     area: 4.8
     count: 1
@@ -61,10 +53,18 @@ MonoBehaviour:
   - damage: 9.8
     interval: 1.275
     area: 4.8
+    count: 1
+    duration: 0
+    speed: 9.6
+    knockback: 0.5
+    upgradeText: +20% damage
+  - damage: 9.8
+    interval: 1.275
+    area: 4.8
     count: 2
     duration: 0
     speed: 9.6
     knockback: 0.5
     upgradeText: +1 CD
   critChance: 0
-  comboSequence: 030000000300000002000000
+  comboSequence: 010000000300000000000000
