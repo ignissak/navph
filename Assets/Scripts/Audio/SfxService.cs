@@ -43,6 +43,16 @@ public class SfxService : MonoBehaviour
   public SfxConfigSO Config => config;
   public int MaxVoices => voices != null ? voices.Length : 0;
   public int Dropped => dropped;
+  public int TotalPlayed
+  {
+    get
+    {
+      int n = 0;
+      if (playedCue != null) for (int i = 0; i < playedCue.Length; i++) n += playedCue[i];
+      if (playedWeapon != null) for (int i = 0; i < playedWeapon.Length; i++) n += playedWeapon[i];
+      return n;
+    }
+  }
   public int PlayedCue(SfxCue cue) => playedCue != null ? playedCue[(int)cue] : 0;
   public int PlayedWeapon(WeaponDataSO weapon)
   {
