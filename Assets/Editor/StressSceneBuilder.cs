@@ -15,6 +15,7 @@ public static class StressSceneBuilder
   const string EnemyDir = "Assets/Data/Enemies";
   const string PrefabDir = "Assets/Prefabs/Enemies";
   const string WeaponDir = "Assets/Data/Weapons";
+  const string SfxPrefabPath = "Assets/Prefabs/SfxService.prefab";
   const int PixelsPerUnit = 32;
 
   [MenuItem("Tools/Build Stress Scene")]
@@ -55,6 +56,7 @@ public static class StressSceneBuilder
     ppc.refResolutionY = 1080;
     ppc.gridSnapping = PixelPerfectCamera.GridSnapping.UpscaleRenderTexture;
     camGo.AddComponent<CameraFollow>();
+    camGo.AddComponent<AudioListener>();   // without a listener nothing is heard and the sound cost is not measured
 
     var light = new GameObject("Global Light 2D").AddComponent<Light2D>();
     light.lightType = Light2D.LightType.Global;
@@ -84,11 +86,17 @@ public static class StressSceneBuilder
     mso.FindProperty("gemPrefab").objectReferenceValue = Load<XpGem>($"{PrefabDir}/XpGem.prefab");
     mso.ApplyModifiedPropertiesWithoutUndo();
 
+    // The sound effects run too, so the measurement includes their cost (voices, GC).
+    var sfxPrefab = Load<GameObject>(SfxPrefabPath);
+    SfxService sfx = sfxPrefab != null ? ((GameObject)PrefabUtility.InstantiatePrefab(sfxPrefab)).GetComponent<SfxService>() : null;
+    if (sfx == null) Debug.LogWarning("StressSceneBuilder: no SfxService prefab, sound effects are not part of the measurement.");
+
     var runner = new GameObject("Stress Runner").AddComponent<StressSceneRunner>();
     var rso = new SerializedObject(runner);
     rso.FindProperty("enemies").objectReferenceValue = manager;
     rso.FindProperty("playerStats").objectReferenceValue = player.GetComponent<PlayerStats>();
     rso.FindProperty("inventory").objectReferenceValue = player.GetComponent<PlayerInventory>();
+    rso.FindProperty("sfx").objectReferenceValue = sfx;
     // Reload by path: the instances loaded before NewScene are stale and would save as empty references.
     Fill(rso.FindProperty("roster"), enemyPaths.ConvertAll(x => Load<EnemySO>(x)));
     Fill(rso.FindProperty("weapons"), weaponPaths.ConvertAll(x => Load<WeaponDataSO>(x)));
