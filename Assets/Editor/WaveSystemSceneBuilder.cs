@@ -18,6 +18,8 @@ public static class WaveSystemSceneBuilder
   const string EnemyDir = "Assets/Data/Enemies";
   const string PrefabDir = "Assets/Prefabs/Enemies";
   const string WaveDir = "Assets/Data/Waves";
+  // The test scene has its own config with the GDD numbers, so the tuned WaveConfig.asset of the real game stays untouched.
+  const string TestConfigPath = WaveDir + "/WaveSystemTestConfig.asset";
   const int PixelsPerUnit = 32;
 
   [MenuItem("Tools/Build Wave System Test Scene")]
@@ -41,11 +43,11 @@ public static class WaveSystemSceneBuilder
     EnemySO bouncer = MakeBoss("TestBossSBSkar", "SBSkar", bossPrefab, 1500f, 18f, 70f, 100f);
     EnemySO cleaner = MakeBoss("TestBossUpratovacka", "Upratovacka", bossPrefab, 3000f, 15f, 60f, 200f);
 
-    WaveConfigSO config = Load<WaveConfigSO>($"{WaveDir}/WaveConfig.asset");
+    WaveConfigSO config = Load<WaveConfigSO>(TestConfigPath);
     if (config == null)
     {
       config = ScriptableObject.CreateInstance<WaveConfigSO>();
-      AssetDatabase.CreateAsset(config, $"{WaveDir}/WaveConfig.asset");
+      AssetDatabase.CreateAsset(config, TestConfigPath);
     }
     config.waveDuration = 30f; config.totalWaves = 30;
     config.baseCount = 10; config.countPerWave = 3;
@@ -119,7 +121,7 @@ public static class WaveSystemSceneBuilder
 
     var waves = new GameObject("Wave Manager").AddComponent<WaveManager>();
     var wso = new SerializedObject(waves);
-    wso.FindProperty("config").objectReferenceValue = Load<WaveConfigSO>($"{WaveDir}/WaveConfig.asset");   // reload: the instance made above is stale after NewScene
+    wso.FindProperty("config").objectReferenceValue = Load<WaveConfigSO>(TestConfigPath);   // reload: the instance made above is stale after NewScene
     wso.FindProperty("enemies").objectReferenceValue = manager;
     wso.FindProperty("spawner").objectReferenceValue = spawner;
     wso.ApplyModifiedPropertiesWithoutUndo();
