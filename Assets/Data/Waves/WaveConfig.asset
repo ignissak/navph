@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveConfigSO
   waveDuration: 30
   totalWaves: 30
-  baseCount: 20
+  baseCount: 18
   countPerWave: 8
-  hpGrowthPerWave: 0.09
+  hpGrowthPerWave: 0.08
   hpGrowth: 0
   damageGrowthPerWave: 0.04
   spawnInterval: 0.3
@@ -28,13 +28,13 @@ MonoBehaviour:
     maxWave: 0
     weight: 4
   - enemy: {fileID: 11400000, guid: cef8cd3712fc4f389c94fe4af90e16a3, type: 2}
-    minWave: 1
+    minWave: 2
     maxWave: 0
-    weight: 3
+    weight: 2
   - enemy: {fileID: 11400000, guid: ed2a1a19dc7a4d3eb500584fe8ce088b, type: 2}
     minWave: 4
     maxWave: 0
-    weight: 1.5
+    weight: 1.2
   - enemy: {fileID: 11400000, guid: 773ae7d350834febacae96e0f67074ae, type: 2}
     minWave: 8
     maxWave: 0
