@@ -19,8 +19,9 @@ MonoBehaviour:
   weaponPrefab: {fileID: 2958798085847850218, guid: 3f8390e4cd19a76df2d2e6e6890e0454, type: 3}
   levels:
   - damage: 6
-    interval: 1.2
+    interval: 1.5
     area: 6
+    radius: 0
     count: 1
     duration: 2
     speed: 8
@@ -28,8 +29,9 @@ MonoBehaviour:
     critBonus: 0
     upgradeText: A homing glass bottle that shatters on enemies and leaves damaging glass on the floor. Can crit.
   - damage: 7.2
-    interval: 1.2
+    interval: 1.5
     area: 6
+    radius: 0
     count: 1
     duration: 2
     speed: 8
@@ -37,8 +39,9 @@ MonoBehaviour:
     critBonus: 0
     upgradeText: +20% damage
   - damage: 7.2
-    interval: 1.2
+    interval: 1.5
     area: 6
+    radius: 0
     count: 2
     duration: 2
     speed: 8
@@ -46,8 +49,9 @@ MonoBehaviour:
     critBonus: 0
     upgradeText: +1 target
   - damage: 7.2
-    interval: 1.2
+    interval: 1.5
     area: 6
+    radius: 0
     count: 2
     duration: 3
     speed: 8
@@ -55,22 +59,24 @@ MonoBehaviour:
     critBonus: 0
     upgradeText: Glass on the floor lasts 1 s longer
   - damage: 7.2
-    interval: 1.2
+    interval: 1.5
     area: 6
+    radius: 0
     count: 2
     duration: 3
     speed: 8
     knockback: 0.5
-    critBonus: 0.1
-    upgradeText: +10% crit chance
+    critBonus: 0.3
+    upgradeText: +30% crit chance
   - damage: 7.2
-    interval: 1.2
+    interval: 1.5
     area: 6
+    radius: 0
     count: 3
     duration: 3
     speed: 8
     knockback: 0.5
-    critBonus: 0.1
+    critBonus: 0.3
     upgradeText: +1 target
   critChance: 0.05
-  comboSequence: 020000000300000001000000
+  comboSequence: 020000000300000001000000i

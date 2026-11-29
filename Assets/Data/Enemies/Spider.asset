@@ -18,8 +18,8 @@ MonoBehaviour:
   icon: {fileID: 0}
   prefab: {fileID: 1223691907027308970, guid: 1c4ddbed2fbd46379c189d6cf325811c, type: 3}
   hp: 8
-  damage: 5
-  speedPx: 120
+  damage: 4
+  speedPx: 100
   xp: 2
   firstWave: 7
   isBoss: 0
@@ -33,6 +33,13 @@ MonoBehaviour:
   swoopCircleTime: 2.5
   swoopDiveSpeedMultiplier: 2
   swoopDiveOvershoot: 2
+  flockRadius: 2
+  flockSpacing: 1
+  cohesionWeight: 0.4
+  alignmentWeight: 0.5
+  spacingWeight: 1
+  staggerAngle: 50
+  staggerFrequency: 0.8
   attack: 0
   attackRange: 1.5
   attackCooldown: 1
