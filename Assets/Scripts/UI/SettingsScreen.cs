@@ -20,7 +20,7 @@ public class SettingsScreen : MonoBehaviour
     static readonly Color RowSelected = new Color(0.55f, 0.15f, 0.6f, 0.6f);
     static readonly Color Track = new Color(0.16f, 0.08f, 0.24f, 1f);
 
-    // GDD §3.1. Move and confirm match InputSystem_Actions; Esc and the combo arrows come with #3 and #33.
+    // GDD §3.1. Move, combo and confirm match InputSystem_Actions; Esc comes with #3.
     static readonly string[,] Controls =
     {
         { "Move", "W A S D" },

@@ -241,6 +241,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84bd28446546c874fb7bddbfaf2c1baf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Navph.Gameplay::PlayerStats
+--- !u!114 &36344375 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2947163058219733615, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
+  m_PrefabInstance: {fileID: 36344370}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 36344373}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80904db1423f4f4abd6fabcb07e0c01e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ComboController
 --- !u!1 &36344373 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7617695888430037667, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
@@ -1078,6 +1089,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryHUD
   inventory: {fileID: 36344371}
+  combo: {fileID: 36344375}
   slotSize: 88
   activeFrameColor: {r: 0.55, g: 0.15, b: 0.6, a: 0.85}
   passiveFrameColor: {r: 0.15, g: 0.35, b: 0.6, a: 0.85}
