@@ -30,6 +30,8 @@ public class WeaponDataSO : ScriptableObject
     [Header("Combo")]
     [Tooltip("Arrow sequence that triggers this weapon's combo crit (3-4 arrows).")]
     public Direction[] comboSequence = new Direction[0];
+    [Tooltip("Seconds the combo is unavailable after it crits.")]
+    [Min(0f)] public float comboCooldown = 5f;
 
     public int MaxLevel => levels != null ? levels.Length : 0;
 
