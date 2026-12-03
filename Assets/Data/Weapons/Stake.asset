@@ -15,7 +15,7 @@ MonoBehaviour:
   id: stake
   displayName: Parquet Stake
   description: Stabs the nearest enemy and pierces through.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 652ce71f86bb40c7abddb125a712f0ed, type: 3}
   weaponPrefab: {fileID: 6065819430659637943, guid: 4b31e29cc73521e459fbe67d97778744, type: 3}
   levels:
   - damage: 6

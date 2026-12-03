@@ -15,7 +15,7 @@ MonoBehaviour:
   id: range_boost
   displayName: Range Boost
   description: +10% weapon range.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d1ea502a18054575b641e557c1769819, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0

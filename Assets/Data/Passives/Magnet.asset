@@ -15,7 +15,7 @@ MonoBehaviour:
   id: magnet
   displayName: Magnet
   description: Pulls XP gems from farther away.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d7d876195e3c4e839cc47403bc86db29, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0
