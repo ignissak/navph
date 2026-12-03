@@ -23,6 +23,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
   evolutions:
   - {fileID: 11400000, guid: 944b6020a8ec3ca6c09a3e15fdc1359d, type: 2}
+  - {fileID: 11400000, guid: 56f5dee3caeb409f9b0cd3f574d76d23, type: 2}
+  - {fileID: 11400000, guid: 2dae8d50039e4b9faf27567fe9cb8035, type: 2}
   passives:
   - {fileID: 11400000, guid: 9958318f9d634555a518b7e5e1eaa4b4, type: 2}
   - {fileID: 11400000, guid: 8106981e5c5145babb27d86b5545a16a, type: 2}
@@ -43,6 +45,3 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9d6fd3b4d7bd28a4fb73ed52b1577706, type: 2}
   - {fileID: 11400000, guid: 1716f424fe1439f489e982c3be0369d5, type: 2}
   - {fileID: 11400000, guid: 6a59a18663e1d2d46bc829ee0069cd61, type: 2}
-  evolutions:
-  - {fileID: 11400000, guid: 56f5dee3caeb409f9b0cd3f574d76d23, type: 2}
-  - {fileID: 11400000, guid: 2dae8d50039e4b9faf27567fe9cb8035, type: 2}

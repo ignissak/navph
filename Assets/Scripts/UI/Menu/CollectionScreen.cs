@@ -397,6 +397,7 @@ public class CollectionScreen : MonoBehaviour
             Range(sb, "Interval", first.interval, last.interval, " s");
             Range(sb, "Area", first.area, last.area, "");
             Range(sb, "Count", first.count, last.count, "");
+            Range(sb, "Bounces", first.bounces, last.bounces, "");
             Range(sb, "Duration", first.duration, last.duration, " s");
             Range(sb, "Speed", first.speed, last.speed, "");
 
