@@ -15,7 +15,7 @@ MonoBehaviour:
   id: platform_shoes
   displayName: Platform Shoes
   description: Move 10% faster.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: f554de01da5e471e86b8f664e4b871d2, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0
