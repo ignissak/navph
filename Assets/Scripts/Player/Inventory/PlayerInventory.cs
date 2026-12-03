@@ -126,8 +126,39 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
   {
     if (!IsOfferable(data) || Has(data)) return false;
     int slot = FreeSlot(SlotKind.Active);
-    if (slot < 0) return false;
+    if (slot < 0 || !Spawn(data, slot)) return false;
+    SlotChanged?.Invoke(SlotKind.Active, slot);
+    return true;
+  }
 
+  // GDD §6: an owned weapon at max level evolves while its evolution passive is owned (any level).
+  public bool CanEvolve(WeaponDataSO data)
+  {
+    if (data == null || !data.HasEvolution) return false;
+    int slot = SlotOf(data);
+    return slot >= 0 && weapons[slot].Level >= data.MaxLevel
+      && IsOfferable(data.evolution) && !Has(data.evolution) && Has(data.evolutionPassive);
+  }
+
+  // Replaces the weapon with its evolution at level 1 in the same slot; the passive stays.
+  public bool Evolve(WeaponDataSO data)
+  {
+    if (!CanEvolve(data)) return false;
+    int slot = SlotOf(data);
+    Weapon old = weapons[slot];
+    if (!Spawn(data.evolution, slot)) return false;
+
+    // Inactive at once so it cannot fire again before the deferred Destroy.
+    old.gameObject.SetActive(false);
+    if (Application.isPlaying) Destroy(old.gameObject);
+    else DestroyImmediate(old.gameObject);
+    SlotChanged?.Invoke(SlotKind.Active, slot);
+    return true;
+  }
+
+  // Instantiates the weapon into the slot at level 1. False (slot untouched) for a prefab without a Weapon.
+  bool Spawn(WeaponDataSO data, int slot)
+  {
     GameObject instance = Instantiate(data.weaponPrefab, weaponRoot != null ? weaponRoot : transform);
     instance.transform.localPosition = Vector3.zero;
     instance.name = string.IsNullOrEmpty(data.displayName) ? data.id : data.displayName;
@@ -145,7 +176,6 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
     weapon.Initialize(transform, this, 1);
     weapons[slot] = weapon;
     weapon.LevelChanged += _ => SlotChanged?.Invoke(SlotKind.Active, slot);
-    SlotChanged?.Invoke(SlotKind.Active, slot);
     return true;
   }
 
@@ -184,14 +214,15 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
   // Applies a card from RollChoices / RollStartingWeapons.
   public bool Take(in ItemChoice choice)
   {
+    if (choice.IsEvolution) return Evolve(choice.EvolvesFrom);
     if (choice.Weapon != null) return choice.IsNew ? Equip(choice.Weapon) : Upgrade(choice.Weapon);
     if (choice.Passive != null) return choice.IsNew ? Equip(choice.Passive) : Upgrade(choice.Passive);
     return false;
   }
 
   // Level-up cards: up to n distinct entries drawn from
-  //  - unowned weapons, if an active slot is free
-  //  - owned weapons below max level (upgrade)
+  //  - unowned, not yet evolved weapons from the pool, if an active slot is free
+  //  - owned weapons below max level (upgrade), or at max level and able to evolve
   //  - unowned passives, if a passive slot is free
   //  - owned passives below max level (upgrade)
   // Fewer than n candidates returns them all; none returns an empty list.
@@ -200,14 +231,21 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
     if (rng == null) throw new ArgumentNullException(nameof(rng));
     var candidates = new List<ItemChoice>();
 
-    bool weaponSlotFree = FreeSlot(SlotKind.Active) >= 0;
-    for (int i = 0; i < weaponPool.Count; i++)
+    if (FreeSlot(SlotKind.Active) >= 0)
+      for (int i = 0; i < weaponPool.Count; i++)
+      {
+        WeaponDataSO data = weaponPool[i];
+        if (IsOfferable(data) && !Has(data) && !IsEvolved(data) && !Contains(candidates, data))
+          candidates.Add(new ItemChoice(data, 0));
+      }
+
+    // Owned slots rather than the pool: an evolved weapon is in no pool but may still level up.
+    for (int i = 0; i < weapons.Length; i++)
     {
-      WeaponDataSO data = weaponPool[i];
-      if (!IsOfferable(data) || Contains(candidates, data)) continue;
-      int level = LevelOf(data);
-      if (level == 0 ? weaponSlotFree : level < data.MaxLevel)
-        candidates.Add(new ItemChoice(data, level));
+      Weapon weapon = weapons[i];
+      if (weapon == null || weapon.data == null) continue;
+      if (weapon.CanLevelUp) candidates.Add(new ItemChoice(weapon.data, weapon.Level));
+      else if (CanEvolve(weapon.data)) candidates.Add(ItemChoice.Evolution(weapon.data));
     }
 
     bool passiveSlotFree = FreeSlot(SlotKind.Passive) >= 0;
@@ -233,7 +271,7 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
     for (int i = 0; i < weaponPool.Count; i++)
     {
       WeaponDataSO data = weaponPool[i];
-      if (IsOfferable(data) && !Has(data) && !Contains(candidates, data))
+      if (IsOfferable(data) && !Has(data) && !IsEvolved(data) && !Contains(candidates, data))
         candidates.Add(new ItemChoice(data, 0));
     }
     return Draw(candidates, n, rng);
@@ -259,6 +297,9 @@ public class PlayerInventory : MonoBehaviour, IWeaponModifierSource
       if (candidates[i].Item == item) return true;
     return false;
   }
+
+  // The weapon was replaced by its evolution this run; it is not offered again.
+  bool IsEvolved(WeaponDataSO data) => data.evolution != null && Has(data.evolution);
 
   // A levelless weapon/passive or a weapon without a prefab would burn a slot forever.
   static bool IsOfferable(WeaponDataSO data) => data != null && data.MaxLevel > 0 && data.weaponPrefab != null;
