@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "vampire-disco-navph.slnx"
+    "dotnet.defaultSolution": "navph.slnx"
 }
