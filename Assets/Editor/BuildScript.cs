@@ -14,6 +14,13 @@ public static class BuildScript
   const string Root = "Builds";
   const string Name = "VampireDisco";
 
+  // A release player ships only the menu and the game; the test scenes in Build Settings stay for the editor.
+  static readonly string[] ReleaseScenes =
+  {
+    "Assets/Scenes/main-menu-test.unity",
+    "Assets/Scenes/SemiFinal.unity",
+  };
+
   [MenuItem("Tools/Build/Windows")]
   public static void Windows() => Run(BuildTarget.StandaloneWindows64, "Windows", Name + ".exe", false);
 
@@ -36,7 +43,9 @@ public static class BuildScript
 
   static void Run(BuildTarget target, string folder, string file, bool stress)
   {
-    var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
+    var scenes = stress
+      ? EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList()
+      : ReleaseScenes.Where(File.Exists).ToList();
     if (stress)
     {
       scenes.Remove(StressSceneBuilder.ScenePath);
