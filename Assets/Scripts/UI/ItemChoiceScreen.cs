@@ -17,14 +17,25 @@ public class ItemChoiceScreen : MonoBehaviour
     [SerializeField] Color cardSelectedColor = new Color(0.55f, 0.15f, 0.6f, 1f);
     [SerializeField] Color newColor = new Color(1f, 0.85f, 0.2f, 1f);
 
+    [Header("Evolution card")]
+    [SerializeField] Color evolutionCardColor = new Color(0.29f, 0.16f, 0.2f, 1f);
+    [SerializeField] Color evolutionSelectedColor = new Color(0.6f, 0.36f, 0.22f, 1f);
+    [Tooltip("Border colour; it pulses towards the pulse colour and back.")]
+    [SerializeField] Color evolutionBorderColor = NeonPalette.Gold;
+    [SerializeField] Color evolutionPulseColor = NeonPalette.Pink;
+    [Tooltip("Seconds for one pulse there and back.")]
+    [SerializeField, Min(0.1f)] float evolutionPulsePeriod = 3f;
+
     class Card
     {
         public GameObject root;
         public Image background;
+        public Outline border;
         public Image icon;
         public Text name;
         public Text level;
         public Text description;
+        public bool evolution;
     }
 
     GameObject root;
@@ -57,13 +68,15 @@ public class ItemChoiceScreen : MonoBehaviour
 
             ItemChoice choice = choices[i];
             Card card = cards[i];
+            card.evolution = choice.IsEvolution;
+            card.border.enabled = card.evolution;
             card.icon.sprite = choice.Icon;
             card.icon.enabled = choice.Icon != null;
             card.name.text = $"{i + 1}. {choice.DisplayName}";
-            card.level.text = choice.IsNew
-                ? (choice.Kind == SlotKind.Active ? "NEW WEAPON" : "NEW ITEM")
+            card.level.text = choice.IsEvolution ? "EVOLUTION"
+                : choice.IsNew ? (choice.Kind == SlotKind.Active ? "NEW WEAPON" : "NEW ITEM")
                 : $"Level {choice.CurrentLevel} > {choice.NextLevel}";
-            card.level.color = choice.IsNew ? newColor : Color.white;
+            card.level.color = choice.IsEvolution ? evolutionBorderColor : choice.IsNew ? newColor : Color.white;
             card.description.text = choice.Description;
         }
 
@@ -81,6 +94,7 @@ public class ItemChoiceScreen : MonoBehaviour
     void Update()
     {
         if (!IsOpen || shownCount == 0) return;
+        PulseEvolutionBorders();
         Keyboard kb = Keyboard.current;
         if (kb == null) return;
 
@@ -98,7 +112,21 @@ public class ItemChoiceScreen : MonoBehaviour
         if (shownCount == 0) return;
         selected = (index % shownCount + shownCount) % shownCount;
         for (int i = 0; i < cards.Count; i++)
-            cards[i].background.color = i == selected ? cardSelectedColor : cardColor;
+        {
+            bool on = i == selected;
+            cards[i].background.color = cards[i].evolution
+                ? (on ? evolutionSelectedColor : evolutionCardColor)
+                : (on ? cardSelectedColor : cardColor);
+        }
+    }
+
+    // Unscaled time: the screen is open while the game is paused.
+    void PulseEvolutionBorders()
+    {
+        float t = 0.5f - 0.5f * Mathf.Cos(Time.unscaledTime * 2f * Mathf.PI / evolutionPulsePeriod);
+        Color color = Color.Lerp(evolutionBorderColor, evolutionPulseColor, t);
+        for (int i = 0; i < shownCount; i++)
+            if (cards[i].evolution) cards[i].border.effectColor = color;
     }
 
     void Pick(int index)
@@ -155,6 +183,11 @@ public class ItemChoiceScreen : MonoBehaviour
         card.background = RuntimeUI.CreateImage(parent, $"Card{index + 1}", cardColor);
         card.root = card.background.gameObject;
         RuntimeUI.Size(card.background, 360f, 480f);
+
+        card.border = card.root.AddComponent<Outline>();
+        card.border.effectColor = evolutionBorderColor;
+        card.border.effectDistance = new Vector2(5f, -5f);
+        card.border.enabled = false;
 
         var button = card.root.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
