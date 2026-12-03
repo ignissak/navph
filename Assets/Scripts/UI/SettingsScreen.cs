@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -10,6 +11,9 @@ using UnityEngine.UI;
 // Up/Down or W/S select, Left/Right or A/D change, Enter/Space toggle, Esc goes back; mouse works too.
 public class SettingsScreen : MonoBehaviour
 {
+    [Tooltip("Font of every text except the key hint, same as the menu. Empty = the built-in font.")]
+    [SerializeField] Font headingFont;
+
     const float VolumeStep = 0.05f;
 
     static readonly Color Pink = new Color32(0xFF, 0x2E, 0x93, 0xFF);
@@ -43,6 +47,7 @@ public class SettingsScreen : MonoBehaviour
     int selected;
     int openedFrame;
     Action onClosed;
+    readonly List<Text> styled = new List<Text>();
 
     public bool IsOpen => root != null && root.activeSelf;
 
@@ -61,6 +66,13 @@ public class SettingsScreen : MonoBehaviour
         root.SetActive(true);
         // The key that opened the screen must not also press the first row.
         openedFrame = Time.frameCount;
+    }
+
+    // For a screen added at runtime, which has no font set in the Inspector.
+    public void SetHeadingFont(Font font)
+    {
+        headingFont = font;
+        foreach (Text text in styled) text.font = font != null ? font : RuntimeUI.DefaultFont;
     }
 
     public void Close()
@@ -178,7 +190,7 @@ public class SettingsScreen : MonoBehaviour
         column.childForceExpandHeight = false;
         Transform panel = back.transform;
 
-        Text title = RuntimeUI.CreateText(panel, "Title", 64, TextAnchor.MiddleCenter);
+        Text title = CreateText(panel, "Title", 64, TextAnchor.MiddleCenter);
         title.text = "SETTINGS";
         title.color = Pink;
         title.gameObject.AddComponent<Outline>().effectColor = Color.black;
@@ -198,17 +210,17 @@ public class SettingsScreen : MonoBehaviour
         row = BuildRow(panel, Item.ReduceFlashing, "Reduce flashing");
         flashingValue = BuildButtonText(row, () => { Select((int)Item.ReduceFlashing); ToggleFlashing(); });
 
-        Text heading = RuntimeUI.CreateText(panel, "Controls title", 36, TextAnchor.LowerLeft);
+        Text heading = CreateText(panel, "Controls title", 36, TextAnchor.LowerLeft);
         heading.text = "CONTROLS";
         heading.color = Gold;
         RuntimeUI.Size(heading, 0f, 70f);
         for (int i = 0; i < Controls.GetLength(0); i++)
         {
             Transform line = BuildLine(panel, 40f);
-            Text action = RuntimeUI.CreateText(line, "Action", 30, TextAnchor.MiddleLeft);
+            Text action = CreateText(line, "Action", 30, TextAnchor.MiddleLeft);
             action.text = Controls[i, 0];
             RuntimeUI.Size(action, 400f, 40f);
-            Text key = RuntimeUI.CreateText(line, "Key", 30, TextAnchor.MiddleLeft);
+            Text key = CreateText(line, "Key", 30, TextAnchor.MiddleLeft);
             key.text = Controls[i, 1];
             key.color = new Color(1f, 1f, 1f, 0.75f);
             RuntimeUI.Size(key, 560f, 40f);
@@ -256,7 +268,7 @@ public class SettingsScreen : MonoBehaviour
         layout.childForceExpandWidth = false;
         layout.childForceExpandHeight = false;
 
-        Text text = RuntimeUI.CreateText(background.transform, "Label", 36, TextAnchor.MiddleLeft);
+        Text text = CreateText(background.transform, "Label", 36, TextAnchor.MiddleLeft);
         text.text = label;
         RuntimeUI.Size(text, 380f, 60f);
         return background.transform;
@@ -296,20 +308,28 @@ public class SettingsScreen : MonoBehaviour
 
     Text BuildValue(Transform row)
     {
-        Text value = RuntimeUI.CreateText(row, "Value", 32, TextAnchor.MiddleRight);
+        Text value = CreateText(row, "Value", 32, TextAnchor.MiddleRight);
         RuntimeUI.Size(value, 140f, 60f);
         return value;
     }
 
     Text BuildButtonText(Transform row, Action clicked)
     {
-        Text text = RuntimeUI.CreateText(row, "Value", 36, TextAnchor.MiddleLeft);
+        Text text = CreateText(row, "Value", 36, TextAnchor.MiddleLeft);
         text.raycastTarget = true; // the label is the click target
         RuntimeUI.Size(text, 560f, 60f);
         var button = text.gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(() => clicked());
+        return text;
+    }
+
+    Text CreateText(Transform parent, string name, int size, TextAnchor anchor)
+    {
+        Text text = RuntimeUI.CreateText(parent, name, size, anchor);
+        if (headingFont != null) text.font = headingFont;
+        styled.Add(text);
         return text;
     }
 }

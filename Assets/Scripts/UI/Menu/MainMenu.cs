@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Entry screen (GDD §5.1): Play, Collection, Settings, Quit.
+// Entry screen (GDD §5.1): Play, Collection, Settings, Acknowledgments, Quit.
 // Arrows or W/S move, Enter/Space confirms (GDD §3.2); the mouse hovers and clicks.
 public class MainMenu : MonoBehaviour
 {
@@ -20,8 +20,9 @@ public class MainMenu : MonoBehaviour
     [SerializeField] Color buttonSelectedColor = NeonPalette.Violet;
     [SerializeField] SettingsScreen settings;
 
-    // The Collection screen opens itself on this.
+    // The Collection and Acknowledgments screens open themselves on these.
     public event Action CollectionRequested;
+    public event Action AcknowledgmentsRequested;
 
     class Entry
     {
@@ -116,6 +117,12 @@ public class MainMenu : MonoBehaviour
         else Debug.LogWarning("MainMenu: no Collection screen is linked to this menu.", this);
     }
 
+    void OpenAcknowledgments()
+    {
+        if (AcknowledgmentsRequested != null) AcknowledgmentsRequested();
+        else Debug.LogWarning("MainMenu: no Acknowledgments screen is linked to this menu.", this);
+    }
+
     void OpenSettings()
     {
         if (settings == null)
@@ -175,6 +182,7 @@ public class MainMenu : MonoBehaviour
             BuildEntry(column, "Play", Play),
             BuildEntry(column, "Collection", OpenCollection),
             BuildEntry(column, "Settings", OpenSettings),
+            BuildEntry(column, "Acknowledgments", OpenAcknowledgments),
             BuildEntry(column, "Quit", Quit),
         };
         for (int i = 0; i < entries.Length; i++)
@@ -215,7 +223,7 @@ public class MainMenu : MonoBehaviour
     Entry BuildEntry(Transform parent, string label, Action action)
     {
         Image background = RuntimeUI.CreateImage(parent, label, buttonColor);
-        RuntimeUI.Size(background, 460f, 84f);
+        RuntimeUI.Size(background, 600f, 84f);
 
         Outline outline = background.gameObject.AddComponent<Outline>();
         outline.effectColor = NeonPalette.Cyan;
