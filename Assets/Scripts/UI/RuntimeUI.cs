@@ -19,6 +19,8 @@ public static class RuntimeUI
         var canvas = go.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = sortingOrder;
+        // Snaps text to whole pixels; off, scaled layouts leave glyphs on half pixels and blur them.
+        canvas.pixelPerfect = true;
         var scaler = go.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
