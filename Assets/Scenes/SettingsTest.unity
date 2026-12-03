@@ -321,6 +321,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a275a13b23514a499434b8d96dbb2fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingsScreen
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!4 &232802090
 Transform:
   m_ObjectHideFlags: 0
