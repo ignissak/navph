@@ -11,13 +11,13 @@ using UnityEngine.Pool;
 public class GuitarWeapon : Weapon
 {
     [SerializeField] GuitarBolt boltPrefab;
-    [SerializeField] LayerMask enemyMask;
+    [SerializeField] protected LayerMask enemyMask;
     [Tooltip("Range to the first target, units. Scaled by the range passive.")]
     [SerializeField] float targetRange = 5f;
     [Tooltip("Units past the screen edge the first target may be and still be picked.")]
     [SerializeField] float screenMargin = 0.5f;
     [Tooltip("Damage lost per jump, compounding (0.15 = each link deals 85 % of the previous).")]
-    [Range(0f, 1f)] [SerializeField] float jumpFalloff = 0.15f;
+    [Range(0f, 1f)] [SerializeField] protected float jumpFalloff = 0.15f;
     [Tooltip("Where the bolt leaves the player, relative to the owner.")]
     [SerializeField] Vector2 boltOrigin = new Vector2(0f, 0.6f);
     [Tooltip("Bolts created up front. Two cover a combo bolt overlapping an auto one.")]
@@ -26,6 +26,9 @@ public class GuitarWeapon : Weapon
     readonly List<Target> candidates = new List<Target>();
     readonly HashSet<Collider2D> hitThisChain = new HashSet<Collider2D>();
     readonly List<Vector3> chain = new List<Vector3>();
+
+    // [0] = bolt origin at the player, [1..] = each enemy hit, in chain order.
+    protected IReadOnlyList<Vector3> Chain => chain;
 
     ObjectPool<GuitarBolt> pool;
     bool loggedMissingPrefab;
@@ -38,7 +41,7 @@ public class GuitarWeapon : Weapon
         collectionCheck: false,
         defaultCapacity: 2);
 
-    void Awake()
+    protected virtual void Awake()
     {
         if (boltPrefab == null) return;
         var warm = new GuitarBolt[Mathf.Max(0, prewarmCount)];
@@ -46,7 +49,7 @@ public class GuitarWeapon : Weapon
         for (int i = 0; i < warm.Length; i++) Pool.Release(warm[i]);
     }
 
-    void OnDestroy() => pool?.Clear();
+    protected virtual void OnDestroy() => pool?.Clear();
 
     GuitarBolt CreateBolt()
     {
@@ -105,6 +108,7 @@ public class GuitarWeapon : Weapon
         }
 
         hitThisChain.Clear();
+        OnChainDone(stats, damageMultiplier, combo, source);
         PlayBolt(combo);
     }
 
@@ -140,4 +144,8 @@ public class GuitarWeapon : Weapon
         }
         Pool.Get().Play(Pool, chain, combo);
     }
+
+    // Runs once the whole chain has dealt its damage, before the bolt plays.
+    protected virtual void OnChainDone(in WeaponStats stats, float damageMultiplier, bool combo,
+        GameObject source) { }
 }
