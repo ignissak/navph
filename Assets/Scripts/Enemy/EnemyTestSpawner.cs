@@ -16,6 +16,8 @@ public class EnemyTestSpawner : MonoBehaviour
   [SerializeField] PlayerStats playerStats;
   [SerializeField] PlayerInventory inventory;
   [SerializeField] WeaponDataSO startWeapon;
+  [Tooltip("Optional. Equipped at start like the weapon; U levels it up.")]
+  [SerializeField] PassiveItemSO startPassive;
   [SerializeField] EnemySO melee;
   [SerializeField] EnemySO shooter;
   [SerializeField] float ringRadius = 12f;
@@ -38,6 +40,7 @@ public class EnemyTestSpawner : MonoBehaviour
   void Start()
   {
     if (inventory != null && startWeapon != null) inventory.Equip(startWeapon);
+    if (inventory != null && startPassive != null) inventory.Equip(startPassive);
     if (manager != null && playerStats != null) manager.SetPlayer(playerStats.transform);
     lastGc = System.GC.CollectionCount(0);
 
@@ -53,6 +56,7 @@ public class EnemyTestSpawner : MonoBehaviour
     var legend = new System.Text.StringBuilder();
     for (int i = 0; i < slots.Length && i < 4; i++)
       legend.Append($"{i + 1} = {slots[i].count} {NameOf(slots[i].type)}   ");
+    if (startPassive != null) legend.Append("U = level up passive   ");
     keyLegend = legend.ToString();
   }
 
@@ -74,6 +78,7 @@ public class EnemyTestSpawner : MonoBehaviour
       if (kb.digit4Key.wasPressedThisFrame) SpawnSlot(3);
       // Enemies, enemy shots and XP gems.
       if (kb.digit5Key.wasPressedThisFrame && manager != null) manager.ClearAll();
+      if (kb.uKey.wasPressedThisFrame && inventory != null && startPassive != null) inventory.Upgrade(startPassive);
     }
     if (kb.f2Key.wasPressedThisFrame) visible = !visible;
 
