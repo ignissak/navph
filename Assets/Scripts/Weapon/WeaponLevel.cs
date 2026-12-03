@@ -15,6 +15,8 @@ public struct WeaponLevel
     [Tooltip("Size of what a shot leaves behind (cloud, zone), units. Not scaled by the range passive.")]
     public float radius;
     public int count;
+    [Tooltip("Times a shot bounces on (Ricochet CD: enemy to enemy, Mirror Ball: off the screen edges). 0 for weapons that do not bounce.")]
+    public int bounces;
     public float duration;
     public float speed;
     public float knockback;

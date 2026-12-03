@@ -80,3 +80,5 @@ MonoBehaviour:
     upgradeText: +1 CD
   critChance: 0
   comboSequence: 010000000300000000000000i
+  evolution: {fileID: 11400000, guid: 56f5dee3caeb409f9b0cd3f574d76d23, type: 2}
+  evolutionPassive: {fileID: 11400000, guid: 9958318f9d634555a518b7e5e1eaa4b4, type: 2}
