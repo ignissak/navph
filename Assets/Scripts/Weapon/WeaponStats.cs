@@ -9,6 +9,7 @@ public struct WeaponStats
     public float area;
     public float radius;
     public int count;
+    public int bounces;
     public float duration;
     public float speed;
     public float knockback;
@@ -29,7 +30,8 @@ public struct WeaponStats
             // Knockback is a feel constant, not a power stat.
             knockback = level.knockback,
             // Clamped at 0, not 1: weapons that ignore `count` author it as 0.
-            count = Mathf.Max(0, level.count + mods.countBonus)
+            count = Mathf.Max(0, level.count + mods.countBonus),
+            bounces = Mathf.Max(0, level.bounces)
         };
     }
 }
