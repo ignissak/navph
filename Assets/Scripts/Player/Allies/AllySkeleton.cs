@@ -137,7 +137,7 @@ public class AllySkeleton : MonoBehaviour, IDamageable
     throwTimer = squad.ThrowInterval;
   }
 
-  void FallApart()
+  internal void FallApart()
   {
     active.Remove(this);
     SkeletonSquad owner = squad;
