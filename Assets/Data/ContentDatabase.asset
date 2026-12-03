@@ -43,3 +43,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6a59a18663e1d2d46bc829ee0069cd61, type: 2}
   evolutions:
   - {fileID: 11400000, guid: 56f5dee3caeb409f9b0cd3f574d76d23, type: 2}
+  - {fileID: 11400000, guid: 2dae8d50039e4b9faf27567fe9cb8035, type: 2}
