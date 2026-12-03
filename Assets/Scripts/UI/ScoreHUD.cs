@@ -7,6 +7,8 @@ public class ScoreHUD : MonoBehaviour
     [SerializeField] ScoreManager score;
     [Tooltip("Offset from the top-right corner, in reference pixels.")]
     [SerializeField] Vector2 offset = new Vector2(-24f, -24f);
+    [Tooltip("Font of every text on the HUD, same as the menu. Empty = the built-in font.")]
+    [SerializeField] Font headingFont;
 
     Text text;
 
@@ -34,6 +36,7 @@ public class ScoreHUD : MonoBehaviour
     {
         Canvas canvas = RuntimeUI.CreateCanvas(transform, "Score HUD", 20);
         text = RuntimeUI.CreateText(canvas.transform, "Score", 34, TextAnchor.UpperRight);
+        if (headingFont != null) text.font = headingFont;
         RectTransform rect = text.rectTransform;
         rect.anchorMin = rect.anchorMax = Vector2.one;
         rect.pivot = Vector2.one;

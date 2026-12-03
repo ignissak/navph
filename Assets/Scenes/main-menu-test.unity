@@ -192,7 +192,7 @@ MonoBehaviour:
   menu: {fileID: 742913303}
   backScene: 
   openOnStart: 0
-  revealAll: 1
+  revealAll: 0
   headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
   panelColor: {r: 0.48235294, g: 0.18431373, b: 0.96862745, a: 0.2}
   cardColor: {r: 0.48235294, g: 0.18431373, b: 0.96862745, a: 0.35}

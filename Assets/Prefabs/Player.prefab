@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: -5665007744373610257}
   - component: {fileID: 4410572233109843171}
   - component: {fileID: 8263519406713850742}
+  - component: {fileID: 6831719200429577314}
   - component: {fileID: 5785943129212050228}
   m_Layer: 0
   m_Name: Player
@@ -265,6 +266,7 @@ MonoBehaviour:
   passiveItemsSlotCount: 4
   weaponRoot: {fileID: 0}
   weaponPool:
+  - {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
   - {fileID: 11400000, guid: 4667364287db4e62ae14391095119e52, type: 2}
   - {fileID: 11400000, guid: b587610f21bc9488fa259854a23e7ede, type: 2}
   - {fileID: 11400000, guid: 130d174cd6484257aa4acba70092eb40, type: 2}
@@ -278,8 +280,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: eaa5a6e1870ef5c40921a1c4e80aad51, type: 2}
   - {fileID: 11400000, guid: c096b15c69fdb7344919b0a634f48af6, type: 2}
   - {fileID: 11400000, guid: 7cf00f0ee1351ef4f853337b32256355, type: 2}
+  - {fileID: 11400000, guid: 1281c19fa4160d64e9164bb02709f175, type: 2}
+  - {fileID: 11400000, guid: 5de504fd96b6b4e43832a4fe3841473f, type: 2}
   - {fileID: 11400000, guid: 6e25fb84212673a48b0344fa2f5439b1, type: 2}
-  startingOfferCount: 3
+  startingWeapon: {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
+  startingOfferCount: 2
 --- !u!114 &-5665007744373610257
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -320,6 +325,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93f93eed42ee490791e3cd53d9a56d56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CollectionUnlocker
+--- !u!114 &6831719200429577314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7617695888430037667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 942bf2976b62d6d4eb17abfd68c75900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PassiveHealing
+  regenStep: 1
 --- !u!114 &5785943129212050228
 MonoBehaviour:
   m_ObjectHideFlags: 0

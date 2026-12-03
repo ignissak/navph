@@ -69,11 +69,16 @@ public class LobbedProjectile : EnemyProjectile
       if (t < 1f) return;
       landed = true;
       SetResting(true);
+      if (Landed()) return;
     }
 
     if (TryHitPlayer(transform.position)) return;
     if (Age >= flightTime + groundTime) Release();
   }
+
+  // Called once when the shot lands. True when the shot is done there (released), e.g. the
+  // cleaning lady's bleach turning into a puddle; false keeps it lying on the floor.
+  protected virtual bool Landed() => false;
 
   void Lift(float height)
   {

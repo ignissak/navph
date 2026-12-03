@@ -24,6 +24,16 @@ public class EnemyManager : MonoBehaviour
   [Header("XP gems")]
   [SerializeField] float gemPickupRadius = 0.5f;
   [SerializeField] float gemMagnetSpeed = 9f;
+  [Tooltip("XP of a strong (red) gem.")]
+  [SerializeField] float strongGemXp = 20f;
+  [Tooltip("Chance a kill drops a strong gem instead of its own. 0.04 = 4 %.")]
+  [Range(0f, 1f)]
+  [SerializeField] float strongGemChance = 0.04f;
+  [Tooltip("Strong gems a boss always drops on top of its own gem: at least, at most.")]
+  [SerializeField] int bossStrongGemsMin = 1;
+  [SerializeField] int bossStrongGemsMax = 3;
+  [Tooltip("Units a boss's strong gems scatter around where it died.")]
+  [SerializeField] float bossGemScatter = 0.8f;
 
   readonly List<Enemy> active = new List<Enemy>(512);
   readonly List<XpGem> gems = new List<XpGem>(256);
@@ -56,8 +66,15 @@ public class EnemyManager : MonoBehaviour
   [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
   static void ResetStatics() => Instance = null;
 
-  // A tiny cell makes the Flock scan visit huge numbers of cells, zero would never end.
-  void OnValidate() => cellSize = Mathf.Max(0.25f, cellSize);
+  void OnValidate()
+  {
+    // A tiny cell makes the Flock scan visit huge numbers of cells, zero would never end.
+    cellSize = Mathf.Max(0.25f, cellSize);
+    strongGemXp = Mathf.Max(0f, strongGemXp);
+    bossStrongGemsMin = Mathf.Max(0, bossStrongGemsMin);
+    bossStrongGemsMax = Mathf.Max(bossStrongGemsMin, bossStrongGemsMax);
+    bossGemScatter = Mathf.Max(0f, bossGemScatter);
+  }
 
   void Awake()
   {
@@ -138,9 +155,20 @@ public class EnemyManager : MonoBehaviour
   {
     Vector2 where = enemy.transform.position;
     float xp = enemy.Data.xp;
+    bool boss = enemy.IsBoss;
     EnemyDied?.Invoke(enemy);
     Despawn(enemy);
-    DropGem(where, xp);
+
+    if (boss)
+    {
+      DropGem(where, xp);
+      int count = UnityEngine.Random.Range(bossStrongGemsMin, bossStrongGemsMax + 1);
+      for (int i = 0; i < count; i++)
+        DropGem(where + UnityEngine.Random.insideUnitCircle * bossGemScatter, strongGemXp, true);
+    }
+    // An enemy worth no XP never rolls a strong gem.
+    else if (xp > 0f && UnityEngine.Random.value < strongGemChance) DropGem(where, strongGemXp, true);
+    else DropGem(where, xp);
   }
 
   // Returns the enemy to its pool without a drop (used by ClearAll and the wave system).
@@ -159,11 +187,11 @@ public class EnemyManager : MonoBehaviour
   }
 
   // Also used by test scenes to scatter gems without killing anything.
-  public void DropGem(Vector2 position, float xp)
+  public void DropGem(Vector2 position, float xp, bool strong = false)
   {
     if (gemPool == null || xp <= 0f) return;
     XpGem gem = gemPool.Get();
-    gem.Setup(position, xp);
+    gem.Setup(position, xp, strong);
     gems.Add(gem);
   }
 

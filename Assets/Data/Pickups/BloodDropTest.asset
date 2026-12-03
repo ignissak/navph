@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44f4b1c5cec5449ab0fcdc67e1adf74a, type: 3}
+  m_Name: BloodDropTest
+  m_EditorClassIdentifier: Assembly-CSharp::BloodDropConfigSO
+  healShare: 0.15
+  pickupRadius: 0.5
+  magnetSpeed: 9
+  spawnInterval: 5
+  maxActive: 3
+  onScreenChance: 0.25
+  minPlayerDistance: 3
+  offScreenMin: 0.5
+  offScreenMax: 3
+  despawnDistance: 30
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 1
+  obstacleRadius: 0.3
+  placementTries: 8

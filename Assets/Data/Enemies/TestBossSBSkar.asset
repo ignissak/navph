@@ -9,14 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6aeca66ccf91d0d4c9bd684f1fcba11b, type: 3}
+  m_Script: {fileID: 11500000, guid: 33c907de53cafa943b557df4bdcba016, type: 3}
   m_Name: TestBossSBSkar
-  m_EditorClassIdentifier: Assembly-CSharp::EnemySO
-  id: testbosssbskar
+  m_EditorClassIdentifier: Assembly-CSharp::ChargeBossSO
+  id: sbskar
   displayName: SBSkar
   description: Party's over, we're clearing the club, folks! Charges at you fast and slams into the walls.
   icon: {fileID: 0}
-  prefab: {fileID: 8713830128580284749, guid: 60159e13bacc3344d90bd29a907e9262, type: 3}
+  prefab: {fileID: 4632703851827574085, guid: 41c18649732815846b4199b67e867790, type: 3}
   hp: 1500
   damage: 18
   speedPx: 70
@@ -29,8 +29,34 @@ MonoBehaviour:
   zigZagPeriod: 0.6
   orbitRadius: 4
   preferredRange: 6
+  swoopEllipseRatio: 0.6
+  swoopCircleTime: 2.5
+  swoopDiveSpeedMultiplier: 2
+  swoopDiveOvershoot: 2
+  flockRadius: 2
+  flockSpacing: 1
+  cohesionWeight: 0.4
+  alignmentWeight: 0.5
+  spacingWeight: 1
+  staggerAngle: 50
+  staggerFrequency: 0.8
   attack: 0
   attackRange: 1.5
   attackCooldown: 1
   projectile: {fileID: 0}
   projectileSpeedPx: 160
+  secondaryShot: {fileID: 0}
+  secondaryDamage: 0
+  secondaryRange: 5
+  secondaryCooldown: 3.5
+  secondarySpeedPx: 150
+  special: {fileID: 0}
+  specialDamage: 18
+  specialRange: 6
+  specialCooldown: 6
+  specialAimTime: 1
+  specialLockTime: 0.5
+  specialRecovery: 1.6
+  specialSpeedPx: 220
+  chargeDistance: 7
+  chargeKnockback: 1.5
