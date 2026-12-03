@@ -19,9 +19,9 @@ MonoBehaviour:
   prefab: {fileID: 5276720188221297664, guid: aa97ee1f075144b0b39bb491c77e5ec2, type: 3}
   hp: 6
   damage: 4
-  speedPx: 90
+  speedPx: 80
   xp: 1
-  firstWave: 1
+  firstWave: 2
   isBoss: 0
   knockbackResistance: 0
   movement: 4
@@ -33,8 +33,20 @@ MonoBehaviour:
   swoopCircleTime: 2.5
   swoopDiveSpeedMultiplier: 2
   swoopDiveOvershoot: 2
+  flockRadius: 2
+  flockSpacing: 1
+  cohesionWeight: 0.4
+  alignmentWeight: 0.5
+  spacingWeight: 1
+  staggerAngle: 50
+  staggerFrequency: 0.8
   attack: 0
   attackRange: 1.5
   attackCooldown: 1
   projectile: {fileID: 0}
   projectileSpeedPx: 160
+  secondaryShot: {fileID: 0}
+  secondaryDamage: 0
+  secondaryRange: 5
+  secondaryCooldown: 3.5
+  secondarySpeedPx: 150

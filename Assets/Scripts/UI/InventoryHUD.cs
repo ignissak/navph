@@ -3,20 +3,32 @@ using UnityEngine.UI;
 
 // Bottom bar (GDD §6.2): active slots then passive slots, each icon + level,
 // bound by slot index and refreshed only through PlayerInventory.SlotChanged.
+// Each active slot also shows its weapon's combo above it; while the combo cools down the
+// slot is covered by a grey overlay that drains downwards and the icon turns greyscale.
 public class InventoryHUD : MonoBehaviour
 {
     [SerializeField] PlayerInventory inventory;
+    [Tooltip("Empty = the one in the scene. Without one the bar shows no combos.")]
+    [SerializeField] ComboController combo;
     [SerializeField] float slotSize = 88f;
     [SerializeField] Color activeFrameColor = new Color(0.55f, 0.15f, 0.6f, 0.85f);
     [SerializeField] Color passiveFrameColor = new Color(0.15f, 0.35f, 0.6f, 0.85f);
     [Tooltip("Font of every text on the HUD, same as the menu. Empty = the built-in font.")]
     [SerializeField] Font headingFont;
+    [Tooltip("Overlay on a weapon slot while its combo cools down.")]
+    [SerializeField] Color cooldownColor = new Color(0.8f, 0.8f, 0.85f, 0.5f);
 
     class Slot
     {
+        public Image frame;
         public Image icon;
         public Text level;
+        public RectTransform cooldown;
+        public float shownCooldown;
     }
+
+    // Assets/Shaders/Resources/UIGrayscale.shader
+    Material grayscale;
 
     Slot[] activeSlots;
     Slot[] passiveSlots;
@@ -30,6 +42,9 @@ public class InventoryHUD : MonoBehaviour
             enabled = false;
             return;
         }
+        if (combo == null) combo = FindAnyObjectByType<ComboController>();
+        Shader grayscaleShader = Resources.Load<Shader>("UIGrayscale");
+        if (grayscaleShader != null) grayscale = new Material(grayscaleShader);
         Build();
     }
 
@@ -44,6 +59,26 @@ public class InventoryHUD : MonoBehaviour
     void OnDisable()
     {
         if (inventory != null) inventory.SlotChanged -= Refresh;
+    }
+
+    void OnDestroy()
+    {
+        if (grayscale != null) Destroy(grayscale);
+    }
+
+    void Update()
+    {
+        if (combo == null) return;
+        for (int i = 0; i < activeSlots.Length; i++)
+        {
+            Slot slot = activeSlots[i];
+            float cooldown = combo.Tracker.CooldownNormalized(i);
+            if (cooldown == slot.shownCooldown) continue;
+            slot.shownCooldown = cooldown;
+            slot.cooldown.anchorMax = new Vector2(1f, cooldown);
+            slot.cooldown.gameObject.SetActive(cooldown > 0f);
+            slot.icon.material = cooldown > 0f ? grayscale : null;
+        }
     }
 
     void Refresh(SlotKind kind, int index)
@@ -97,12 +132,15 @@ public class InventoryHUD : MonoBehaviour
         fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        activeSlots = BuildSlots(bar, "Active", inventory.SlotCount(SlotKind.Active), activeFrameColor);
+        activeSlots = BuildSlots(bar, "Active", inventory.SlotCount(SlotKind.Active), activeFrameColor, combo != null);
+        if (combo != null)
+            for (int i = 0; i < activeSlots.Length; i++)
+                ComboPromptView.Create(activeSlots[i].frame.rectTransform, combo.Tracker, i, headingFont);
         RuntimeUI.Size(RuntimeUI.CreateRect(bar, "Gap"), slotSize * 0.5f, slotSize);
-        passiveSlots = BuildSlots(bar, "Passive", inventory.SlotCount(SlotKind.Passive), passiveFrameColor);
+        passiveSlots = BuildSlots(bar, "Passive", inventory.SlotCount(SlotKind.Passive), passiveFrameColor, false);
     }
 
-    Slot[] BuildSlots(Transform parent, string prefix, int count, Color frameColor)
+    Slot[] BuildSlots(Transform parent, string prefix, int count, Color frameColor, bool cooldownOverlay)
     {
         var slots = new Slot[count];
         for (int i = 0; i < count; i++)
@@ -118,13 +156,25 @@ public class InventoryHUD : MonoBehaviour
             icon.rectTransform.offsetMin = new Vector2(8f, 8f);
             icon.rectTransform.offsetMax = new Vector2(-8f, -8f);
 
+            // Anchored at the bottom, its top edge sinks as the cooldown runs out (Update).
+            RectTransform cooldown = null;
+            if (cooldownOverlay)
+            {
+                Image overlay = RuntimeUI.CreateImage(frame.transform, "Cooldown", cooldownColor);
+                overlay.raycastTarget = false;
+                cooldown = overlay.rectTransform;
+                RuntimeUI.Stretch(cooldown);
+                cooldown.anchorMax = new Vector2(1f, 0f);
+                cooldown.gameObject.SetActive(false);
+            }
+
             Text level = RuntimeUI.CreateText(frame.transform, "Level", 24, TextAnchor.LowerRight);
             if (headingFont != null) level.font = headingFont;
             RuntimeUI.Stretch(level.rectTransform);
             level.rectTransform.offsetMin = new Vector2(4f, 2f);
             level.rectTransform.offsetMax = new Vector2(-6f, -2f);
 
-            slots[i] = new Slot { icon = icon, level = level };
+            slots[i] = new Slot { frame = frame, icon = icon, level = level, cooldown = cooldown };
         }
         return slots;
     }
