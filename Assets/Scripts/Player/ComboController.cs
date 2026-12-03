@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,7 +23,10 @@ public class ComboController : MonoBehaviour
     // Indexed by Direction.
     readonly InputAction[] arrowActions = new InputAction[4];
     InputAction stickAction;
+    InputActionMap map;
     bool stickArmed = true;
+    // Arrow presses since the last Update, in the order they happened.
+    readonly List<Direction> pressed = new List<Direction>(4);
 
     Weapon[] weapons = new Weapon[0];
 
@@ -50,26 +54,52 @@ public class ComboController : MonoBehaviour
         if (inventory == null) return;
         inventory.SlotChanged += OnSlotChanged;
         for (int i = 0; i < weapons.Length; i++) Bind(i);
-        stickAction?.actionMap.Enable();
+        HookActions();
     }
 
     void OnDisable()
     {
         if (inventory != null) inventory.SlotChanged -= OnSlotChanged;
+        UnhookActions();
         Tracker.ResetInput();
+    }
+
+    void HookActions()
+    {
+        if (map == null) return;
+        map.actionTriggered += OnActionTriggered;
+        map.Enable();
+    }
+
+    void UnhookActions()
+    {
+        if (map == null) return;
+        map.actionTriggered -= OnActionTriggered;
+        map.Disable();
+        pressed.Clear();
+    }
+
+    // Queued rather than polled, so arrows pressed within one frame keep their order.
+    void OnActionTriggered(InputAction.CallbackContext context)
+    {
+        if (!context.performed) return;
+        int index = System.Array.IndexOf(arrowActions, context.action);
+        if (index >= 0) pressed.Add((Direction)index);
     }
 
     void ResolveActions()
     {
-        InputActionMap map = InputSystem.actions != null ? InputSystem.actions.FindActionMap("Combo") : null;
-        if (map == null)
+        map = InputSystem.actions != null ? InputSystem.actions.FindActionMap("Combo") : null;
+        if (map != null)
         {
-            Debug.LogError("ComboController: Combo action map not found.", this);
-            return;
+            for (int i = 0; i < arrowActions.Length; i++)
+                arrowActions[i] = map.FindAction(((Direction)i).ToString());
+            stickAction = map.FindAction("Stick");
+            if (stickAction != null && System.Array.IndexOf(arrowActions, null) < 0) return;
         }
-        for (int i = 0; i < arrowActions.Length; i++)
-            arrowActions[i] = map.FindAction(((Direction)i).ToString(), true);
-        stickAction = map.FindAction("Stick", true);
+        Debug.LogError("ComboController: Combo action map or one of its actions (Up, Down, Left, Right, Stick) not found.", this);
+        map = null;
+        stickAction = null;
     }
 
     void OnSlotChanged(SlotKind kind, int index)
@@ -95,18 +125,24 @@ public class ComboController : MonoBehaviour
         // in the first Play session, leaving the old actions without a map.
         if (stickAction != null && stickAction.actionMap == null)
         {
+            // The old map belongs to the replaced asset: only drop the listener.
+            map.actionTriggered -= OnActionTriggered;
             ResolveActions();
-            stickAction?.actionMap.Enable();
+            HookActions();
         }
 
         // Actions still fire at timeScale 0 (#3), so arrows typed while paused are dropped here.
-        if (PauseManager.IsPaused) return;
+        if (PauseManager.IsPaused)
+        {
+            pressed.Clear();
+            return;
+        }
 
         Tracker.Tick(Time.deltaTime);
         if (stickAction == null) return;
 
-        for (int i = 0; i < arrowActions.Length; i++)
-            if (arrowActions[i].WasPressedThisFrame()) Submit((Direction)i);
+        for (int i = 0; i < pressed.Count; i++) Submit(pressed[i]);
+        pressed.Clear();
         if (ReadStickFlick(stickAction.ReadValue<Vector2>(), out Direction flick)) Submit(flick);
     }
 
