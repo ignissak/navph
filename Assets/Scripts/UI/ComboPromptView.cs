@@ -54,6 +54,8 @@ public class ComboPromptView : MonoBehaviour
     float stateTime, clock;
     int progress;
     int errorIndex = -1;
+    // Idle is static: it is drawn once on entering it and again only when readiness flips.
+    bool idleDrawn, idleReady;
 
     RectTransform root, panel, timerFill, label;
     CanvasGroup group;
@@ -171,6 +173,14 @@ public class ComboPromptView : MonoBehaviour
         if ((state == State.Error && stateTime >= ErrorDuration)
             || (state == State.Success && stateTime >= SuccessDuration))
             SetState(State.Idle);
+
+        if (state == State.Idle)
+        {
+            bool ready = tracker.IsReady(slot);
+            if (idleDrawn && ready == idleReady) return;
+            idleDrawn = true;
+            idleReady = ready;
+        }
         Render();
     }
 
@@ -178,6 +188,7 @@ public class ComboPromptView : MonoBehaviour
     {
         state = next;
         stateTime = 0f;
+        idleDrawn = false;
         group.alpha = next == State.Hidden ? 0f : 1f;
         if (label == null) return;
 
