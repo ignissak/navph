@@ -2205,7 +2205,7 @@ GameObject:
   - component: {fileID: 1700000002}
   - component: {fileID: 1700000003}
   m_Layer: 0
-  m_Name: Pause Input
+  m_Name: Pause Menu
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2237,7 +2237,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1bd668913ef24b3cad5b18cae0eb2a18, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseInput
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
+  runState: {fileID: 0}
+  settings: {fileID: 0}
+  menuScene: main-menu-test
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!1 &1712332545
 GameObject:
   m_ObjectHideFlags: 0
