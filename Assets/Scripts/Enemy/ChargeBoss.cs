@@ -11,8 +11,6 @@ public class ChargeBoss : Boss
 
   ChargeBossSO charge;
   ClubWorld world;
-  Transform player;
-  Collider2D playerBody;
   Vector2 chargeDir;
   float chargeLeft;
   bool hitThisCharge;
@@ -26,8 +24,6 @@ public class ChargeBoss : Boss
     IsCharging = false;
     var streamer = FindAnyObjectByType<ClubStreamer>();
     world = streamer != null ? streamer.World : null;
-    player = PlayerLocator.Find();
-    playerBody = player != null ? player.GetComponent<Collider2D>() : null;
   }
 
   protected override bool HasSpecial => charge != null;
@@ -73,12 +69,12 @@ public class ChargeBoss : Boss
 
   void HitPlayer(Vector2 pos)
   {
-    if (hitThisCharge || playerBody == null) return;
+    if (hitThisCharge || PlayerBody == null) return;
     float reach = BodyRadius + PlayerRadius;
-    if (((Vector2)player.position - pos).sqrMagnitude > reach * reach) return;
+    if (((Vector2)PlayerBody.transform.position - pos).sqrMagnitude > reach * reach) return;
     hitThisCharge = true;
     var hit = new DamageInfo(HitDamage(BossData.specialDamage), DamageKind.PlayerHit, false, charge.chargeKnockback, gameObject);
-    DamageResolver.Apply(playerBody, hit, pos);
+    DamageResolver.Apply(PlayerBody, hit, pos);
     // The charge is the hit: no extra contact hit as it runs through the player.
     RestartAttackCooldown();
   }
