@@ -146,7 +146,20 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     float dist = toPlayer.magnitude;
     Vector2 dir = dist > 0.0001f ? toPlayer / dist : Vector2.zero;
 
-    Heading = IsHolding ? Vector2.zero : MoveDirection(dir, dist, dt, flock);
+    // Kostlivčí poklad (GDD §8): a non-boss melee enemy goes for an allied skeleton close to
+    // it. Shooters keep to the player, since their shots can only hit the player.
+    bool lured = !IsBoss && Data.attack != EnemyAttack.Ranged;
+    AllySkeleton ally = lured ? AllySkeleton.Nearest(pos) : null;
+    Vector2 chaseDir = dir;
+    float chaseDist = dist;
+    if (ally != null)
+    {
+      Vector2 toAlly = ally.Position - pos;
+      chaseDist = toAlly.magnitude;
+      chaseDir = chaseDist > 0.0001f ? toAlly / chaseDist : Vector2.zero;
+    }
+
+    Heading = IsHolding ? Vector2.zero : MoveDirection(chaseDir, chaseDist, dt, flock);
     Vector2 walk = Heading * (Data.SpeedUnits * enrageMultiplier);
 
     // Knockback beats the walk: while a hit still pushes hard, the enemy cannot walk against it.
@@ -166,7 +179,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     // at the player, so both face the player's side instead; the dead zone keeps them steady
     // when the player is straight above or below.
     bool facePlayer = Data.movement == EnemyMovement.ZigZag || Data.movement == EnemyMovement.Kite;
-    float faceX = facePlayer ? (Mathf.Abs(dir.x) > 0.1f ? dir.x : 0f) : walk.x;
+    float faceX = facePlayer ? (Mathf.Abs(chaseDir.x) > 0.1f ? chaseDir.x : 0f) : walk.x;
     if (sprite != null && Mathf.Abs(faceX) > 0.01f) sprite.flipX = faceX < 0f;
 
     if (flashTimer > 0f)
@@ -175,7 +188,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
       if (flashTimer <= 0f) flash.Set(false);
     }
 
-    Attack(dt, pos, dir, dist);
+    Attack(dt, pos, dir, dist, ally, chaseDist);
   }
 
   Vector2 MoveDirection(Vector2 dir, float dist, float dt, Vector2 flock)
@@ -217,7 +230,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     }
   }
 
-  void Attack(float dt, Vector2 pos, Vector2 dir, float dist)
+  // `ally` is the skeleton the enemy goes for (null = none), `allyDist` the distance to it.
+  // Contact and aura hit the player and that skeleton, whichever are in reach; shots and boss
+  // attacks always go at the player.
+  void Attack(float dt, Vector2 pos, Vector2 dir, float dist, AllySkeleton ally, float allyDist)
   {
     if (playerStats == null || playerBody == null || playerStats.IsDead) return;
     SecondaryShot(dt, pos, dir, dist);
@@ -229,20 +245,29 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     {
       case EnemyAttack.Contact:
       {
-        float reach = bodyRadius + PlayerRadius;
-        if (dist > reach) return;
+        bool hitsPlayer = dist <= bodyRadius + PlayerRadius;
+        bool hitsAlly = ally != null && allyDist <= bodyRadius + ally.Radius;
+        if (!hitsPlayer && !hitsAlly) return;
         attackTimer = Data.attackCooldown;
         // Computed per hit from the asset, never written back, so damage cannot compound.
-        DamageResolver.Apply(playerBody, PlayerHit(HitDamage(Data.damage)), pos);
+        DamageInfo hit = PlayerHit(HitDamage(Data.damage));
+        if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
+        if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
         break;
       }
 
       case EnemyAttack.Aura:
-        if (dist > Data.attackRange) return;
+      {
+        bool hitsPlayer = dist <= Data.attackRange;
+        bool hitsAlly = ally != null && allyDist <= Data.attackRange;
+        if (!hitsPlayer && !hitsAlly) return;
         attackTimer = Data.attackCooldown;
         // Damage per second
-        DamageResolver.Apply(playerBody, PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown), pos);
+        DamageInfo hit = PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown);
+        if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
+        if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
         break;
+      }
 
       case EnemyAttack.Ranged:
         if (dist > Data.attackRange || Data.projectile == null) return;
