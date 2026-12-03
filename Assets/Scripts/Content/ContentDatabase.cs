@@ -3,27 +3,45 @@ using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// The content library (GDD §9.1): every weapon, passive item and enemy in the game.
+// The content library (GDD §9.1): every weapon, weapon evolution, passive item and enemy in the game.
 // The run's item pool and the Collection screen both read it, so new content is a new asset added here, not new code.
 [CreateAssetMenu(fileName = "ContentDatabase", menuName = "Vampire Disco/Content Database")]
 public class ContentDatabase : ScriptableObject
 {
+    [Tooltip("Weapons the run may offer as new.")]
     [SerializeField] List<WeaponDataSO> weapons = new List<WeaponDataSO>();
+    [Tooltip("Evolved weapons (GDD §6). Never offered as new; a weapon in the list above links to each one.")]
+    [SerializeField] List<WeaponDataSO> evolutions = new List<WeaponDataSO>();
     [SerializeField] List<PassiveItemSO> passives = new List<PassiveItemSO>();
     [Tooltip("Enemies and bosses.")]
     [SerializeField] List<EnemySO> enemies = new List<EnemySO>();
 
     public IReadOnlyList<WeaponDataSO> Weapons => weapons;
+    public IReadOnlyList<WeaponDataSO> Evolutions => evolutions;
     public IReadOnlyList<PassiveItemSO> Passives => passives;
     public IReadOnlyList<EnemySO> Enemies => enemies;
 
-    // Ids are unique across all three lists: the Collection's unlocks are keyed by id.
+    // The weapon that evolves into `evolution`, or null.
+    public WeaponDataSO EvolvesFrom(WeaponDataSO evolution)
+    {
+        if (evolution == null) return null;
+        foreach (WeaponDataSO weapon in weapons)
+            if (weapon != null && weapon.evolution == evolution) return weapon;
+        return null;
+    }
+
+    // Ids are unique across all lists: the Collection's unlocks are keyed by id.
     void OnValidate()
     {
         var owners = new Dictionary<string, Object>();
         Check(weapons, w => w.id, owners);
+        Check(evolutions, w => w.id, owners);
         Check(passives, p => p.id, owners);
         Check(enemies, e => e.id, owners);
+
+        foreach (WeaponDataSO evolution in evolutions)
+            if (evolution != null && EvolvesFrom(evolution) == null)
+                Debug.LogWarning($"ContentDatabase: no weapon evolves into '{evolution.name}'.", this);
     }
 
     void Check<T>(List<T> list, Func<T, string> idOf, Dictionary<string, Object> owners) where T : Object

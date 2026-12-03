@@ -33,7 +33,14 @@ public class WeaponDataSO : ScriptableObject
     [Tooltip("Seconds the combo is unavailable after it crits.")]
     [Min(0f)] public float comboCooldown = 5f;
 
+    [Header("Evolution")]
+    [Tooltip("Weapon this one turns into at max level while the player owns evolutionPassive (GDD §6). Empty = no evolution.")]
+    public WeaponDataSO evolution;
+    [Tooltip("Passive item the player must own for the evolution.")]
+    public PassiveItemSO evolutionPassive;
+
     public int MaxLevel => levels != null ? levels.Length : 0;
+    public bool HasEvolution => evolution != null && evolutionPassive != null;
 
     // Clamps rather than throwing: an out-of-range level is an authoring gap, and a
     // weapon firing with the nearest valid stats is easier to spot than an exception.
@@ -55,5 +62,10 @@ public class WeaponDataSO : ScriptableObject
         if (comboLength < MinComboLength || comboLength > MaxComboLength)
             Debug.LogWarning(
                 $"Weapon '{id}' combo sequence has {comboLength} arrow(s); it needs {MinComboLength}-{MaxComboLength}.", this);
+
+        if ((evolution != null) != (evolutionPassive != null))
+            Debug.LogWarning($"Weapon '{id}' needs both an evolution and its passive item, or neither.", this);
+        if (evolution == this)
+            Debug.LogWarning($"Weapon '{id}' evolves into itself.", this);
     }
 }

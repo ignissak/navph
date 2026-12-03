@@ -6,9 +6,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Collection (GDD §5.2): the content database in three tabs, a card grid on the left
+// Collection (GDD §5.2): the content database in four tabs, a card grid on the left
 // and the selected entry on the right. Entries not met yet (CollectionProgress) show as a silhouette and "???".
-// Q/E or Tab switch tabs, 1-3 jump to one, arrows/WASD browse, Esc goes back.
+// Q/E or Tab switch tabs, 1-4 jump to one, arrows/WASD browse, Esc goes back.
 // The mouse clicks tabs and cards, hovers cards and scrolls the grid.
 public class CollectionScreen : MonoBehaviour
 {
@@ -20,7 +20,7 @@ public class CollectionScreen : MonoBehaviour
     const float Margin = 60f;
     const string Accent = "#19D3F3"; // NeonPalette.Cyan
 
-    static readonly string[] TabNames = { "Weapons", "Passive items", "Enemies & bosses" };
+    static readonly string[] TabNames = { "Weapons", "Evolutions", "Passive items", "Enemies & bosses" };
 
     [SerializeField] ContentDatabase content;
     [Tooltip("Menu that opens this screen and gets the focus back on Esc. Empty = standalone.")]
@@ -68,8 +68,8 @@ public class CollectionScreen : MonoBehaviour
         public Text label;
     }
 
-    readonly List<Entry>[] entries = { new List<Entry>(), new List<Entry>(), new List<Entry>() };
-    readonly int[] selectedPerTab = new int[3];
+    readonly List<Entry>[] entries = { new List<Entry>(), new List<Entry>(), new List<Entry>(), new List<Entry>() };
+    readonly int[] selectedPerTab = new int[TabNames.Length];
     readonly List<Card> cards = new List<Card>();
     TabButton[] tabButtons;
 
@@ -156,6 +156,7 @@ public class CollectionScreen : MonoBehaviour
         else if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) ShowTab(0);
         else if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) ShowTab(1);
         else if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) ShowTab(2);
+        else if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) ShowTab(3);
         else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Move(-1);
         else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Move(1);
         else if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Move(-Columns);
@@ -309,10 +310,12 @@ public class CollectionScreen : MonoBehaviour
         foreach (List<Entry> list in entries) list.Clear();
         foreach (WeaponDataSO weapon in content.Weapons)
             if (weapon != null) entries[0].Add(FromWeapon(weapon));
+        foreach (WeaponDataSO evolution in content.Evolutions)
+            if (evolution != null) entries[1].Add(FromEvolution(evolution, content.EvolvesFrom(evolution)));
         foreach (PassiveItemSO passive in content.Passives)
-            if (passive != null) entries[1].Add(FromPassive(passive));
+            if (passive != null) entries[2].Add(FromPassive(passive, content.Weapons));
         foreach (EnemySO enemy in content.Enemies)
-            if (enemy != null) entries[2].Add(FromEnemy(enemy));
+            if (enemy != null) entries[3].Add(FromEnemy(enemy));
     }
 
     static Entry FromWeapon(WeaponDataSO data) => new Entry
@@ -326,13 +329,35 @@ public class CollectionScreen : MonoBehaviour
         icon = data.icon,
     };
 
-    static Entry FromPassive(PassiveItemSO data) => new Entry
+    // `from` is the weapon that evolves into it; null when no weapon links to it yet.
+    static Entry FromEvolution(WeaponDataSO data, WeaponDataSO from)
+    {
+        bool linked = from != null && from.HasEvolution;
+        string weapon = linked ? NameOf(from.displayName, from) : "";
+        string passive = linked ? NameOf(from.evolutionPassive.displayName, from.evolutionPassive) : "";
+        var sb = new StringBuilder();
+        if (linked) Line(sb, "Evolves from", $"{weapon} + {passive}");
+        return new Entry
+        {
+            id = data.id,
+            name = NameOf(data.displayName, data),
+            kind = "EVOLUTION",
+            description = data.description,
+            details = sb.Append(WeaponDetails(data)).ToString(),
+            lockedHint = linked
+                ? $"Max out {weapon} while holding {passive} and evolve it in a run."
+                : "Evolve a weapon in a run to add it to the collection.",
+            icon = data.icon,
+        };
+    }
+
+    static Entry FromPassive(PassiveItemSO data, IReadOnlyList<WeaponDataSO> weapons) => new Entry
     {
         id = data.id,
         name = NameOf(data.displayName, data),
         kind = "PASSIVE ITEM",
         description = data.description,
-        details = PassiveDetails(data),
+        details = PassiveDetails(data, weapons),
         lockedHint = "Take it in a run to add it to the collection.",
         icon = data.icon,
     };
@@ -384,6 +409,9 @@ public class CollectionScreen : MonoBehaviour
         }
         if (data.comboSequence != null && data.comboSequence.Length > 0)
             Line(sb, "Combo", string.Join(" ", data.comboSequence));
+        if (data.HasEvolution)
+            Line(sb, "Evolves into", $"{NameOf(data.evolution.displayName, data.evolution)} " +
+                $"(max level + {NameOf(data.evolutionPassive.displayName, data.evolutionPassive)})");
 
         // Level 1's text is the item description, so the list starts at level 2.
         bool header = false;
@@ -392,7 +420,7 @@ public class CollectionScreen : MonoBehaviour
         return sb.ToString().TrimEnd('\n');
     }
 
-    static string PassiveDetails(PassiveItemSO data)
+    static string PassiveDetails(PassiveItemSO data, IReadOnlyList<WeaponDataSO> weapons)
     {
         var sb = new StringBuilder();
         int max = data.MaxLevel;
@@ -413,6 +441,10 @@ public class CollectionScreen : MonoBehaviour
         }
         if (data is DanceShoesSO shoes)
             Line(sb, "Groove", $"+{Percent(shoes.damagePerStack)} damage per stack, max {shoes.maxStacks} stacks");
+        foreach (WeaponDataSO weapon in weapons)
+            if (weapon != null && weapon.HasEvolution && weapon.evolutionPassive == data)
+                Line(sb, "Evolves", $"{NameOf(weapon.displayName, weapon)} into " +
+                    $"{NameOf(weapon.evolution.displayName, weapon.evolution)}");
 
         bool header = false;
         for (int level = 1; level <= max; level++)
