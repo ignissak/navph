@@ -9,6 +9,8 @@ public class InventoryHUD : MonoBehaviour
     [SerializeField] float slotSize = 88f;
     [SerializeField] Color activeFrameColor = new Color(0.55f, 0.15f, 0.6f, 0.85f);
     [SerializeField] Color passiveFrameColor = new Color(0.15f, 0.35f, 0.6f, 0.85f);
+    [Tooltip("Font of every text on the HUD, same as the menu. Empty = the built-in font.")]
+    [SerializeField] Font headingFont;
 
     class Slot
     {
@@ -117,6 +119,7 @@ public class InventoryHUD : MonoBehaviour
             icon.rectTransform.offsetMax = new Vector2(-8f, -8f);
 
             Text level = RuntimeUI.CreateText(frame.transform, "Level", 24, TextAnchor.LowerRight);
+            if (headingFont != null) level.font = headingFont;
             RuntimeUI.Stretch(level.rectTransform);
             level.rectTransform.offsetMin = new Vector2(4f, 2f);
             level.rectTransform.offsetMax = new Vector2(-6f, -2f);

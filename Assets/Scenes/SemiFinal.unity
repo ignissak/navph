@@ -133,7 +133,7 @@ PrefabInstance:
       objectReference: {fileID: 1500000013}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: weaponPool.Array.size
-      value: 7
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: 'weaponPool.Array.data[0]'
@@ -163,6 +163,10 @@ PrefabInstance:
       propertyPath: 'weaponPool.Array.data[6]'
       value: 
       objectReference: {fileID: 11400000, guid: 864be56c24c5542adb081e9a3b55e6b6, type: 2}
+    - target: {fileID: -1724152829632400719, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
+      propertyPath: 'weaponPool.Array.data[7]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 0ed49d5d7ea289e46b1fd5c2c61a9da3, type: 2}
     - target: {fileID: 5696051852215738940, guid: ffd262a4af2b9de4885fa6bcd4e39bea, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.5
@@ -385,6 +389,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreHUD
   score: {fileID: 0}
   offset: {x: -24, y: -24}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!114 &442327862
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -446,6 +451,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunEndScreen
   runState: {fileID: 0}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
   fadeDuration: 1.5
   winFade: {r: 1, g: 0.85, b: 0.55, a: 0.85}
   loseFade: {r: 0.25, g: 0, b: 0.05, a: 0.85}
@@ -527,11 +533,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.PixelPerfectCamera
   m_ComponentVersion: 1
   m_AssetsPPU: 32
-  m_RefResolutionX: 960
-  m_RefResolutionY: 540
-  m_CropFrame: 0
+  m_RefResolutionX: 854
+  m_RefResolutionY: 480
+  m_CropFrame: 4
   m_GridSnapping: 2
-  m_FilterMode: 0
+  m_FilterMode: 1
   m_UpscaleRT: 0
   m_PixelSnapping: 0
   m_CropFrameX: 0
@@ -805,52 +811,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1048575232
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1048575234}
-  - component: {fileID: 1048575233}
-  m_Layer: 0
-  m_Name: Damage Numbers
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1048575233
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1048575232}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9590630295837ad4587ef900d138d579, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DamageNumbers
-  config: {fileID: 11400000, guid: f714a8c81c6485143b24f6877373cf0c, type: 2}
-  sortingOrder: 50
---- !u!4 &1048575234
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1048575232}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1100315310
 GameObject:
   m_ObjectHideFlags: 0
@@ -928,6 +888,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaveHUD
   waves: {fileID: 1187793681}
   infoOffset: {x: 24, y: -96}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!4 &1124887178
 Transform:
   m_ObjectHideFlags: 0
@@ -1038,6 +999,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemChoiceScreen
   maxCards: 3
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
   dimColor: {r: 0, g: 0, b: 0, a: 0.75}
   cardColor: {r: 0.16, g: 0.08, b: 0.24, a: 1}
   cardSelectedColor: {r: 0.55, g: 0.15, b: 0.6, a: 1}
@@ -1119,6 +1081,7 @@ MonoBehaviour:
   slotSize: 88
   activeFrameColor: {r: 0.55, g: 0.15, b: 0.6, a: 0.85}
   passiveFrameColor: {r: 0.15, g: 0.35, b: 0.6, a: 0.85}
+  headingFont: {fileID: 12800000, guid: 5ef59cac114024cceb7c51e4203d904e, type: 3}
 --- !u!1001 &1500000030
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1305,6 +1268,53 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7ad26a871e594fe4caba354c7bdd9231, type: 3}
+--- !u!1 &1914478046
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1722832217}
+  - component: {fileID: 911811585}
+  m_Layer: 0
+  m_Name: BloodDrops
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1722832217
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1914478046}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &911811585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1914478046}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca4dfd3dcf2643b6ad4d654be4baffde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BloodDropSpawner
+  prefab: {fileID: 1177483638792861993, guid: d70b1ca1d95b4029b14ff9889303aef4, type: 3}
+  config: {fileID: 11400000, guid: f75381170b5b477d90a09a2ba9478014, type: 2}
+  player: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1323,7 +1333,7 @@ SceneRoots:
   - {fileID: 1500000021}
   - {fileID: 442327863}
   - {fileID: 564063957}
-  - {fileID: 1048575234}
   - {fileID: 1100315312}
   - {fileID: 1560681211}
   - {fileID: 1879466961}
+  - {fileID: 1722832217}

@@ -9,6 +9,8 @@ using UnityEngine.UI;
 public class RunEndScreen : MonoBehaviour
 {
     [SerializeField] RunStateManager runState;
+    [Tooltip("Font of every text on the screen, same as the menu. Empty = the built-in font.")]
+    [SerializeField] Font headingFont;
     [Tooltip("Seconds of fade before the panel shows. Unscaled: the game is paused by then.")]
     [SerializeField] float fadeDuration = 1.5f;
     [SerializeField] Color winFade = new Color(1f, 0.85f, 0.55f, 0.85f);
@@ -143,15 +145,15 @@ public class RunEndScreen : MonoBehaviour
         column.childForceExpandWidth = true;
         column.childForceExpandHeight = false;
 
-        title = RuntimeUI.CreateText(panel.transform, "Title", 88, TextAnchor.MiddleCenter);
+        title = CreateText(panel.transform, "Title", 88, TextAnchor.MiddleCenter);
         title.gameObject.AddComponent<Outline>().effectColor = Color.black;
         RuntimeUI.Size(title, 0f, 110f);
 
-        subtitle = RuntimeUI.CreateText(panel.transform, "Subtitle", 30, TextAnchor.MiddleCenter);
+        subtitle = CreateText(panel.transform, "Subtitle", 30, TextAnchor.MiddleCenter);
         subtitle.color = new Color(1f, 1f, 1f, 0.75f);
         RuntimeUI.Size(subtitle, 0f, 50f);
 
-        stats = RuntimeUI.CreateText(panel.transform, "Stats", 40, TextAnchor.MiddleCenter);
+        stats = CreateText(panel.transform, "Stats", 40, TextAnchor.MiddleCenter);
         stats.lineSpacing = 1.2f;
         RuntimeUI.Size(stats, 0f, 240f);
 
@@ -178,9 +180,16 @@ public class RunEndScreen : MonoBehaviour
         button.transition = Selectable.Transition.None;
         button.onClick.AddListener(() => Press(index));
 
-        Text text = RuntimeUI.CreateText(image.transform, "Label", 40, TextAnchor.MiddleCenter);
+        Text text = CreateText(image.transform, "Label", 40, TextAnchor.MiddleCenter);
         text.text = label.ToUpperInvariant();
         RuntimeUI.Stretch(text.rectTransform);
         return image;
+    }
+
+    Text CreateText(Transform parent, string name, int size, TextAnchor anchor)
+    {
+        Text text = RuntimeUI.CreateText(parent, name, size, anchor);
+        if (headingFont != null) text.font = headingFont;
+        return text;
     }
 }

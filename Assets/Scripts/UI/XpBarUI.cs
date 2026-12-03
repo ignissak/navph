@@ -10,6 +10,28 @@ public class XpBarUI : MonoBehaviour
     [SerializeField] RectTransform fill;
     [SerializeField] TMP_Text levelLabel;
     [SerializeField] TMP_Text xpLabel; // optional
+    [Tooltip("Font of the labels, same as the menu. Empty = the font set on the labels.")]
+    [SerializeField] Font headingFont;
+
+    TMP_FontAsset labelFont;
+
+    // The project has no TMP asset for the menu font, so one is built from it here.
+    void Awake()
+    {
+        if (headingFont == null) return;
+        labelFont = TMP_FontAsset.CreateFontAsset(headingFont);
+        if (labelFont == null) return;
+        if (levelLabel != null) levelLabel.font = labelFont;
+        if (xpLabel != null) xpLabel.font = labelFont;
+    }
+
+    void OnDestroy()
+    {
+        if (labelFont == null) return;
+        foreach (Texture2D atlas in labelFont.atlasTextures) Destroy(atlas);
+        Destroy(labelFont.material);
+        Destroy(labelFont);
+    }
 
     void OnEnable() => Subscribe();
     void OnDisable() => Unsubscribe();
