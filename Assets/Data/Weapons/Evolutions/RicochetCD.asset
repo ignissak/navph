@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
   id: ricochet_cd
   displayName: Ricochet CD
-  description: Evolved CD. Bounces from enemy to enemy before it flies back.
-  icon: {fileID: 21300000, guid: 2671ae2c0fe640c78279a5cfd9299308, type: 3}
+  description: A golden CD that ricochets from enemy to enemy, then flies back to you.
+  icon: {fileID: -800711980, guid: b15b712c56f140ada7b5671215665f44, type: 3}
   weaponPrefab: {fileID: 1908603719537275153, guid: c8516a8dec694975ba1c5219f371e5e5, type: 3}
   levels:
   - damage: 11
@@ -28,7 +28,7 @@ MonoBehaviour:
     speed: 11
     knockback: 0.5
     critBonus: 0
-    upgradeText: Evolved CD. Bounces from enemy to enemy before it flies back.
+    upgradeText: A golden CD that ricochets from enemy to enemy, then flies back to you.
   - damage: 11
     interval: 1.275
     area: 5
