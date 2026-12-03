@@ -54,6 +54,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
 
   protected EnemyManager Manager => manager;
   protected SpriteRenderer Sprite => sprite;
+  protected Collider2D PlayerBody => playerBody;
 
   protected virtual void Awake()
   {
