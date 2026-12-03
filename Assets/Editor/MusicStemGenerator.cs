@@ -70,7 +70,7 @@ public static class MusicStemGenerator
     };
     cfg.bossThemes = new System.Collections.Generic.List<BossTheme>
     {
-      new BossTheme { boss = Load<EnemySO>("Assets/Data/Enemies/TestBossDJ.asset"),          clip = Clip("BossDJ") },
+      new BossTheme { boss = Load<EnemySO>("Assets/Data/Enemies/DJ.asset"),          clip = Clip("BossDJ") },
       new BossTheme { boss = Load<EnemySO>("Assets/Data/Enemies/TestBossSBSkar.asset"),      clip = Clip("BossBouncer") },
       new BossTheme { boss = Load<EnemySO>("Assets/Data/Enemies/TestBossUpratovacka.asset"), clip = Clip("BossCleaner") },
     };
