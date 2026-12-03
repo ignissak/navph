@@ -15,7 +15,7 @@ MonoBehaviour:
   id: energy_drink
   displayName: Energy Drink
   description: Weapons attack 5% more often.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 19e3fc6f52a9426097367b1d1ff85810, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: -0.05

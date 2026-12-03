@@ -15,7 +15,7 @@ MonoBehaviour:
   id: mocktail
   displayName: Mocktail
   description: Every level-up heals you and gives a short burst of speed.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 779e05d91866436eb92bf82dd1e022a3, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0

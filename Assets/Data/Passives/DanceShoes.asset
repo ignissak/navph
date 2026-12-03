@@ -15,7 +15,7 @@ MonoBehaviour:
   id: dance_shoes
   displayName: Dance Shoes
   description: Moving builds groove (+1 per 0.5 s, max 10); standing still drains it (-1 per 0.25 s). +2% damage per stack.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 781ee08f48134804937941f8c526f7a8, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0
