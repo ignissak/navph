@@ -15,9 +15,9 @@ MonoBehaviour:
   healShare: 0.15
   pickupRadius: 0.5
   magnetSpeed: 9
-  spawnInterval: 30
-  maxActive: 3
-  onScreenChance: 0.25
+  spawnInterval: 60
+  maxActive: 2
+  onScreenChance: 0.2
   minPlayerDistance: 3
   offScreenMin: 0.5
   offScreenMax: 3

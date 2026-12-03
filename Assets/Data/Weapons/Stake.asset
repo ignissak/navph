@@ -20,7 +20,7 @@ MonoBehaviour:
   levels:
   - damage: 6
     interval: 1
-    area: 1.5
+    area: 2
     radius: 0
     count: 2
     duration: 0.15
@@ -30,7 +30,7 @@ MonoBehaviour:
     upgradeText: Stabs the nearest enemy and pierces through.
   - damage: 7.2
     interval: 1
-    area: 1.5
+    area: 2
     radius: 0
     count: 2
     duration: 0.15
@@ -40,7 +40,7 @@ MonoBehaviour:
     upgradeText: +20% damage
   - damage: 7.2
     interval: 1
-    area: 1.8
+    area: 2.4
     radius: 0
     count: 2
     duration: 0.15
@@ -50,7 +50,7 @@ MonoBehaviour:
     upgradeText: +20% reach
   - damage: 7.2
     interval: 1
-    area: 1.8
+    area: 2.4
     radius: 0
     count: 3
     duration: 0.15
@@ -60,7 +60,7 @@ MonoBehaviour:
     upgradeText: Pierces one more enemy
   - damage: 7.2
     interval: 0.85
-    area: 1.8
+    area: 2.4
     radius: 0
     count: 3
     duration: 0.15
@@ -70,7 +70,7 @@ MonoBehaviour:
     upgradeText: -15% interval
   - damage: 8.4
     interval: 0.85
-    area: 1.8
+    area: 2.4
     radius: 0
     count: 3
     duration: 0.15
