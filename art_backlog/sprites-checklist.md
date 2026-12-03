@@ -1,8 +1,6 @@
 # Sprity: čo hra potrebuje a čo je hotové
 
-Stav k 3. 12. 2026. Zdroje: všetky GitHub issues (otvorené aj zatvorené), GDD v1.2 (`docs/GDD_Vampire_Disco.tex`) a kód/assety na **`origin/main` (commit `ed02ee9`)**.
-
-> Lokálny `main` je pozadu za `origin/main` (chýba v ňom napr. #92 Kostlivčí poklad, #113 blood drop, SBSkár sprite sheet). Overoval som preto `origin/main`. Pred ďalšou prácou si sprav `git pull`.
+Stav k 3. 12. 2026. Zdroje: všetky GitHub issues (otvorené aj zatvorené), GDD v1.2 (`docs/GDD_Vampire_Disco.tex`) a kód/assety na **`origin/main` (commit `ed02ee9`)**, doplnené o PR #122 (dočasné textové ikony, commit `2c7f27b`).
 
 Ako som to overil: pre každý prefab, `WeaponDataSO`/`PassiveItemSO` a animáciu som zistil, na ktorý obrázok odkazuje (cez GUID v `.meta` súboroch). Prázdne pole `icon: {fileID: 0}` = žiadna ikona. Odkaz na `guid: 0000000000000000f000000000000000, fileID: 10913` = vstavaný Unity sprite **Knob** (biely kruh), teda placeholder. Efekty kreslené kódom (LineRenderer, ParticleSystem) sú „bez spritu“ a pri nich rozhoduje, či ich kód/issue označuje ako placeholder.
 
@@ -44,8 +42,8 @@ Legenda: `[x]` hotové (vlastný sprite je v hre) · `[~]` je tam náhradná gra
 - [x] Disco Ball – `disco_ball.png`
 - [x] CD – `cd.png`
 - [x] Glass Bottle – používa sprite letiacej fľaše `Art/Weapons/Effects/bottle.png` (nie samostatnú ikonu ako ostatné)
-- [ ] Parketový kolík – ikona chýba (#99)
-- [ ] Trblietky – ikona chýba (#99)
+- [~] Parketový kolík – len dočasná textová ikona z PR #122 (#99)
+- [~] Trblietky – len dočasná textová ikona z PR #122 (#99)
 
 ### Zbrane: efekty útokov
 - [x] Boom Box – pulz `circle_wave.png`
@@ -68,16 +66,16 @@ Legenda: `[x]` hotové (vlastný sprite je v hre) · `[~]` je tam náhradná gra
 - [ ] Trblietky → Supernova: ikona, výbuch, menšie oblaky
 
 ### Pasívne predmety: ikony
-- [ ] Zvýšenie zisku XP (`XpBoost.asset`) (#99)
-- [ ] Zvýšenie range zbraní (`RangeBoost.asset`) (#99)
-- [ ] Parochňa (`Armor.asset`) (#99)
-- [ ] Tanečné topánky (`DanceShoes.asset`) (#99)
-- [ ] Magnet (`Magnet.asset`) (#99)
-- [ ] Energy drink (`EnergyDrink.asset`) (#99)
-- [ ] Mocktail (`Mocktail.asset`) (#99)
-- [ ] Glow stick náramok (`GlowStick.asset`) (#99)
+- [~] Zvýšenie zisku XP (`XpBoost.asset`) – len textová ikona z PR #122 (#99)
+- [~] Zvýšenie range zbraní (`RangeBoost.asset`) – len textová ikona z PR #122 (#99)
+- [~] Parochňa (`Armor.asset`) – len textová ikona z PR #122 (#99)
+- [~] Tanečné topánky (`DanceShoes.asset`) – len textová ikona z PR #122 (#99)
+- [~] Magnet (`Magnet.asset`) – len textová ikona z PR #122 (#99)
+- [~] Energy drink (`EnergyDrink.asset`) – len textová ikona z PR #122 (#99)
+- [~] Mocktail (`Mocktail.asset`) – len textová ikona z PR #122 (#99)
+- [~] Glow stick náramok (`GlowStick.asset`) – len textová ikona z PR #122 (#99)
 - [~] Kostlivčí poklad (`SkeletonTreasure.asset`) – zatiaľ používa sprite Disco kostlivca (#99)
-- [ ] Topánky s platformou (`PlatformShoes.asset`) – v GDD v1.2 len v „good-to-have“ (§11), v hre je (#99)
+- [~] Topánky s platformou (`PlatformShoes.asset`) – len textová ikona z PR #122; v GDD v1.2 len v „good-to-have“ (§11), v hre je (#99)
 - [ ] Prsteň Dana nekonečného – v GDD (§8), v hre nie je, issue nemá
 
 ### Pasívne predmety: postavy a efekty
@@ -118,8 +116,8 @@ Všetko, čo nemá vlastnú grafiku: chýba úplne alebo je tam len placeholder.
 - **Nepriateľ, Pavúk** – rýchly cik-cak beh, strieľa sieť, ktorá spomalí hráča. Sprite pavúka aj siete sú placeholdery na prerobenie. (#117)
 
 ### Zbrane
-- **Weapon, Parketový kolík** – štartovná zbraň: krátke bodnutie k najbližšiemu nepriateľovi, prerazí 2 nepriateľov (dmg 6, interval 1 s, dosah 48 px). Chýba **ikona** (#99) a **sprite kolíka pri bodnutí** (normálny + combo vzhľad), teraz je to hnedá čiara (#101). Evolúcia s Parochňou: kolík sa zasekne v nepriateľovi a po 1 s vybuchne.
-- **Weapon, Trblietky** – hodí oblak trblietok na vzdialeného nepriateľa; oblak 2 s stojí a každých 0,5 s zraňuje všetkých vo vnútri (dosah hodu 140 px, polomer 40 px). Chýba **ikona** (#99) a vlastný vzhľad **oblaku** (teraz štvorcové častice + kruh, placeholder). Evolúcia s Glow stick náramkom: Supernova.
+- **Weapon, Parketový kolík** – štartovná zbraň: krátke bodnutie k najbližšiemu nepriateľovi, prerazí 2 nepriateľov (dmg 6, interval 1 s, dosah 48 px). Chýba skutočná **ikona** (teraz textová z PR #122, #99) a **sprite kolíka pri bodnutí** (normálny + combo vzhľad), teraz je to hnedá čiara (#101). Evolúcia s Parochňou: kolík sa zasekne v nepriateľovi a po 1 s vybuchne.
+- **Weapon, Trblietky** – hodí oblak trblietok na vzdialeného nepriateľa; oblak 2 s stojí a každých 0,5 s zraňuje všetkých vo vnútri (dosah hodu 140 px, polomer 40 px). Chýba skutočná **ikona** (teraz textová z PR #122, #99) a vlastný vzhľad **oblaku** (teraz štvorcové častice + kruh, placeholder). Evolúcia s Glow stick náramkom: Supernova.
 
 ### Evolúcie zbraní (#112, ku každej ikona + efekty)
 - **Evolution, oneskorená detonácia** (Parketový kolík + Parochňa) – kolík sa zasekne v nepriateľovi a po 1 s exploduje. Sprity: ikona, zaseknutý kolík, výbuch.
@@ -132,6 +130,7 @@ Všetko, čo nemá vlastnú grafiku: chýba úplne alebo je tam len placeholder.
 - **Evolution, Supernova** (Trblietky + Glow stick náramok) – oblak na konci vybuchne a rozpadne sa na tri menšie. Sprity: ikona, výbuch, menšie oblaky.
 
 ### Pasívne predmety (ikony do HUD, kariet a Zbierky, #99)
+Okrem Kostlivčieho pokladu a Prsteňa majú od PR #122 všetky dočasnú textovú ikonu (názov v pixelových písmenách v azúrovom rámčeku). Skutočná ikona stále chýba.
 Ikony majú zodpovedať existujúcim ikonám zbraní (32×32 animovaný pás, Point filter); vzor sú pracovné ikony v `docs/img/ikony/`.
 - **Passive, Zvýšenie zisku XP** – +5 % XP za level (max 5). Evolvuje CD. Vzor `xp.png`.
 - **Passive, Zvýšenie range zbraní** – +10 % dosah všetkých zbraní za level (max 2). Evolvuje Boom Box. Vzor `range.png`.
