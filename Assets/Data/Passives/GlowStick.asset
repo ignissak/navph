@@ -15,7 +15,7 @@ MonoBehaviour:
   id: glow_stick
   displayName: Glow Stick Bracelet
   description: Slowly regenerates HP, even while you are hit.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 0956ab435bd541069dec72cfe4f7e362, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0

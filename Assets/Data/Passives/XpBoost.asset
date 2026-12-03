@@ -15,7 +15,7 @@ MonoBehaviour:
   id: xp_boost
   displayName: XP Boost
   description: +5% XP gained.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: c894a2151a6044359fb222a48752353d, type: 3}
   levels:
   - damageBonus: 0
     intervalBonus: 0
