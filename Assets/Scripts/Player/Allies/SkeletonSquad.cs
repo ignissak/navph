@@ -15,6 +15,8 @@ public class SkeletonSquad : MonoBehaviour
   PassiveItem item;
   SkeletonTreasureSO data;
   readonly List<AllySkeleton> alive = new List<AllySkeleton>();
+  // Every skeleton and bone made, pooled or out. They are not parented to the player.
+  readonly List<GameObject> spawned = new List<GameObject>();
   ObjectPool<AllySkeleton> skeletons;
   ObjectPool<AllyBone> bones;
   LayerMask enemyMask;
@@ -34,13 +36,30 @@ public class SkeletonSquad : MonoBehaviour
     enemyMask = LayerMask.GetMask(Enemy.LayerName);
   }
 
-  void OnEnable() => inventory.SlotChanged += OnSlotChanged;
-  void OnDisable() => inventory.SlotChanged -= OnSlotChanged;
+  void OnEnable()
+  {
+    inventory.SlotChanged += OnSlotChanged;
+    stats.Died += OnDied;
+  }
 
+  void OnDisable()
+  {
+    inventory.SlotChanged -= OnSlotChanged;
+    stats.Died -= OnDied;
+  }
+
+  // The pools only hold what is back in them, so the ones still out go here too.
   void OnDestroy()
   {
-    skeletons?.Clear();
-    bones?.Clear();
+    for (int i = 0; i < spawned.Count; i++)
+      if (spawned[i] != null) Destroy(spawned[i]);
+    spawned.Clear();
+    alive.Clear();
+  }
+
+  void OnDied()
+  {
+    for (int i = alive.Count - 1; i >= 0; i--) alive[i].FallApart();
   }
 
   void OnSlotChanged(SlotKind kind, int slot)
@@ -140,10 +159,11 @@ public class SkeletonSquad : MonoBehaviour
     Prewarm(bones, most * 2);
   }
 
-  static T Create<T>(GameObject prefab) where T : Component
+  T Create<T>(GameObject prefab) where T : Component
   {
     // Not parented to the player: skeletons walk and bones fly on their own.
     GameObject go = Instantiate(prefab);
+    spawned.Add(go);
     go.SetActive(false);
     return go.GetComponent<T>();
   }

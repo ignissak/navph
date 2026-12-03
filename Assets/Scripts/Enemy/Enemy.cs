@@ -230,8 +230,9 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     }
   }
 
-  // `ally` is the skeleton the enemy goes for (null = the player), `allyDist` the distance to it.
-  // Contact and aura hit what the enemy goes for; shots and boss attacks always go at the player.
+  // `ally` is the skeleton the enemy goes for (null = none), `allyDist` the distance to it.
+  // Contact and aura hit the player and that skeleton, whichever are in reach; shots and boss
+  // attacks always go at the player.
   void Attack(float dt, Vector2 pos, Vector2 dir, float dist, AllySkeleton ally, float allyDist)
   {
     if (playerStats == null || playerBody == null || playerStats.IsDead) return;
@@ -240,28 +241,33 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     attackTimer -= dt;
     if (attackTimer > 0f) return;
 
-    Collider2D victim = ally != null ? ally.Body : playerBody;
-    float victimDist = ally != null ? allyDist : dist;
-    float victimRadius = ally != null ? ally.Radius : PlayerRadius;
-
     switch (Data.attack)
     {
       case EnemyAttack.Contact:
       {
-        float reach = bodyRadius + victimRadius;
-        if (victimDist > reach) return;
+        bool hitsPlayer = dist <= bodyRadius + PlayerRadius;
+        bool hitsAlly = ally != null && allyDist <= bodyRadius + ally.Radius;
+        if (!hitsPlayer && !hitsAlly) return;
         attackTimer = Data.attackCooldown;
         // Computed per hit from the asset, never written back, so damage cannot compound.
-        DamageResolver.Apply(victim, PlayerHit(HitDamage(Data.damage)), pos);
+        DamageInfo hit = PlayerHit(HitDamage(Data.damage));
+        if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
+        if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
         break;
       }
 
       case EnemyAttack.Aura:
-        if (victimDist > Data.attackRange) return;
+      {
+        bool hitsPlayer = dist <= Data.attackRange;
+        bool hitsAlly = ally != null && allyDist <= Data.attackRange;
+        if (!hitsPlayer && !hitsAlly) return;
         attackTimer = Data.attackCooldown;
         // Damage per second
-        DamageResolver.Apply(victim, PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown), pos);
+        DamageInfo hit = PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown);
+        if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
+        if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
         break;
+      }
 
       case EnemyAttack.Ranged:
         if (dist > Data.attackRange || Data.projectile == null) return;
