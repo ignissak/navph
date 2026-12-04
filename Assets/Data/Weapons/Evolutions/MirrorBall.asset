@@ -18,7 +18,7 @@ MonoBehaviour:
   icon: {fileID: -2627101080004319573, guid: d29e2b7c249747db872bb7506401d845, type: 3}
   weaponPrefab: {fileID: 1000000000000000001, guid: ea9fe925232649e4a42acb04be8abe92, type: 3}
   levels:
-  - damage: 4.5
+  - damage: 0.5
     interval: 4.5
     area: 40
     radius: 0
@@ -29,7 +29,7 @@ MonoBehaviour:
     knockback: 0
     critBonus: 0
     upgradeText: A chrome ball whose long beams bounce off the edges of the screen.
-  - damage: 4.5
+  - damage: 0.5
     interval: 4.5
     area: 40
     radius: 0
@@ -40,7 +40,7 @@ MonoBehaviour:
     knockback: 0
     critBonus: 0
     upgradeText: +1 bounce
-  - damage: 5.4
+  - damage: 0.6
     interval: 4.5
     area: 40
     radius: 0
