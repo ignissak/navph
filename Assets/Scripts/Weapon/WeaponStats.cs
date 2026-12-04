@@ -11,6 +11,8 @@ public struct WeaponStats
     public int count;
     public int bounces;
     public float duration;
+    public float lifetime;
+    public float tickInterval;
     public float speed;
     public float knockback;
 
@@ -26,6 +28,8 @@ public struct WeaponStats
             // The range passive scales reach (`area`), not the size of a cloud or zone (GDD §7.2).
             radius = level.radius,
             duration = level.duration,
+            lifetime = level.lifetime,
+            tickInterval = level.tickInterval,
             speed = level.speed,
             // Knockback is a feel constant, not a power stat.
             knockback = level.knockback,
