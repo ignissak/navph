@@ -18,6 +18,10 @@ public struct WeaponLevel
     [Tooltip("Times a shot bounces on (Ricochet CD: enemy to enemy, Mirror Ball: off the screen edges). 0 for weapons that do not bounce.")]
     public int bounces;
     public float duration;
+    [Tooltip("Seconds what a shot leaves behind stays (Sound System: speaker). 0 for weapons that leave nothing lasting.")]
+    public float lifetime;
+    [Tooltip("Seconds between ticks of what a shot leaves behind (Sound System: speaker pulses). 0 for weapons without such ticks.")]
+    public float tickInterval;
     public float speed;
     public float knockback;
     [Tooltip("Added to WeaponDataSO.critChance at this level (0.05 = +5 %). 0 for weapons without a crit upgrade.")]
