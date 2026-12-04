@@ -18,10 +18,18 @@ public class BoomBoxWeapon : Weapon
     protected ObjectPool<BoomBoxPulse> Pool => pool ??= new ObjectPool<BoomBoxPulse>(
         CreatePulse,
         pulse => pulse.gameObject.SetActive(true),
-        pulse => pulse.gameObject.SetActive(false),
+        ReleasePulse,
         pulse => { if (pulse != null) Destroy(pulse.gameObject); },
         collectionCheck: false,
         defaultCapacity: 2);
+
+    // A ring still playing when the weapon is destroyed (replaced by its evolution) finishes into
+    // a cleared pool nobody uses again: destroyed then, rather than kept hidden for the rest of the run.
+    void ReleasePulse(BoomBoxPulse pulse)
+    {
+        if (this == null) Destroy(pulse.gameObject);
+        else pulse.gameObject.SetActive(false);
+    }
 
     protected virtual void Awake()
     {
