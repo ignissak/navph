@@ -74,3 +74,5 @@ MonoBehaviour:
     upgradeText: Pulses 15% more often
   critChance: 0
   comboSequence: 000000000000000001000000
+  evolution: {fileID: 11400000, guid: ba08cfb90ed548e680de6959c8de3c71, type: 2}
+  evolutionPassive: {fileID: 11400000, guid: 8106981e5c5145babb27d86b5545a16a, type: 2}
