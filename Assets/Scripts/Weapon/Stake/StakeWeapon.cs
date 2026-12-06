@@ -14,6 +14,8 @@ public class StakeWeapon : Weapon
     [SerializeField] protected LayerMask enemyMask;
     [Tooltip("Hitbox width, units.")]
     [SerializeField] float width = 0.5f;
+    [Tooltip("Where the stab leaves the player, relative to the owner (about the hands; the owner's pivot is at the feet).")]
+    [SerializeField] Vector2 stabOrigin = new Vector2(0f, 0.8f);
     [Tooltip("Stabs created up front. Two cover a combo stab overlapping an auto one.")]
     [SerializeField] int prewarmCount = 2;
 
@@ -75,7 +77,7 @@ public class StakeWeapon : Weapon
     protected override void Fire(in WeaponStats stats, float damageMultiplier)
     {
         Transform owner = Owner != null ? Owner : transform;
-        Vector2 origin = owner.position;
+        Vector2 origin = (Vector2)owner.position + stabOrigin;
         float reach = Mathf.Max(0f, stats.area);
         Vector2 dir = Aim(owner, origin, reach);
 
@@ -151,7 +153,7 @@ public class StakeWeapon : Weapon
             }
             return;
         }
-        Pool.Get().Play(Pool, owner, dir, reach, duration, combo);
+        Pool.Get().Play(Pool, owner, stabOrigin, dir, reach, duration, combo);
     }
 
     // Runs after the stab dealt its damage, with the nearest enemy it hit and where it was before the hit.

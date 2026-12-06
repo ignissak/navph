@@ -50,6 +50,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   width: 0.5
+  stabOrigin: {x: 0, y: 0.8}
   prewarmCount: 2
   stuckPrefab: {fileID: 7198481140182758193, guid: c168e200c4704196a520c70ac0b7ecbe, type: 3}
   blastPrefab: {fileID: 8575956242266985640, guid: b0b1239a107656f210c5ac5e9aded5d2, type: 3}
