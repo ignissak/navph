@@ -4,7 +4,7 @@ using UnityEngine.Pool;
 
 // One enemy instance. It does not move itself: EnemyManager calls Step() once per frame
 // for every active enemy, so 300 enemies cost one Update, not 300.
-public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
+public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget, IKillable
 {
   public const string LayerName = "Enemy";
   const float PlayerRadius = 0.35f;
@@ -27,6 +27,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
 
   // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
   public event Action<Enemy> Died;
+
+  // Died for code that cannot see Enemy (weapons).
+  Action killed;
+  event Action IKillable.Killed { add => killed += value; remove => killed -= value; }
 
   // Current and max HP after every change; the boss bar listens.
   public event Action<float, float> HpChanged;
@@ -135,6 +139,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
   {
     if (IsDead) return;
     IsDead = true;
+    // Before Died: its listeners return the enemy to the pool.
+    killed?.Invoke();
     Died?.Invoke(this);
   }
 
