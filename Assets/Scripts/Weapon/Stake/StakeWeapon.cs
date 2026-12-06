@@ -11,7 +11,7 @@ using UnityEngine.Pool;
 public class StakeWeapon : Weapon
 {
     [SerializeField] StakeStab stabPrefab;
-    [SerializeField] LayerMask enemyMask;
+    [SerializeField] protected LayerMask enemyMask;
     [Tooltip("Hitbox width, units.")]
     [SerializeField] float width = 0.5f;
     [Tooltip("Stabs created up front. Two cover a combo stab overlapping an auto one.")]
@@ -33,7 +33,7 @@ public class StakeWeapon : Weapon
         collectionCheck: false,
         defaultCapacity: 2);
 
-    void Awake()
+    protected virtual void Awake()
     {
         if (stabPrefab == null) return;
         var warm = new StakeStab[Mathf.Max(0, prewarmCount)];
@@ -41,7 +41,7 @@ public class StakeWeapon : Weapon
         for (int i = 0; i < warm.Length; i++) Pool.Release(warm[i]);
     }
 
-    void OnDestroy() => pool?.Clear();
+    protected virtual void OnDestroy() => pool?.Clear();
 
     StakeStab CreateStab()
     {
@@ -82,8 +82,12 @@ public class StakeWeapon : Weapon
         CollectOnLine(origin, dir, reach);
         DamageInfo hit = ResolveHit(stats.damage, damageMultiplier, IsComboShot, stats.knockback, owner.gameObject);
         int pierce = Mathf.Min(Mathf.Max(1, stats.count), onLine.Count);
+        Collider2D first = pierce > 0 ? onLine[0].collider : null;
+        // Read before the hit: a killed enemy may be disabled or moved by its pool.
+        Vector2 firstAt = first != null ? (Vector2)first.bounds.center : origin;
         for (int i = 0; i < pierce; i++) DamageResolver.Apply(onLine[i].collider, hit, origin);
         onLine.Clear();
+        if (first != null) OnFirstHit(first, firstAt, dir, stats, hit);
 
         PlayStab(owner, dir, reach, stats.duration, IsComboShot);
     }
@@ -149,4 +153,8 @@ public class StakeWeapon : Weapon
         }
         Pool.Get().Play(Pool, owner, dir, reach, duration, combo);
     }
+
+    // Runs after the stab dealt its damage, with the nearest enemy it hit and where it was before the hit.
+    protected virtual void OnFirstHit(Collider2D target, Vector2 at, Vector2 dir, in WeaponStats stats,
+        in DamageInfo hit) { }
 }

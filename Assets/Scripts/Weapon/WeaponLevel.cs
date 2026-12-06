@@ -18,6 +18,8 @@ public struct WeaponLevel
     [Tooltip("Times a shot bounces on (Ricochet CD: enemy to enemy, Mirror Ball: off the screen edges). 0 for weapons that do not bounce.")]
     public int bounces;
     public float duration;
+    [Tooltip("Seconds before a shot's delayed effect goes off (Stake Bomb: the stuck stake explodes). 0 for weapons without one.")]
+    public float delay;
     public float speed;
     public float knockback;
     [Tooltip("Added to WeaponDataSO.critChance at this level (0.05 = +5 %). 0 for weapons without a crit upgrade.")]
