@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5195679537998824018
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4382116908069207741}
+  - component: {fileID: 5347382015050565968}
+  m_Layer: 0
+  m_Name: Stake Bomb Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4382116908069207741
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5195679537998824018}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5347382015050565968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5195679537998824018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a80360556cbd47a9b09c3a79c1a02ac9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VampireDisco.Combat::StakeBombWeapon
+  data: {fileID: 11400000, guid: 077aae8a8f9040e89de40c7f4f2f6271, type: 2}
+  stabPrefab: {fileID: 4384309007251780561, guid: b399091689346584f8899d08754acc4b, type: 3}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 64
+  width: 0.5
+  prewarmCount: 2
+  stuckPrefab: {fileID: 7198481140182758193, guid: c168e200c4704196a520c70ac0b7ecbe, type: 3}
+  blastPrefab: {fileID: 8575956242266985640, guid: b0b1239a107656f210c5ac5e9aded5d2, type: 3}
+  bombPrewarm: 3
