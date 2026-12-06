@@ -50,4 +50,5 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   width: 0.5
+  stabOrigin: {x: 0, y: 0.8}
   prewarmCount: 2
