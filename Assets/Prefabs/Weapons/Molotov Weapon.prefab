@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4838550166103359587
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2588137714867754849}
+  - component: {fileID: 7525299750391367094}
+  m_Layer: 0
+  m_Name: Molotov Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2588137714867754849
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4838550166103359587}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7525299750391367094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4838550166103359587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4515b07e8e60aff468cc47e469c2ca0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VampireDisco.Combat::MolotovWeapon
+  data: {fileID: 11400000, guid: d8b4af19673f6194cab61ae6aaf1c210, type: 2}
+  projectilePrefab: {fileID: 7983378163350722688, guid: 60ad68537b28a464094310b42693cc85, type: 3}
+  glassPrefab: {fileID: 0}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 64
+  screenMargin: 0.5
+  critMultiplier: 2
+  critSeed: 0
+  glassTickShare: 0.3
+  prewarmCount: 6
+  glassPrewarmCount: 0
+  firePrefab: {fileID: 1857851847838183805, guid: 8cba64fe80996a242b169a2db6d49c33, type: 3}
+  spreadDelay: 0.6
+  spreadCount: 2
+  spreadReach: 2.5
+  spreadStep: 0.9
+  maxFires: 40
+  firePrewarm: 12
