@@ -74,3 +74,5 @@ MonoBehaviour:
     upgradeText: Swept enemy shots fly back at enemies
   critChance: 0
   comboSequence: 020000000200000003000000
+  evolution: {fileID: 11400000, guid: c676a2daae70f984892637a13e64e05c, type: 2}
+  evolutionPassive: {fileID: 11400000, guid: eaa5a6e1870ef5c40921a1c4e80aad51, type: 2}

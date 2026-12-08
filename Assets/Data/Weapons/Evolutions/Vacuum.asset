@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1821dda401e784d769f6c4fd3e12c837, type: 3}
+  m_Name: Vacuum
+  m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
+  id: vacuum
+  displayName: Vacuum
+  description: A longer sweep that pulls enemies towards you and sends enemy shots back.
+  icon: {fileID: 599488211, guid: 5a901492161e4aa28afc00d2bf33df69, type: 3}
+  weaponPrefab: {fileID: 6006055874484832179, guid: dd1ebe6e698dbce49a0c3817425e0cef, type: 3}
+  levels:
+  - damage: 7
+    interval: 1
+    area: 120
+    radius: 0
+    count: 2
+    bounces: 0
+    duration: 0.25
+    speed: 0
+    knockback: 1
+    critBonus: 0
+    upgradeText: The sweep pulls enemies towards you.
+  - damage: 7
+    interval: 1
+    area: 120
+    radius: 0
+    count: 3
+    bounces: 0
+    duration: 0.25
+    speed: 0
+    knockback: 1
+    critBonus: 0
+    upgradeText: +1 sweep
+  - damage: 8.4
+    interval: 1
+    area: 120
+    radius: 0
+    count: 3
+    bounces: 0
+    duration: 0.25
+    speed: 0
+    knockback: 1
+    critBonus: 0
+    upgradeText: +20% damage
+  critChance: 0
+  comboSequence: 020000000200000003000000i
+  comboCooldown: 5
+  evolution: {fileID: 0}
+  evolutionPassive: {fileID: 0}
