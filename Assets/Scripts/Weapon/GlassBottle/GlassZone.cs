@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -9,16 +10,27 @@ public readonly struct GlassDrop
     public readonly IObjectPool<GlassZone> Pool;
     public readonly DamageInfo Tick;
     public readonly float Duration;
+    // Called where the bottle broke instead of dropping glass (Molotov: fire). Optional.
+    public readonly Action<Vector2, GlassDrop> Landed;
 
-    public GlassDrop(IObjectPool<GlassZone> pool, in DamageInfo tick, float duration)
+    public GlassDrop(IObjectPool<GlassZone> pool, in DamageInfo tick, float duration,
+        Action<Vector2, GlassDrop> landed = null)
     {
         Pool = pool;
         Tick = tick;
         Duration = duration;
+        Landed = landed;
     }
 
-    // default (no pool) or no duration: the bottle leaves no glass.
-    public bool IsValid => Pool != null && Duration > 0f;
+    // default (no pool or callback) or no duration: the bottle leaves nothing.
+    public bool IsValid => (Pool != null || Landed != null) && Duration > 0f;
+
+    public void Drop(Vector2 position, LayerMask enemyMask)
+    {
+        if (!IsValid) return;
+        if (Landed != null) Landed(position, this);
+        else Pool.Get().Play(Pool, position, Tick, Duration, enemyMask);
+    }
 }
 
 // Glass a shattered bottle leaves on the floor (GDD §6.3). It stays where the bottle broke
