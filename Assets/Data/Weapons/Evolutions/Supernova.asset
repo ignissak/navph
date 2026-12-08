@@ -15,7 +15,7 @@ MonoBehaviour:
   id: supernova
   displayName: Supernova
   description: Glitter clouds that explode when they run out and burst into three smaller clouds.
-  icon: {fileID: 0}
+  icon: {fileID: 1800810628, guid: 3e698719842f4ed0a6e1b4d8c7d54a6d, type: 3}
   weaponPrefab: {fileID: 4953453507159947516, guid: 7240128ea333805459a14490878e7e52, type: 3}
   levels:
   - damage: 2.4
