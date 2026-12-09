@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Who can't clean the toilet after themselves?! Throws bleach that leaves lasting poison zones on the floor.
   icon: {fileID: 0}
   prefab: {fileID: 6317908051587029356, guid: 4f670d086b91c634984be3542ff3c68d, type: 3}
-  hp: 3000
+  hp: 5000
   damage: 15
   speedPx: 60
   xp: 200
