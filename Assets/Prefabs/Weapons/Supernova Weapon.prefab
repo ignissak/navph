@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4953453507159947516
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 204671197726052620}
+  - component: {fileID: 117612289550067345}
+  m_Layer: 0
+  m_Name: Supernova Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &204671197726052620
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4953453507159947516}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &117612289550067345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4953453507159947516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d5b41ce01639d40914c1868a559782, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: VampireDisco.Combat::SupernovaWeapon
+  data: {fileID: 11400000, guid: c7ded548bf01afa4d8304533edd1fb07, type: 2}
+  throwPrefab: {fileID: 5428213565873531936, guid: 0c48a727d8e48421794d589c9d81ee8c, type: 3}
+  cloudPrefab: {fileID: 727699607327433256, guid: 0e494d2b3579f1b4a916138d4c323410, type: 3}
+  enemyMask:
+    serializedVersion: 2
+    m_Bits: 64
+  screenMargin: 0.5
+  throwOrigin: {x: 0, y: 0.4}
+  throwPrewarmCount: 10
+  cloudPrewarmCount: 12
+  blastPrefab: {fileID: 7845340212202251557, guid: b0cec29fc7d195740a809d0495dd83e4, type: 3}
+  blastDamageMultiplier: 5
+  splitCount: 3
+  splitScale: 0.5
+  blastPrewarm: 2
