@@ -22,8 +22,13 @@ public class BossSO : EnemySO
   public float specialRecovery = 0.5f;
   [Tooltip("Pixels per second.")]
   public float specialSpeedPx = 192f;
+  [Tooltip("Shots per special. The first aims at the player, the others land to either side of it.")]
+  public int specialShots = 1;
+  [Tooltip("Gap between neighbouring shots across the aim, pixels.")]
+  public float specialSpreadPx = 48f;
 
   public float SpecialSpeedUnits => specialSpeedPx / PixelsPerUnit;
+  public float SpecialSpreadUnits => specialSpreadPx / PixelsPerUnit;
 
   protected override void OnValidate()
   {
@@ -36,5 +41,7 @@ public class BossSO : EnemySO
     specialLockTime = Mathf.Max(0f, specialLockTime);
     specialRecovery = Mathf.Max(0f, specialRecovery);
     specialSpeedPx = Mathf.Max(1f, specialSpeedPx);
+    specialShots = Mathf.Max(1, specialShots);
+    specialSpreadPx = Mathf.Max(0f, specialSpreadPx);
   }
 }
