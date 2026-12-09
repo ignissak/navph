@@ -23,6 +23,7 @@ public class LobbedProjectile : EnemyProjectile
   Vector2 start;
   Vector2 landing;
   float flightTime;
+  float speed;
   bool landed;
   Sprite flyingSprite;
 
@@ -42,12 +43,20 @@ public class LobbedProjectile : EnemyProjectile
   {
     base.Launch(pool, origin, direction, speed, damage, target, targetTransform, targetMovement);
     start = origin;
+    this.speed = Mathf.Max(0.01f, speed);
     // Aimed at where the player is now, not where they will be, so moving dodges it.
     landing = targetTransform != null ? (Vector2)targetTransform.position : origin + direction.normalized * speed;
-    flightTime = Mathf.Max(MinFlightTime, Vector2.Distance(start, landing) / Mathf.Max(0.01f, speed));
+    flightTime = Mathf.Max(MinFlightTime, Vector2.Distance(start, landing) / this.speed);
     landed = false;
     Lift(0f);
     SetResting(false);
+  }
+
+  // Moves the landing spot after Launch, e.g. the side shots of a boss volley.
+  public void ShiftLanding(Vector2 offset)
+  {
+    landing += offset;
+    flightTime = Mathf.Max(MinFlightTime, Vector2.Distance(start, landing) / speed);
   }
 
   // Swept back along the floor like a straight shot.

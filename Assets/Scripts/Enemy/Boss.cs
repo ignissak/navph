@@ -40,12 +40,25 @@ public class Boss : Enemy
   protected BossSO BossData => boss;
   protected Animator Animator => animator;
 
-  // The special is a shot along the held aim. A boss with another special (SBSkár's charge)
-  // overrides these three.
+  // The special is a volley along the held aim: the first shot at the player, the others
+  // side by side across the aim. A boss with another special (SBSkár's charge) overrides these three.
   protected virtual bool HasSpecial => boss != null && boss.special != null;
   protected virtual Vector2 AimLineSize => new Vector2(boss.SpecialSpeedUnits * boss.special.Lifetime, boss.special.Radius * 2f);
-  protected virtual void FireSpecial(Vector2 pos, Vector2 aim) =>
-    Manager.FireProjectile(boss.special, pos, aim, HitDamage(boss.specialDamage), boss.SpecialSpeedUnits, deflectable: false);
+  protected virtual void FireSpecial(Vector2 pos, Vector2 aim)
+  {
+    Vector2 side = new Vector2(-aim.y, aim.x).normalized * boss.SpecialSpreadUnits;
+    for (int i = 0; i < boss.specialShots; i++)
+    {
+      // 0, +1, -1, +2, -2 ... gaps from the middle shot.
+      int step = (i + 1) / 2 * (i % 2 == 1 ? 1 : -1);
+      Vector2 offset = side * step;
+      // Straight shots fan out so the gap is `spread` at the special's range.
+      Vector2 dir = aim.normalized * boss.specialRange + offset;
+      EnemyProjectile shot = Manager.FireProjectile(boss.special, pos, dir, HitDamage(boss.specialDamage),
+        boss.SpecialSpeedUnits, deflectable: false);
+      if (shot is LobbedProjectile lobbed) lobbed.ShiftLanding(offset);
+    }
+  }
 
   protected override void AttackStep(float dt, Vector2 pos, Vector2 dir, float dist)
   {
