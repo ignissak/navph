@@ -30,30 +30,6 @@ MonoBehaviour:
     knockback: 1.5
     critBonus: 0
     upgradeText: Stakes stick in the nearest enemy they hit and explode 1 s later.
-  - damage: 10
-    interval: 0.85
-    area: 2.4
-    radius: 1.2
-    count: 3
-    bounces: 0
-    duration: 0.15
-    delay: 1
-    speed: 0
-    knockback: 1.5
-    critBonus: 0
-    upgradeText: More damage, bigger explosion.
-  - damage: 11
-    interval: 0.75
-    area: 2.4
-    radius: 1.4
-    count: 3
-    bounces: 0
-    duration: 0.15
-    delay: 1
-    speed: 0
-    knockback: 1.5
-    critBonus: 0
-    upgradeText: Faster stabs, bigger explosion.
   critChance: 0
   comboSequence: 010000000100000003000000
   comboCooldown: 5
