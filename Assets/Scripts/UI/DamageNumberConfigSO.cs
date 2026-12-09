@@ -39,6 +39,7 @@ public class DamageNumberConfigSO : ScriptableObject
   [Header("Colours (§5.3)")]
   public Color normal = Color.white;
   public Color crit = new Color32(0xFF, 0xE0, 0x3D, 0xFF);
+  public Color reduced = new Color32(0xFF, 0xA5, 0x00, 0xFF);
   public Color playerHit = new Color32(0xFF, 0x2E, 0x93, 0xFF);
   public Color heal = new Color32(0x4C, 0xE6, 0x6B, 0xFF);
 
@@ -55,6 +56,7 @@ public class DamageNumberConfigSO : ScriptableObject
     {
       case DamageKind.Crit: return crit;
       case DamageKind.PlayerHit: return playerHit;
+      case DamageKind.Reduced: return reduced;
       case DamageKind.Heal: return heal;
       default: return normal;
     }

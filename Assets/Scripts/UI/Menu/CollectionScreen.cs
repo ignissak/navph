@@ -400,6 +400,7 @@ public class CollectionScreen : MonoBehaviour
             Range(sb, "Bounces", first.bounces, last.bounces, "");
             Range(sb, "Duration", first.duration, last.duration, " s");
             Range(sb, "Delay", first.delay, last.delay, " s");
+            Range(sb, "Lifetime", first.lifetime, last.lifetime, " s");
             Range(sb, "Speed", first.speed, last.speed, "");
 
             float critFirst = data.critChance + first.critBonus;
