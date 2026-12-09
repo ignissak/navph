@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossSO
   id: dj
   displayName: DJ
+  description: 
+  icon: {fileID: 0}
   prefab: {fileID: 7301845528610394107, guid: 91e5c27e8d304fbed16c7a8d9eafb0c7, type: 3}
-  hp: 600
+  hp: 800
   damage: 12
-  speedPx: 55
+  speedPx: 60
   xp: 50
   firstWave: 10
   isBoss: 1
@@ -56,3 +58,5 @@ MonoBehaviour:
   specialLockTime: 0.4
   specialRecovery: 0.5
   specialSpeedPx: 192
+  specialShots: 1
+  specialSpreadPx: 48
