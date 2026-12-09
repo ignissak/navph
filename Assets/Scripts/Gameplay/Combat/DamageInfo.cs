@@ -18,6 +18,7 @@ public enum DamageKind
 {
     Normal,
     Crit,
+    Reduced,
     PlayerHit,
     Heal
 }
@@ -32,6 +33,7 @@ public readonly struct DamageInfo
 
     // Derived, not stored, so a "crit" with the wrong Kind cannot exist.
     public bool IsCrit => Kind == DamageKind.Crit;
+    public bool IsReduced => Kind == DamageKind.Reduced;
 
     public DamageInfo(float amount, GameObject source = null)
         : this(amount, DamageKind.Normal, false, 0f, source) { }
@@ -47,4 +49,6 @@ public readonly struct DamageInfo
 
     // Keeps every other field: PlayerStats re-reports the hit after armor with it.
     public DamageInfo WithAmount(float amount) => new DamageInfo(amount, Kind, IsCombo, Knockback, Source);
+
+    public DamageInfo WithKind(DamageKind kind) => new DamageInfo(Amount, kind, IsCombo, Knockback, Source);
 }
