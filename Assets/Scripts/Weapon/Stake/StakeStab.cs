@@ -21,6 +21,7 @@ public class StakeStab : MonoBehaviour
     IObjectPool<StakeStab> pool;
     LineRenderer line;
     Transform owner;
+    Vector2 originOffset;
     Vector2 dir;
     float reach;
     float duration;
@@ -36,10 +37,13 @@ public class StakeStab : MonoBehaviour
         baseWidth = line.widthMultiplier;
     }
 
-    public void Play(IObjectPool<StakeStab> pool, Transform owner, Vector2 dir, float reach, float duration, bool combo)
+    // `originOffset` is where the stab leaves the owner, relative to its position.
+    public void Play(IObjectPool<StakeStab> pool, Transform owner, Vector2 originOffset, Vector2 dir, float reach,
+        float duration, bool combo)
     {
         this.pool = pool;
         this.owner = owner;
+        this.originOffset = originOffset;
         this.dir = dir;
         this.reach = reach;
         this.duration = Mathf.Max(0.01f, duration);
@@ -66,7 +70,7 @@ public class StakeStab : MonoBehaviour
     void Draw(float t)
     {
         float extend = t < outPart ? t / outPart : 1f - (t - outPart) / (1f - outPart);
-        Vector2 origin = owner.position;
+        Vector2 origin = (Vector2)owner.position + originOffset;
         Vector2 back = origin + dir * startOffset;
         Vector2 tip = origin + dir * Mathf.Max(startOffset, reach * extend);
         positions[0] = new Vector3(back.x, back.y, 0f);

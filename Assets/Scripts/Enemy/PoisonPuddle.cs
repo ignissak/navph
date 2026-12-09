@@ -15,6 +15,19 @@ public class PoisonPuddle : MonoBehaviour
   [Tooltip("Puddles created up front.")]
   [SerializeField] int prewarmCount = 4;
 
+  [Header("Look")]
+  [Tooltip("Bubbles popping inside the puddle while it lasts. Optional.")]
+  [SerializeField] ParticleSystem bubbles;
+  [Tooltip("Bubbles per second per square unit of puddle.")]
+  [SerializeField] float bubbleDensity = 4f;
+  [Tooltip("Fumes rising from the puddle while it lasts. Optional.")]
+  [SerializeField] ParticleSystem fumes;
+  [Tooltip("Fume puffs per second per square unit of puddle.")]
+  [SerializeField] float fumeDensity = 1.5f;
+  [Tooltip("Drops thrown out when the bleach lands. Optional.")]
+  [SerializeField] ParticleSystem splash;
+  [SerializeField] int splashCount = 24;
+
   static ObjectPool<PoisonPuddle> pool;
   static Transform holder;
   // Shared by every puddle, so overlapping puddles tick once.
@@ -35,6 +48,7 @@ public class PoisonPuddle : MonoBehaviour
   Collider2D playerBody;
   float damage;
   float age;
+  bool drying;
 
   public float Radius => radius;
 
@@ -77,17 +91,60 @@ public class PoisonPuddle : MonoBehaviour
   {
     sprite = GetComponent<SpriteRenderer>();
     if (sprite != null) baseColor = sprite.color;
+    FillArea(bubbles, radius * 0.85f, bubbleDensity);
+    FillArea(fumes, radius * 0.7f, fumeDensity);
+    if (splash != null)
+    {
+      // With drag d a drop launched at v travels about v / d, so the drops land inside the puddle.
+      float reach = radius * Mathf.Max(splash.limitVelocityOverLifetime.drag.constant, 0.01f);
+      ParticleSystem.MainModule main = splash.main;
+      main.startSpeed = new ParticleSystem.MinMaxCurve(reach * 0.3f, reach * 0.9f);
+    }
+  }
+
+  // Emits over a circle of `area` radius at a fixed density, so a bigger puddle is not sparser.
+  static void FillArea(ParticleSystem ps, float area, float density)
+  {
+    if (ps == null) return;
+    ParticleSystem.ShapeModule shape = ps.shape;
+    shape.radius = area;
+    ParticleSystem.EmissionModule emission = ps.emission;
+    emission.rateOverTime = density * Mathf.PI * area * area;
   }
 
   void Play(Vector2 at, float damage)
   {
     this.damage = damage;
     age = 0f;
+    drying = false;
     transform.position = new Vector3(at.x, at.y, transform.position.z);
     if (sprite != null) sprite.color = baseColor;
     player = PlayerLocator.Find();
     playerBody = player != null ? player.GetComponent<Collider2D>() : null;
+    Restart(bubbles);
+    Restart(fumes);
+    if (splash != null)
+    {
+      Restart(splash);
+      // Played with no emission of its own, so the emitted drops simulate.
+      splash.Emit(splashCount);
+    }
   }
+
+  // Called after the move, so nothing is emitted at the puddle's last spot.
+  static void Restart(ParticleSystem ps)
+  {
+    if (ps == null) return;
+    ps.Clear(true);
+    ps.Play(true);
+  }
+
+  static void StopEmitting(ParticleSystem ps)
+  {
+    if (ps != null) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+  }
+
+  static bool IsAlive(ParticleSystem ps) => ps != null && ps.IsAlive(true);
 
   void Update()
   {
@@ -95,16 +152,24 @@ public class PoisonPuddle : MonoBehaviour
     if (dt <= 0f) return; // paused
 
     age += dt;
-    if (age >= lifetime)
+    if (age > lifetime - fadeTime && !drying)
     {
-      pool.Release(this);
-      return;
+      // Dries up: what is already out finishes, nothing new appears.
+      drying = true;
+      StopEmitting(bubbles);
+      StopEmitting(fumes);
     }
-    if (sprite != null && age > lifetime - fadeTime)
+    if (sprite != null && drying)
     {
       Color c = baseColor;
-      c.a *= Mathf.Clamp01((lifetime - age) / fadeTime);
+      c.a *= fadeTime > 0f ? Mathf.Clamp01((lifetime - age) / fadeTime) : 0f;
       sprite.color = c;
+    }
+    if (age >= lifetime)
+    {
+      // Harmless now; back to the pool once the last fumes have drifted off.
+      if (!IsAlive(bubbles) && !IsAlive(fumes) && !IsAlive(splash)) pool.Release(this);
+      return;
     }
 
     if (playerBody == null || damage <= 0f || Time.time < nextTickAt) return;

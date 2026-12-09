@@ -7,23 +7,31 @@ using UnityEngine.Pool;
 // unused. No random crits: only combo shots crit, with the combo multiplier.
 public class BoomBoxWeapon : Weapon
 {
-    [SerializeField] BoomBoxPulse pulsePrefab;
-    [SerializeField] LayerMask enemyMask;
+    [SerializeField] protected BoomBoxPulse pulsePrefab;
+    [SerializeField] protected LayerMask enemyMask;
     [Tooltip("Pulses created up front. Two cover a combo pulse overlapping an auto one.")]
     [SerializeField] int prewarmCount = 2;
 
     ObjectPool<BoomBoxPulse> pool;
     bool loggedMissingPrefab;
 
-    ObjectPool<BoomBoxPulse> Pool => pool ??= new ObjectPool<BoomBoxPulse>(
+    protected ObjectPool<BoomBoxPulse> Pool => pool ??= new ObjectPool<BoomBoxPulse>(
         CreatePulse,
         pulse => pulse.gameObject.SetActive(true),
-        pulse => pulse.gameObject.SetActive(false),
+        ReleasePulse,
         pulse => { if (pulse != null) Destroy(pulse.gameObject); },
         collectionCheck: false,
         defaultCapacity: 2);
 
-    void Awake()
+    // A ring still playing when the weapon is destroyed (replaced by its evolution) finishes into
+    // a cleared pool nobody uses again: destroyed then, rather than kept hidden for the rest of the run.
+    void ReleasePulse(BoomBoxPulse pulse)
+    {
+        if (this == null) Destroy(pulse.gameObject);
+        else pulse.gameObject.SetActive(false);
+    }
+
+    protected virtual void Awake()
     {
         if (pulsePrefab == null) return;
         var warm = new BoomBoxPulse[Mathf.Max(0, prewarmCount)];
@@ -31,7 +39,7 @@ public class BoomBoxWeapon : Weapon
         for (int i = 0; i < warm.Length; i++) Pool.Release(warm[i]);
     }
 
-    void OnDestroy() => pool?.Clear();
+    protected virtual void OnDestroy() => pool?.Clear();
 
     BoomBoxPulse CreatePulse()
     {

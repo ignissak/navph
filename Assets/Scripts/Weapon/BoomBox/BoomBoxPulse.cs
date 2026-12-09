@@ -58,6 +58,14 @@ public class BoomBoxPulse : MonoBehaviour
         Draw(0f);
     }
 
+    // A ring that stays at `at` rather than following an owner (Sound System speakers).
+    public void Play(IObjectPool<BoomBoxPulse> pool, Vector2 at, in DamageInfo hit,
+        float radius, float duration, LayerMask enemyMask)
+    {
+        transform.position = new Vector3(at.x, at.y, transform.position.z);
+        Play(pool, (Transform)null, hit, radius, duration, enemyMask);
+    }
+
     // Normalized ring radius at normalized time t: fast out of the player, slowing at the edge.
     public static float EaseOut(float t)
     {
