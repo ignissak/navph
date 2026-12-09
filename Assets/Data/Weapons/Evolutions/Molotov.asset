@@ -29,30 +29,8 @@ MonoBehaviour:
     knockback: 0.5
     critBonus: 0.3
     upgradeText: Bottles burst into fire that spreads to nearby enemies.
-  - damage: 7.2
-    interval: 1.5
-    area: 6
-    radius: 0.6
-    count: 3
-    bounces: 3
-    duration: 3
-    speed: 8
-    knockback: 0.5
-    critBonus: 0.3
-    upgradeText: The fire spreads one step further.
-  - damage: 8.64
-    interval: 1.5
-    area: 6
-    radius: 0.6
-    count: 3
-    bounces: 3
-    duration: 3
-    speed: 8
-    knockback: 0.5
-    critBonus: 0.3
-    upgradeText: +20% damage
   critChance: 0.05
-  comboSequence: 020000000300000001000000i
+  comboSequence: 020000000300000001000000
   comboCooldown: 5
   evolution: {fileID: 0}
   evolutionPassive: {fileID: 0}
