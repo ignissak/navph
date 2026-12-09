@@ -29,30 +29,8 @@ MonoBehaviour:
     knockback: 2
     critBonus: 0
     upgradeText: When a cloud runs out it explodes and splits into three smaller clouds.
-  - damage: 2.4
-    interval: 2.5
-    area: 5.25
-    radius: 1.8
-    count: 2
-    bounces: 0
-    duration: 3
-    speed: 10
-    knockback: 2
-    critBonus: 0
-    upgradeText: '+20% cloud radius: bigger blasts and smaller clouds.'
-  - damage: 2.88
-    interval: 2.5
-    area: 5.25
-    radius: 1.8
-    count: 2
-    bounces: 0
-    duration: 3
-    speed: 10
-    knockback: 2
-    critBonus: 0
-    upgradeText: +20% damage
   critChance: 0
-  comboSequence: 030000000300000001000000i
+  comboSequence: 030000000300000001000000
   comboCooldown: 5
   evolution: {fileID: 0}
   evolutionPassive: {fileID: 0}
