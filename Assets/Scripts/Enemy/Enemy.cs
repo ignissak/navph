@@ -4,7 +4,7 @@ using UnityEngine.Pool;
 
 // One enemy instance. It does not move itself: EnemyManager calls Step() once per frame
 // for every active enemy, so 300 enemies cost one Update, not 300.
-public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
+public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget, IKillable
 {
   public const string LayerName = "Enemy";
   const float PlayerRadius = 0.35f;
@@ -27,6 +27,10 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
 
   // Fires exactly once per life; the manager drops the XP gem and returns the enemy to its pool.
   public event Action<Enemy> Died;
+
+  // Died for code that cannot see Enemy (weapons).
+  Action killed;
+  event Action IKillable.Killed { add => killed += value; remove => killed -= value; }
 
   // Current and max HP after every change; the boss bar listens.
   public event Action<float, float> HpChanged;
@@ -115,7 +119,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
   // The enemy is the source, so the run can tell what killed the player.
   DamageInfo PlayerHit(float amount) => new DamageInfo(amount, DamageKind.PlayerHit, false, 0f, gameObject);
 
-  public void TakeDamage(DamageInfo info)
+  public virtual void TakeDamage(DamageInfo info)
   {
     if (IsDead || info.Amount <= 0f) return;
     Hp -= info.Amount;
@@ -124,6 +128,7 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     flash.Set(true);
     if (Hp <= 0f) Die();
   }
+
 
   public void ApplyKnockback(Vector2 direction, float force)
   {
@@ -135,6 +140,8 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
   {
     if (IsDead) return;
     IsDead = true;
+    // Before Died: its listeners return the enemy to the pool.
+    killed?.Invoke();
     Died?.Invoke(this);
   }
 
@@ -197,23 +204,23 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     switch (Data.movement)
     {
       case EnemyMovement.Flock:
-      {
-        // (dancing zombie, GDD §3.7): head for the player, steered by the herd.
-        Vector2 v = dir + flock;
-        return v.sqrMagnitude > 0.0001f ? v.normalized : dir;
-      }
+        {
+          // (dancing zombie, GDD §3.7): head for the player, steered by the herd.
+          Vector2 v = dir + flock;
+          return v.sqrMagnitude > 0.0001f ? v.normalized : dir;
+        }
 
       case EnemyMovement.ZigZag:
         return zigZag.Step(Data, dir, dt);
 
       case EnemyMovement.Orbit:
-      {
-        // Close in until the orbit radius, then circle around the player.
-        Vector2 tangent = new Vector2(-dir.y, dir.x);
-        float radial = Mathf.Clamp((dist - Data.orbitRadius) / Data.orbitRadius, -1f, 1f);
-        Vector2 v = dir * radial + tangent * 0.8f;
-        return v.sqrMagnitude > 0.0001f ? v.normalized : tangent;
-      }
+        {
+          // Close in until the orbit radius, then circle around the player.
+          Vector2 tangent = new Vector2(-dir.y, dir.x);
+          float radial = Mathf.Clamp((dist - Data.orbitRadius) / Data.orbitRadius, -1f, 1f);
+          Vector2 v = dir * radial + tangent * 0.8f;
+          return v.sqrMagnitude > 0.0001f ? v.normalized : tangent;
+        }
 
       case EnemyMovement.Kite:
         if (dist > Data.preferredRange) return dir;
@@ -245,30 +252,30 @@ public class Enemy : MonoBehaviour, IDamageable, IKnockbackable, IBossTarget
     switch (Data.attack)
     {
       case EnemyAttack.Contact:
-      {
-        bool hitsPlayer = dist <= bodyRadius + PlayerRadius;
-        bool hitsAlly = ally != null && allyDist <= bodyRadius + ally.Radius;
-        if (!hitsPlayer && !hitsAlly) return;
-        attackTimer = Data.attackCooldown;
-        // Computed per hit from the asset, never written back, so damage cannot compound.
-        DamageInfo hit = PlayerHit(HitDamage(Data.damage));
-        if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
-        if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
-        break;
-      }
+        {
+          bool hitsPlayer = dist <= bodyRadius + PlayerRadius;
+          bool hitsAlly = ally != null && allyDist <= bodyRadius + ally.Radius;
+          if (!hitsPlayer && !hitsAlly) return;
+          attackTimer = Data.attackCooldown;
+          // Computed per hit from the asset, never written back, so damage cannot compound.
+          DamageInfo hit = PlayerHit(HitDamage(Data.damage));
+          if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
+          if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
+          break;
+        }
 
       case EnemyAttack.Aura:
-      {
-        bool hitsPlayer = dist <= Data.attackRange;
-        bool hitsAlly = ally != null && allyDist <= Data.attackRange;
-        if (!hitsPlayer && !hitsAlly) return;
-        attackTimer = Data.attackCooldown;
-        // Damage per second
-        DamageInfo hit = PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown);
-        if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
-        if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
-        break;
-      }
+        {
+          bool hitsPlayer = dist <= Data.attackRange;
+          bool hitsAlly = ally != null && allyDist <= Data.attackRange;
+          if (!hitsPlayer && !hitsAlly) return;
+          attackTimer = Data.attackCooldown;
+          // Damage per second
+          DamageInfo hit = PlayerHit(Data.damage * damageMultiplier * enrageMultiplier * Data.attackCooldown);
+          if (hitsPlayer) DamageResolver.Apply(playerBody, hit, pos);
+          if (hitsAlly) DamageResolver.Apply(ally.Body, hit, pos);
+          break;
+        }
 
       case EnemyAttack.Ranged:
         if (dist > Data.attackRange || Data.projectile == null) return;

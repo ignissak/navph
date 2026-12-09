@@ -80,3 +80,5 @@ MonoBehaviour:
     upgradeText: +20% damage
   critChance: 0
   comboSequence: 010000000100000003000000i
+  evolution: {fileID: 11400000, guid: 077aae8a8f9040e89de40c7f4f2f6271, type: 2}
+  evolutionPassive: {fileID: 11400000, guid: b56f90b390fc470f83be0093075d7a97, type: 2}
