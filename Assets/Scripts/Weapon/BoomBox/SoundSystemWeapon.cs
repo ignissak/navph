@@ -4,14 +4,15 @@ using UnityEngine.Pool;
 
 // Sound System, the Boom Box's evolution with Range Boost (GDD §6): the Boom Box pulse, and every
 // activation also drops a speaker where the player stands that pulses on its own (BoomBoxSpeaker).
-// Level fields as Boom Box, plus `count` = speakers out at once (a new one replaces the oldest),
-// `lifetime` = seconds a speaker stays, `tickInterval` = seconds between its pulses. A speaker's
-// pulse is the player's: same damage, radius (`area`, scaled by the range passive) and knockback,
-// pushing away from the speaker. A combo drops a speaker whose every pulse crits.
+// It has one level and no upgrades. Level fields as Boom Box, plus `count` = speakers out at once
+// (a new one replaces the oldest), `lifetime` = seconds a speaker stays, `tickInterval` = seconds
+// between its pulses. A speaker's pulse has the player's damage and radius (`area`, scaled by the
+// range passive) but no knockback, so it does not scatter enemies away from the player's ring.
+// A combo drops a speaker whose every pulse crits.
 public class SoundSystemWeapon : BoomBoxWeapon
 {
     [SerializeField] BoomBoxSpeaker speakerPrefab;
-    [Tooltip("Speakers created up front: the max level's count plus one fading out.")]
+    [Tooltip("Speakers created up front: the level's count plus one fading out.")]
     [SerializeField] int speakerPrewarm = 4;
 
     readonly List<BoomBoxSpeaker> speakers = new List<BoomBoxSpeaker>();
@@ -65,7 +66,7 @@ public class SoundSystemWeapon : BoomBoxWeapon
         }
 
         Transform center = Owner != null ? Owner : transform;
-        DamageInfo hit = ResolveHit(stats.damage, damageMultiplier, IsComboShot, stats.knockback, center.gameObject);
+        DamageInfo hit = ResolveHit(stats.damage, damageMultiplier, IsComboShot, 0f, center.gameObject);
         var drop = new SpeakerDrop(Pool, hit, stats.area, stats.duration, stats.lifetime, stats.tickInterval, enemyMask);
         if (!drop.IsValid || stats.count <= 0) return;
 
