@@ -11,6 +11,7 @@ public struct WeaponStats
     public int count;
     public int bounces;
     public float duration;
+    public float delay;
     public float lifetime;
     public float tickInterval;
     public float speed;
@@ -28,6 +29,7 @@ public struct WeaponStats
             // The range passive scales reach (`area`), not the size of a cloud or zone (GDD §7.2).
             radius = level.radius,
             duration = level.duration,
+            delay = Mathf.Max(0f, level.delay),
             lifetime = level.lifetime,
             tickInterval = level.tickInterval,
             speed = level.speed,

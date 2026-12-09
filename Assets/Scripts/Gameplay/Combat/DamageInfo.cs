@@ -1,9 +1,17 @@
+using System;
 using UnityEngine;
 
 // What a hit carries through DamageResolver (#5): amount, kind, combo flag, knockback and source.
 public interface IDamageable
 {
     void TakeDamage(DamageInfo info);
+}
+
+// A damage target that dies once per life. Killed fires before its pool can reuse it, so effects that stay on it (Stake Bomb's stuck stake) can let go.
+public interface IKillable
+{
+    bool IsDead { get; }
+    event Action Killed;
 }
 
 public enum DamageKind
