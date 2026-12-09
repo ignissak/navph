@@ -191,7 +191,7 @@ public class GlassBottleProjectile : MonoBehaviour
         // Dropped once the shatter is over, where it ended: under the enemy if it still
         // lives, else where it fell. Dropped at the hit, a knocked-back enemy would show
         // a second pile on itself until the break animation ends.
-        if (glass.IsValid) glass.Pool.Get().Play(glass.Pool, transform.position, glass.Tick, glass.Duration, enemyMask);
+        glass.Drop(transform.position, enemyMask);
         target = null;
         stuckTo = null;
         glass = default;

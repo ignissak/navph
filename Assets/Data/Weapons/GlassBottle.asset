@@ -80,3 +80,5 @@ MonoBehaviour:
     upgradeText: +1 target
   critChance: 0.05
   comboSequence: 020000000300000001000000i
+  evolution: {fileID: 11400000, guid: d8b4af19673f6194cab61ae6aaf1c210, type: 2}
+  evolutionPassive: {fileID: 11400000, guid: 1281c19fa4160d64e9164bb02709f175, type: 2}
