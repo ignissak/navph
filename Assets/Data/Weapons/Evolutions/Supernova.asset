@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1821dda401e784d769f6c4fd3e12c837, type: 3}
+  m_Name: Supernova
+  m_EditorClassIdentifier: VampireDisco.Combat::WeaponDataSO
+  id: supernova
+  displayName: Supernova
+  description: Glitter clouds that explode when they run out and burst into three smaller clouds.
+  icon: {fileID: 1800810628, guid: 3e698719842f4ed0a6e1b4d8c7d54a6d, type: 3}
+  weaponPrefab: {fileID: 4953453507159947516, guid: 7240128ea333805459a14490878e7e52, type: 3}
+  levels:
+  - damage: 2.4
+    interval: 2.5
+    area: 5.25
+    radius: 1.5
+    count: 2
+    bounces: 0
+    duration: 3
+    speed: 10
+    knockback: 2
+    critBonus: 0
+    upgradeText: When a cloud runs out it explodes and splits into three smaller clouds.
+  critChance: 0
+  comboSequence: 030000000300000001000000
+  comboCooldown: 5
+  evolution: {fileID: 0}
+  evolutionPassive: {fileID: 0}

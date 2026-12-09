@@ -15,7 +15,7 @@ public class GlitterWeapon : Weapon
 {
     [SerializeField] GlitterThrow throwPrefab;
     [SerializeField] GlitterCloud cloudPrefab;
-    [SerializeField] LayerMask enemyMask;
+    [SerializeField] protected LayerMask enemyMask;
     [Tooltip("Units past the screen edge an enemy may be and still be picked.")]
     [SerializeField] float screenMargin = 0.5f;
     [Tooltip("Where the throw leaves the player, relative to the owner.")]
@@ -33,7 +33,7 @@ public class GlitterWeapon : Weapon
     ObjectPool<GlitterCloud> cloudPool;
     bool loggedMissingPrefab;
 
-    ObjectPool<GlitterThrow> ThrowPool => throwPool ??= new ObjectPool<GlitterThrow>(
+    protected ObjectPool<GlitterThrow> ThrowPool => throwPool ??= new ObjectPool<GlitterThrow>(
         CreateThrow,
         t => t.gameObject.SetActive(true),
         t => t.gameObject.SetActive(false),
@@ -41,7 +41,7 @@ public class GlitterWeapon : Weapon
         collectionCheck: false,
         defaultCapacity: 4);
 
-    ObjectPool<GlitterCloud> CloudPool => cloudPool ??= new ObjectPool<GlitterCloud>(
+    protected ObjectPool<GlitterCloud> CloudPool => cloudPool ??= new ObjectPool<GlitterCloud>(
         CreateCloud,
         cloud => cloud.gameObject.SetActive(true),
         cloud => cloud.gameObject.SetActive(false),
@@ -49,19 +49,19 @@ public class GlitterWeapon : Weapon
         collectionCheck: false,
         defaultCapacity: 6);
 
-    void Awake()
+    protected virtual void Awake()
     {
         if (throwPrefab != null) Prewarm(ThrowPool, throwPrewarmCount);
         if (cloudPrefab != null) Prewarm(CloudPool, cloudPrewarmCount);
     }
 
-    void OnDestroy()
+    protected virtual void OnDestroy()
     {
         throwPool?.Clear();
         cloudPool?.Clear();
     }
 
-    static void Prewarm<T>(ObjectPool<T> pool, int count) where T : class
+    protected static void Prewarm<T>(ObjectPool<T> pool, int count) where T : class
     {
         var warm = new T[Mathf.Max(0, count)];
         for (int i = 0; i < warm.Length; i++) warm[i] = pool.Get();
@@ -83,6 +83,9 @@ public class GlitterWeapon : Weapon
         cloud.gameObject.SetActive(false);
         return cloud;
     }
+
+    // Called when a thrown cloud's time is up. Null = the cloud just fades (Glitter).
+    protected virtual Action<Vector2, GlitterDrop> CloudExpired => null;
 
     // One cloud per target: up to max(1, count) distinct candidates, farthest first.
     public static void SelectTargets(List<Target> candidates, int count, List<Target> results)
@@ -120,7 +123,7 @@ public class GlitterWeapon : Weapon
         bool combo = IsComboShot;
         // Taken at the throw, so a level-up while the glitter flies does not change the cloud.
         var cloud = new GlitterDrop(CloudPool, ResolveTick(stats.damage, damageMultiplier, combo, owner.gameObject),
-            stats.radius, stats.duration, combo);
+            stats.radius, stats.duration, combo, CloudExpired);
         Vector2 from = origin + throwOrigin;
         for (int i = 0; i < picked.Count; i++)
         {

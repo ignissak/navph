@@ -17,9 +17,9 @@ MonoBehaviour:
   description: Party's over, we're clearing the club, folks! Charges at you fast and slams into the walls.
   icon: {fileID: 0}
   prefab: {fileID: 4632703851827574085, guid: 41c18649732815846b4199b67e867790, type: 3}
-  hp: 1500
+  hp: 2000
   damage: 18
-  speedPx: 70
+  speedPx: 65
   xp: 100
   firstWave: 1
   isBoss: 1
@@ -58,5 +58,7 @@ MonoBehaviour:
   specialLockTime: 0.5
   specialRecovery: 1.6
   specialSpeedPx: 220
+  specialShots: 1
+  specialSpreadPx: 48
   chargeDistance: 7
   chargeKnockback: 1.5
