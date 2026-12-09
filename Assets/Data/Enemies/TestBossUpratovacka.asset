@@ -58,3 +58,5 @@ MonoBehaviour:
   specialLockTime: 0.3
   specialRecovery: 0.6
   specialSpeedPx: 160
+  specialShots: 3
+  specialSpreadPx: 48
