@@ -15,6 +15,9 @@ public class BroomSweep : MonoBehaviour
     [SerializeField] SpriteRenderer broom;
     [Tooltip("Distance from the bristle tips to the broom sprite's centre, units.")]
     [SerializeField] float broomInset = 0.5f;
+    [Tooltip("Pulls swept enemies towards the owner instead of pushing them away (Vacuum). The hit's " +
+        "knockback is the pull at the end of the reach; nearer enemies are pulled less, so none is pulled past the owner.")]
+    [SerializeField] bool pull;
 
     [Header("Trail")]
     [SerializeField] Texture2D trailTexture;
@@ -23,6 +26,7 @@ public class BroomSweep : MonoBehaviour
     [SerializeField] float pixelsPerUnit = 32f;
     [Tooltip("Alpha of the oldest end of the trail relative to the end at the broom.")]
     [Range(0f, 1f)] [SerializeField] float tailAlpha = 0.25f;
+    [SerializeField] Color trailColor = Color.white;
     [Tooltip("Seconds the trail takes to fade after the swing.")]
     [SerializeField] float fadeTime = 0.15f;
 
@@ -161,7 +165,7 @@ public class BroomSweep : MonoBehaviour
             Vector2 offset = (Vector2)target.transform.position - center;
             if (!InSwept(offset, target.bounds.extents.x, reach, startDir, swept, clockwise)) continue;
             hitThisSweep.Add(target);
-            DamageResolver.Apply(target, hit, center);
+            DamageResolver.Apply(target, pull ? Pulled(offset) : hit, center);
         }
 
         // Backwards: a shot leaves the list when it is shattered or reflected.
@@ -174,6 +178,12 @@ public class BroomSweep : MonoBehaviour
             if (reflect) shot.Reflect(offset.sqrMagnitude > 0f ? offset.normalized : startDir, hit, enemyMask);
             else shot.Shatter();
         }
+    }
+
+    DamageInfo Pulled(Vector2 offset)
+    {
+        float share = reach > 0f ? Mathf.Clamp01(offset.magnitude / reach) : 0f;
+        return new DamageInfo(hit.Amount, hit.Kind, hit.IsCombo, -hit.Knockback * share, hit.Source);
     }
 
     void Draw(float swept, float alpha)
@@ -216,7 +226,8 @@ public class BroomSweep : MonoBehaviour
                 Vector2 dir = AngleToDir(startAngle + sign * along);
                 // Texture fixed to the floor: one texel per sprite pixel along the outer edge.
                 float u = along * Mathf.Deg2Rad * outer * pixelsPerUnit / texWidth;
-                var color = new Color(1f, 1f, 1f, alpha * Mathf.Lerp(tailAlpha, 1f, s));
+                Color color = trailColor;
+                color.a *= alpha * Mathf.Lerp(tailAlpha, 1f, s);
 
                 vertices.Add(dir * inner);
                 vertices.Add(dir * outer);
