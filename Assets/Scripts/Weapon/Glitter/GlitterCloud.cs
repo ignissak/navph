@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -11,14 +12,18 @@ public readonly struct GlitterDrop
     public readonly float Radius;
     public readonly float Duration;
     public readonly bool Combo;
+    // Called once when the cloud's time is up, with where it stood. Supernova explodes here. Optional.
+    public readonly Action<Vector2, GlitterDrop> Expired;
 
-    public GlitterDrop(IObjectPool<GlitterCloud> pool, in DamageInfo tick, float radius, float duration, bool combo)
+    public GlitterDrop(IObjectPool<GlitterCloud> pool, in DamageInfo tick, float radius, float duration, bool combo,
+        Action<Vector2, GlitterDrop> expired = null)
     {
         Pool = pool;
         Tick = tick;
         Radius = radius;
         Duration = duration;
         Combo = combo;
+        Expired = expired;
     }
 
     // default (no pool), no size or no duration: the throw leaves no cloud.
@@ -58,6 +63,7 @@ public class GlitterCloud : MonoBehaviour
     Vector3[] ringPoints;
     float ringRadius = -1f;
 
+    GlitterDrop drop;
     DamageInfo tick;
     LayerMask enemyMask;
     float radius;
@@ -87,6 +93,7 @@ public class GlitterCloud : MonoBehaviour
     public void Play(IObjectPool<GlitterCloud> pool, Vector2 position, in GlitterDrop drop, LayerMask enemyMask)
     {
         this.pool = pool;
+        this.drop = drop;
         tick = drop.Tick;
         radius = Mathf.Max(drop.Radius, 0f);
         duration = Mathf.Max(drop.Duration, 0f);
@@ -123,6 +130,9 @@ public class GlitterCloud : MonoBehaviour
             if (ticksLeft > 0 || elapsed < duration) return;
             ending = true;
             if (sparkles != null) sparkles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            GlitterDrop done = drop;
+            drop = default; // the callback holds the weapon; a pooled cloud must not keep it
+            done.Expired?.Invoke(transform.position, done);
         }
 
         fadeElapsed += dt;
@@ -205,6 +215,7 @@ public class GlitterCloud : MonoBehaviour
         playing = false;
         if (sparkles != null) sparkles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         if (burst != null) burst.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        drop = default;
         if (pool != null) pool.Release(this);
         else Destroy(gameObject);
     }
