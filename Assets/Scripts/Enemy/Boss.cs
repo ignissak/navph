@@ -118,4 +118,15 @@ public class Boss : Enemy
     if (phase == Phase.Aiming) c.a *= 0.3f + 0.4f * Mathf.PingPong(timer * 4f, 1f);
     aimLine.color = c;
   }
+
+  public override void TakeDamage(DamageInfo info)
+  {
+    DamageInfo newInfo = info;
+    if (!info.IsCrit)
+    {
+      newInfo = info.WithAmount(info.Amount / 2);
+      newInfo = newInfo.WithKind(DamageKind.Reduced);
+    }
+    base.TakeDamage(newInfo);
+  }
 }
