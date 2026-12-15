@@ -123,6 +123,9 @@ public class PlayerMovement : MonoBehaviour, IMovementState, IFacing, IKnockback
         TickSlow(Time.deltaTime); // deltaTime is 0 while paused, so the slow waits too
 
         Vector2 input = move != null ? move.ReadValue<Vector2>() : Vector2.zero;
+        // A pad that dropped out without being removed keeps its last stick value and would win
+        // whenever no key is held. Only the device used last steers (MenuInput.UsingGamepad).
+        if (!MenuInput.UsingGamepad && move?.activeControl?.device is Gamepad) input = Vector2.zero;
         MoveDir = Vector2.ClampMagnitude(input, 1f);
 
         if (IsMoving)
