@@ -25,16 +25,7 @@ MonoBehaviour:
     armor: 0
     moveSpeedBonus: 0
     magnetBonus: 0
-    upgradeText: Regenerates 0.25 HP per second.
-  - damageBonus: 0
-    intervalBonus: 0
-    areaBonus: 0
-    countBonus: 0
-    xpGainBonus: 0
-    armor: 0
-    moveSpeedBonus: 0
-    magnetBonus: 0
-    upgradeText: Regenerates 0.5 HP per second
+    upgradeText: Regenerates 0.5 HP per second.
   - damageBonus: 0
     intervalBonus: 0
     areaBonus: 0
@@ -44,7 +35,16 @@ MonoBehaviour:
     moveSpeedBonus: 0
     magnetBonus: 0
     upgradeText: Regenerates 0.75 HP per second
+  - damageBonus: 0
+    intervalBonus: 0
+    areaBonus: 0
+    countBonus: 0
+    xpGainBonus: 0
+    armor: 0
+    moveSpeedBonus: 0
+    magnetBonus: 0
+    upgradeText: Regenerates 1 HP per second
   regenPerSecond:
-  - 0.25
   - 0.5
   - 0.75
+  - 1

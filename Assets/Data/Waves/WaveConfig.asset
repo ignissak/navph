@@ -52,5 +52,5 @@ MonoBehaviour:
     boss: {fileID: 11400000, guid: 6a59a18663e1d2d46bc829ee0069cd61, type: 2}
   bossSpawnRateMultiplier: 0.3
   enrageAfter: 45
-  enrageEvery: 30
-  enrageBonus: 0.25
+  enrageEvery: 35
+  enrageBonus: 0.15

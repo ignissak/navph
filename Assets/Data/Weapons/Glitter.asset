@@ -23,7 +23,11 @@ MonoBehaviour:
     area: 4.375
     radius: 1.25
     count: 1
+    bounces: 0
     duration: 2
+    delay: 0
+    lifetime: 0
+    tickInterval: 0
     speed: 10
     knockback: 0
     critBonus: 0
@@ -33,52 +37,73 @@ MonoBehaviour:
     area: 4.375
     radius: 1.5
     count: 1
+    bounces: 0
     duration: 2
+    delay: 0
+    lifetime: 0
+    tickInterval: 0
     speed: 10
     knockback: 0
     critBonus: 0
     upgradeText: +20% cloud radius
-  - damage: 2.4
+  - damage: 3
     interval: 2.5
     area: 4.375
     radius: 1.5
     count: 1
+    bounces: 0
     duration: 2
+    delay: 0
+    lifetime: 0
+    tickInterval: 0
     speed: 10
     knockback: 0
     critBonus: 0
-    upgradeText: +20% damage
-  - damage: 2.4
+    upgradeText: +50% damage
+  - damage: 3
     interval: 2.5
     area: 4.375
     radius: 1.5
     count: 1
+    bounces: 0
     duration: 3
+    delay: 0
+    lifetime: 0
+    tickInterval: 0
     speed: 10
     knockback: 0
     critBonus: 0
     upgradeText: Cloud lasts 1 s longer
-  - damage: 2.4
+  - damage: 3
     interval: 2.5
     area: 5.25
     radius: 1.5
     count: 1
+    bounces: 0
     duration: 3
+    delay: 0
+    lifetime: 0
+    tickInterval: 0
     speed: 10
     knockback: 0
     critBonus: 0
     upgradeText: +20% throw range
-  - damage: 2.4
+  - damage: 3
     interval: 2.5
     area: 5.25
     radius: 1.5
     count: 2
+    bounces: 0
     duration: 3
+    delay: 0
+    lifetime: 0
+    tickInterval: 0
     speed: 10
     knockback: 0
     critBonus: 0
     upgradeText: +1 cloud
   critChance: 0
   comboSequence: 030000000300000001000000i
+  comboCooldown: 5
   evolution: {fileID: 11400000, guid: c7ded548bf01afa4d8304533edd1fb07, type: 2}
   evolutionPassive: {fileID: 11400000, guid: 5de504fd96b6b4e43832a4fe3841473f, type: 2}
