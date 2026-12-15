@@ -15,7 +15,7 @@ MonoBehaviour:
   id: stake_bomb
   displayName: Stake Bomb
   description: Stakes stick in the nearest enemy they hit and explode 1 s later.
-  icon: {fileID: 21300000, guid: 652ce71f86bb40c7abddb125a712f0ed, type: 3}
+  icon: {fileID: 21300000, guid: 66f12cfc337841eeae26830b8df8f198, type: 3}
   weaponPrefab: {fileID: 5195679537998824018, guid: 5945bb1640454123b4ba8301de0239a2, type: 3}
   levels:
   - damage: 9
