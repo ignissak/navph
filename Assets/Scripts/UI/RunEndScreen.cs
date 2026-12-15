@@ -1,11 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // End-of-run screen (GDD §6.1): result, score, wave, level and time, then Play again or Menu.
 // A win fades the club to warm light (the sunrise, §3.8), a loss to dark red. The fade is slow
 // on purpose, no flash. Pure view: the buttons call RunStateManager, never load scenes.
-// Select with arrows/W-S/A-D + Enter/Space, or a mouse click.
+// Select with arrows/W-S/A-D, the D-pad or a stick + Enter/Space or A, or a mouse click.
 public class RunEndScreen : MonoBehaviour
 {
     [SerializeField] RunStateManager runState;
@@ -95,16 +94,9 @@ public class RunEndScreen : MonoBehaviour
             return;
         }
 
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
-        if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame
-            || kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)
-            Select(selected - 1);
-        else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame
-            || kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame)
-            Select(selected + 1);
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
-            Press(selected);
+        if (MenuInput.Up || MenuInput.Left) Select(selected - 1);
+        else if (MenuInput.Down || MenuInput.Right) Select(selected + 1);
+        else if (MenuInput.Submit) Press(selected);
     }
 
     void Select(int index)
@@ -134,7 +126,7 @@ public class RunEndScreen : MonoBehaviour
         panel = back.gameObject;
         RectTransform rect = back.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(900f, 720f);
+        rect.sizeDelta = new Vector2(900f, 780f);
 
         var column = panel.AddComponent<VerticalLayoutGroup>();
         column.padding = new RectOffset(48, 48, 48, 48);
@@ -169,6 +161,11 @@ public class RunEndScreen : MonoBehaviour
 
         buttons[0] = BuildButton(row, "Play again", 0);
         buttons[1] = BuildButton(row, "Menu", 1);
+
+        Text hint = RuntimeUI.CreateText(panel.transform, "Hint", 24, TextAnchor.MiddleCenter);
+        ControlHint.Attach(hint, "[left][right] select     [Enter] confirm", "{dpad} select     {confirm} confirm");
+        hint.color = new Color(1f, 1f, 1f, 0.5f);
+        RuntimeUI.Size(hint, 0f, 36f);
         panel.SetActive(false);
     }
 

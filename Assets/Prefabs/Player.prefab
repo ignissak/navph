@@ -353,8 +353,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ComboController
   inventory: {fileID: -1724152829632400719}
   inputTime: 1.5
-  stickPressThreshold: 0.7
-  stickReleaseThreshold: 0.35
 --- !u!114 &5785943129212050228
 MonoBehaviour:
   m_ObjectHideFlags: 0

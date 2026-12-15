@@ -6,25 +6,19 @@ using UnityEngine.InputSystem;
 // combo is ready, and the weapon fires its crit (Weapon.TryFireCombo: x2, x3 on bosses
 // through DamageResolver). The combo then cools down. A wrong arrow or running out of time
 // only resets the input. ComboTracker does the matching; this reads the Combo action map
-// (arrow keys, or flicks of the gamepad's right stick) and keeps the tracker's slots in sync
-// with the inventory.
+// (arrow keys, or the gamepad's face buttons: Y/Triangle up, A/Cross down, X/Square left,
+// B/Circle right) and keeps the tracker's slots in sync with the inventory.
 public class ComboController : MonoBehaviour
 {
     [SerializeField] PlayerInventory inventory;
     [Tooltip("Seconds to finish a combo after its first arrow (GDD §3.3: 1.5 s).")]
     [SerializeField] float inputTime = 1.5f;
-    [Tooltip("Right stick: how far a flick must go to count as an arrow.")]
-    [SerializeField, Range(0f, 1f)] float stickPressThreshold = 0.7f;
-    [Tooltip("Right stick: how far back it must come before the next flick counts.")]
-    [SerializeField, Range(0f, 1f)] float stickReleaseThreshold = 0.35f;
 
     public ComboTracker Tracker { get; } = new ComboTracker();
 
     // Indexed by Direction.
     readonly InputAction[] arrowActions = new InputAction[4];
-    InputAction stickAction;
     InputActionMap map;
-    bool stickArmed = true;
     // Arrow presses since the last Update, in the order they happened.
     readonly List<Direction> pressed = new List<Direction>(4);
 
@@ -80,9 +74,11 @@ public class ComboController : MonoBehaviour
     }
 
     // Queued rather than polled, so arrows pressed within one frame keep their order.
+    // A press made while paused is dropped here too: A/Cross also confirms a menu that may
+    // unpause before Update runs.
     void OnActionTriggered(InputAction.CallbackContext context)
     {
-        if (!context.performed) return;
+        if (!context.performed || PauseManager.IsPaused) return;
         int index = System.Array.IndexOf(arrowActions, context.action);
         if (index >= 0) pressed.Add((Direction)index);
     }
@@ -94,12 +90,10 @@ public class ComboController : MonoBehaviour
         {
             for (int i = 0; i < arrowActions.Length; i++)
                 arrowActions[i] = map.FindAction(((Direction)i).ToString());
-            stickAction = map.FindAction("Stick");
-            if (stickAction != null && System.Array.IndexOf(arrowActions, null) < 0) return;
+            if (System.Array.IndexOf(arrowActions, null) < 0) return;
         }
-        Debug.LogError("ComboController: Combo action map or one of its actions (Up, Down, Left, Right, Stick) not found.", this);
+        Debug.LogError("ComboController: Combo action map or one of its actions (Up, Down, Left, Right) not found.", this);
         map = null;
-        stickAction = null;
     }
 
     void OnSlotChanged(SlotKind kind, int index)
@@ -123,7 +117,7 @@ public class ComboController : MonoBehaviour
     {
         // Same as PlayerMovement: the project-wide actions can be replaced after Awake
         // in the first Play session, leaving the old actions without a map.
-        if (stickAction != null && stickAction.actionMap == null)
+        if (map != null && arrowActions[0].actionMap == null)
         {
             // The old map belongs to the replaced asset: only drop the listener.
             map.actionTriggered -= OnActionTriggered;
@@ -139,36 +133,13 @@ public class ComboController : MonoBehaviour
         }
 
         Tracker.Tick(Time.deltaTime);
-        if (stickAction == null) return;
-
         for (int i = 0; i < pressed.Count; i++) Submit(pressed[i]);
         pressed.Clear();
-        if (ReadStickFlick(stickAction.ReadValue<Vector2>(), out Direction flick)) Submit(flick);
     }
 
     void Submit(Direction arrow)
     {
         int slot = Tracker.Submit(arrow);
         if (slot >= 0 && weapons[slot] != null) weapons[slot].TryFireCombo(DamageResolver.ComboMultiplier);
-    }
-
-    // GDD §3.2: one flick of the right stick is one arrow, along its dominant axis.
-    // The stick must come back near the centre before the next flick counts.
-    bool ReadStickFlick(Vector2 value, out Direction arrow)
-    {
-        arrow = default;
-        float magnitude = value.magnitude;
-        if (!stickArmed)
-        {
-            if (magnitude < stickReleaseThreshold) stickArmed = true;
-            return false;
-        }
-        if (magnitude < stickPressThreshold) return false;
-
-        stickArmed = false;
-        arrow = Mathf.Abs(value.x) > Mathf.Abs(value.y)
-            ? (value.x > 0f ? Direction.Right : Direction.Left)
-            : (value.y > 0f ? Direction.Up : Direction.Down);
-        return true;
     }
 }

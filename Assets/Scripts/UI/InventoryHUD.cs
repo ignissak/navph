@@ -120,7 +120,7 @@ public class InventoryHUD : MonoBehaviour
         RectTransform bar = RuntimeUI.CreateRect(canvas.transform, "Bar");
         bar.anchorMin = bar.anchorMax = new Vector2(0.5f, 0f);
         bar.pivot = new Vector2(0.5f, 0f);
-        bar.anchoredPosition = new Vector2(0f, 16f);
+        bar.anchoredPosition = new Vector2(0f, 64f);
         var layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = 8f;
         layout.childAlignment = TextAnchor.LowerCenter;

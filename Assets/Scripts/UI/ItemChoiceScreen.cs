@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // Card picker for the run-start weapon pick and level-up choices (GDD §6.1).
 // Pure view: shows up to N cards, reports the picked index. Pausing is the caller's job.
-// Select with 1-N, arrows/A-D + Enter/Space, or a mouse click.
+// Select with 1-N, arrows/A-D, the D-pad or a stick + Enter/Space or A, or a mouse click.
 public class ItemChoiceScreen : MonoBehaviour
 {
     [SerializeField] int maxCards = 3;
@@ -96,15 +96,13 @@ public class ItemChoiceScreen : MonoBehaviour
         if (!IsOpen || shownCount == 0) return;
         PulseEvolutionBorders();
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
 
-        if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) Pick(0);
-        else if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) Pick(1);
-        else if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) Pick(2);
-        else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Select(selected - 1);
-        else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Select(selected + 1);
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
-            Pick(selected);
+        if (kb != null && (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame)) Pick(0);
+        else if (kb != null && (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame)) Pick(1);
+        else if (kb != null && (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame)) Pick(2);
+        else if (MenuInput.Left) Select(selected - 1);
+        else if (MenuInput.Right) Select(selected + 1);
+        else if (MenuInput.Submit) Pick(selected);
     }
 
     void Select(int index)
@@ -172,7 +170,7 @@ public class ItemChoiceScreen : MonoBehaviour
         for (int i = 0; i < maxCards; i++) cards.Add(BuildCard(row, i));
 
         Text hint = CreateText(column, "Hint", 28, TextAnchor.MiddleCenter);
-        hint.text = "1-3 or arrows + Enter, or click a card";
+        ControlHint.Attach(hint, "[1] [2] [3] or [left][right] + [Enter], or click a card", "{dpad} choose     {confirm} pick");
         hint.color = new Color(1f, 1f, 1f, 0.6f);
         RuntimeUI.Size(hint, 1200f, 40f);
     }

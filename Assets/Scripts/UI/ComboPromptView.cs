@@ -3,7 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Combo of one weapon slot (#33, GDD §5.3), shown above the slot while it holds a weapon.
-// Built from code and driven by the ComboTracker events of its slot.
+// Built from code and driven by the ComboTracker events of its slot. While the player uses a
+// gamepad the arrows become the face buttons that type them (KeyGlyphs, Xbox or PlayStation).
 //   Idle    - the arrows; bright with a full bar when ready, dimmed while cooling down
 //   Input   - typed arrows turn cyan and pop, the next one bobs, the bar is the time left
 //   Error   - wrong arrow: its cell turns pink, the panel shakes, "MISS"
@@ -35,7 +36,7 @@ public class ComboPromptView : MonoBehaviour
     class Cell
     {
         public RectTransform rect, arrow;
-        public Image background, outline, fill;
+        public Image background, outline, fill, button;
         public float hitTime = -1f;
     }
 
@@ -56,6 +57,8 @@ public class ComboPromptView : MonoBehaviour
     int errorIndex = -1;
     // Idle is static: it is drawn once on entering it and again only when readiness flips.
     bool idleDrawn, idleReady;
+    int padMode = -1; // 0 arrows, 1 Xbox buttons, 2 PlayStation buttons
+    Direction[] directions = new Direction[0];
 
     RectTransform root, panel, timerFill, label;
     CanvasGroup group;
@@ -124,14 +127,38 @@ public class ComboPromptView : MonoBehaviour
         }
 
         EnsureBuilt(sequence.Count);
+        directions = new Direction[sequence.Count];
         for (int i = 0; i < cells.Length; i++)
         {
+            directions[i] = sequence[i];
             cells[i].arrow.localRotation = Quaternion.Euler(0f, 0f, PixelArrowSprites.Rotation(sequence[i]));
             cells[i].hitTime = -1f;
         }
+        ApplyGlyphs();
         SetState(State.Idle);
         Render();
     }
+
+    void ApplyGlyphs()
+    {
+        padMode = !MenuInput.UsingGamepad ? 0 : MenuInput.PlayStation ? 2 : 1;
+        for (int i = 0; i < cells.Length; i++)
+        {
+            bool pad = padMode != 0;
+            cells[i].arrow.gameObject.SetActive(!pad);
+            cells[i].button.gameObject.SetActive(pad);
+            if (pad) cells[i].button.sprite = KeyGlyphs.Button(FaceFor(directions[i]), padMode == 2);
+        }
+    }
+
+    // Matches the Combo bindings: Y/Triangle up, A/Cross down, X/Square left, B/Circle right.
+    static KeyGlyphs.Face FaceFor(Direction direction) => direction switch
+    {
+        Direction.Up => KeyGlyphs.Face.North,
+        Direction.Down => KeyGlyphs.Face.South,
+        Direction.Left => KeyGlyphs.Face.West,
+        _ => KeyGlyphs.Face.East
+    };
 
     void OnAdvanced(int index)
     {
@@ -164,6 +191,13 @@ public class ComboPromptView : MonoBehaviour
     void Update()
     {
         if (state == State.Hidden) return;
+
+        int mode = !MenuInput.UsingGamepad ? 0 : MenuInput.PlayStation ? 2 : 1;
+        if (mode != padMode)
+        {
+            ApplyGlyphs();
+            idleDrawn = false;
+        }
 
         // deltaTime is 0 while paused, so the prompt freezes with the combo.
         float dt = Time.deltaTime;
@@ -287,11 +321,16 @@ public class ComboPromptView : MonoBehaviour
                 if (k < 1f) cellScale = Mathf.Lerp(1.35f, 1f, k);
             }
 
+            // A coloured button can't take the cyan tint, so its cell lights up instead.
+            if (padMode != 0 && state == State.Input && i < progress) background = NeonPalette.Cyan;
+
             cell.background.color = background;
             cell.fill.color = fill;
             cell.outline.color = NeonPalette.WithAlpha(outline, outline.a * fill.a);
+            cell.button.color = NeonPalette.WithAlpha(Color.white, fill.a);
             cell.rect.localScale = new Vector3(cellScale, cellScale, 1f);
             cell.arrow.anchoredPosition = new Vector2(0f, bob);
+            cell.button.rectTransform.anchoredPosition = new Vector2(0f, bob);
         }
     }
 
@@ -410,6 +449,9 @@ public class ComboPromptView : MonoBehaviour
             cell.arrow = NewRect("Arrow", cell.rect, new Vector2(arrowSize, arrowSize), Vector2.zero);
             cell.outline = AddImage(NewRect("Outline", cell.arrow, new Vector2(arrowSize, arrowSize), Vector2.zero), NeonPalette.Dark, PixelArrowSprites.Outline);
             cell.fill = AddImage(NewRect("Fill", cell.arrow, new Vector2(arrowSize, arrowSize), Vector2.zero), Color.white, PixelArrowSprites.Fill);
+            float buttonSize = KeyGlyphs.Size * ArrowPixelScale;
+            cell.button = AddImage(NewRect("Button", cell.rect, new Vector2(buttonSize, buttonSize), Vector2.zero), Color.white);
+            cell.button.gameObject.SetActive(false);
             cells[i] = cell;
         }
 

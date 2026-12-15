@@ -1,8 +1,7 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Acknowledgments opened from the main menu: the school project, its authors and supervisors. Esc or Backspace goes back.
+// Acknowledgments opened from the main menu: the school project, its authors and supervisors. Esc, Backspace or B goes back.
 public class AcknowledgmentsScreen : MonoBehaviour
 {
     const float Margin = 60f;
@@ -59,10 +58,7 @@ public class AcknowledgmentsScreen : MonoBehaviour
     void Update()
     {
         if (!IsOpen || Time.frameCount == openedFrame) return;
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
-
-        if (kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) Close();
+        if (MenuInput.Cancel) Close();
     }
 
     void Build()
@@ -116,7 +112,7 @@ public class AcknowledgmentsScreen : MonoBehaviour
         }
 
         Text hint = RuntimeUI.CreateText(root.transform, "Hint", 24, TextAnchor.MiddleCenter);
-        hint.text = "Esc: back";
+        ControlHint.Attach(hint, "[Esc] back", "{back} back");
         hint.color = new Color(1f, 1f, 1f, 0.6f);
         RectTransform hintRect = hint.rectTransform;
         hintRect.anchorMin = new Vector2(0f, 0f);

@@ -8,7 +8,8 @@ using UnityEngine.UI;
 
 // Collection (GDD §5.2): the content database in four tabs, a card grid on the left
 // and the selected entry on the right. Entries not met yet (CollectionProgress) show as a silhouette and "???".
-// Q/E or Tab switch tabs, 1-4 jump to one, arrows/WASD browse, Esc goes back.
+// Q/E, Tab or LB/RB switch tabs, 1-4 jump to one, arrows/WASD, the D-pad or a stick browse,
+// Esc or B goes back.
 // The mouse clicks tabs and cards, hovers cards and scrolls the grid.
 public class CollectionScreen : MonoBehaviour
 {
@@ -148,19 +149,18 @@ public class CollectionScreen : MonoBehaviour
         if (revealAll != shownRevealAll) ShowTab(tab);
         if (Time.frameCount == openedFrame) return;
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
 
-        if (kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame) Close();
-        else if (kb.qKey.wasPressedThisFrame || (kb.tabKey.wasPressedThisFrame && kb.shiftKey.isPressed)) ShowTab(tab - 1);
-        else if (kb.eKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) ShowTab(tab + 1);
-        else if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) ShowTab(0);
-        else if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) ShowTab(1);
-        else if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) ShowTab(2);
-        else if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) ShowTab(3);
-        else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Move(-1);
-        else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Move(1);
-        else if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Move(-Columns);
-        else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Move(Columns);
+        if (MenuInput.Cancel) Close();
+        else if (MenuInput.PreviousTab) ShowTab(tab - 1);
+        else if (MenuInput.NextTab) ShowTab(tab + 1);
+        else if (kb != null && (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame)) ShowTab(0);
+        else if (kb != null && (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame)) ShowTab(1);
+        else if (kb != null && (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame)) ShowTab(2);
+        else if (kb != null && (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame)) ShowTab(3);
+        else if (MenuInput.Left) Move(-1);
+        else if (MenuInput.Right) Move(1);
+        else if (MenuInput.Up) Move(-Columns);
+        else if (MenuInput.Down) Move(Columns);
     }
 
     bool IsUnlocked(Entry entry) => revealAll || CollectionProgress.IsUnlocked(entry.id);
@@ -521,7 +521,8 @@ public class CollectionScreen : MonoBehaviour
         BuildDetails(bodyTop, bodyBottom, Margin + gridWidth + 30f);
 
         Text hint = RuntimeUI.CreateText(root.transform, "Hint", 24, TextAnchor.MiddleCenter);
-        hint.text = "Q/E or Tab: switch tab     Arrows or WASD: browse     Esc: back     Mouse: click, wheel to scroll";
+        ControlHint.Attach(hint, "[Q] / [E] or [Tab] switch tab     [up][down][left][right] or [W][A][S][D] browse     [Esc] back     Mouse: click, wheel to scroll",
+            "{prev} / {next} switch tab     {dpad} or {lstick} browse     {back} back");
         hint.color = new Color(1f, 1f, 1f, 0.6f);
         RectTransform hintRect = hint.rectTransform;
         hintRect.anchorMin = new Vector2(0f, 0f);

@@ -1,11 +1,11 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Pause menu (GDD §6.1): Esc during a run opens Continue, Settings and Back to menu; Esc again continues.
+// Pause menu (GDD §6.1): Esc or the gamepad's Start during a run opens Continue, Settings and
+// Back to menu; the same button or Back continues.
 // Opens only while nothing else pauses the game, so never over the level-up or the end screen.
-// Up/Down or W/S select, Enter/Space confirm; mouse works too. Runs at timeScale 0.
+// Up/Down, W/S, D-pad or a stick select, Enter/Space or A confirm; mouse works too. Runs at timeScale 0.
 public class PauseMenu : MonoBehaviour
 {
     [Tooltip("Back to menu goes through it. Empty = found in the scene.")]
@@ -53,20 +53,17 @@ public class PauseMenu : MonoBehaviour
     {
         // The Esc that opened or closed a screen this frame is not ours.
         if (inSettings || Time.frameCount == changedFrame) return;
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
 
         if (!open)
         {
-            if (kb.escapeKey.wasPressedThisFrame && CanOpen()) Open();
+            if (MenuInput.Pause && CanOpen()) Open();
             return;
         }
 
-        if (kb.escapeKey.wasPressedThisFrame) Continue();
-        else if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Select(selected - 1);
-        else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Select(selected + 1);
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
-            Press(selected);
+        if (MenuInput.Pause || MenuInput.Cancel) Continue();
+        else if (MenuInput.Up) Select(selected - 1);
+        else if (MenuInput.Down) Select(selected + 1);
+        else if (MenuInput.Submit) Press(selected);
     }
 
     bool CanOpen() => !PauseManager.IsPaused && (runState == null || !runState.IsOver);
@@ -149,7 +146,7 @@ public class PauseMenu : MonoBehaviour
         Image back = RuntimeUI.CreateImage(root.transform, "Panel", Panel);
         RectTransform rect = back.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(700f, 620f);
+        rect.sizeDelta = new Vector2(800f, 620f);
 
         var column = back.gameObject.AddComponent<VerticalLayoutGroup>();
         column.padding = new RectOffset(48, 48, 48, 48);
@@ -171,7 +168,8 @@ public class PauseMenu : MonoBehaviour
         buttons[2] = BuildButton(back.transform, "Back to menu", 2);
 
         Text hint = RuntimeUI.CreateText(back.transform, "Hint", 24, TextAnchor.MiddleCenter);
-        hint.text = "Up/Down select   Enter confirm   Esc continue";
+        ControlHint.Attach(hint, "[up][down] select     [Enter] confirm     [Esc] continue",
+            "{dpad} select     {confirm} confirm     {back} continue");
         hint.color = new Color(1f, 1f, 1f, 0.5f);
         RuntimeUI.Size(hint, 0f, 36f);
     }

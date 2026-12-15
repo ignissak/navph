@@ -1,11 +1,10 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // Entry screen (GDD §5.1): Play, Collection, Settings, Acknowledgments, Quit.
-// Arrows or W/S move, Enter/Space confirms (GDD §3.2); the mouse hovers and clicks.
+// Arrows, W/S, D-pad or a stick move, Enter/Space or A confirms (GDD §3.2); the mouse hovers and clicks.
 public class MainMenu : MonoBehaviour
 {
     [Tooltip("Scene that starts a run with the weapon pick. Must be in the Build Settings.")]
@@ -67,13 +66,10 @@ public class MainMenu : MonoBehaviour
     {
         AnimateTitle();
         if (suspended || Time.frameCount == resumedFrame) return;
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
 
-        if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Select(selected - 1);
-        else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Select(selected + 1);
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
-            Activate(selected);
+        if (MenuInput.Up) Select(selected - 1);
+        else if (MenuInput.Down) Select(selected + 1);
+        else if (MenuInput.Submit) Activate(selected);
     }
 
     void Select(int index)
@@ -195,7 +191,8 @@ public class MainMenu : MonoBehaviour
 
         RuntimeUI.Size(RuntimeUI.CreateRect(column, "Gap"), 0f, 30f);
         Text hint = RuntimeUI.CreateText(column, "Hint", 24, TextAnchor.MiddleCenter);
-        hint.text = "Arrows or W/S to move, Enter or Space to confirm";
+        ControlHint.Attach(hint, "[up][down] or [W][S] move     [Enter] or [Space] confirm",
+            "{dpad} or {lstick} move     {confirm} confirm");
         hint.color = new Color(1f, 1f, 1f, 0.6f);
         RuntimeUI.Size(hint, 1200f, 36f);
     }

@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Settings screen (GDD §6.1): music and effects volume, window mode, reduce flashing and the controls.
 // Opened by the main menu (#37) and the pause menu (#3) through Open(onClosed); the caller shows
 // itself again in onClosed, so Back returns to whoever opened it. It doesn't pause on its own.
 // Every change applies and saves at once through SettingsService. Works at timeScale 0.
-// Up/Down or W/S select, Left/Right or A/D change, Enter/Space toggle, Esc goes back; mouse works too.
+// Up/Down or W/S select, Left/Right or A/D change, Enter/Space toggle, Esc goes back; the gamepad
+// does the same with the D-pad or a stick, A and B. Mouse works too.
 public class SettingsScreen : MonoBehaviour
 {
     [Tooltip("Font of every text except the key hint, same as the menu. Empty = the built-in font.")]
@@ -25,12 +25,13 @@ public class SettingsScreen : MonoBehaviour
     static readonly Color Track = new Color(0.16f, 0.08f, 0.24f, 1f);
 
     // GDD §3.1. Move, combo and confirm match InputSystem_Actions; Esc comes with #3.
+    // Action, keyboard, gamepad in ControlHint markup. Shown for the device used last.
     static readonly string[,] Controls =
     {
-        { "Move", "W A S D" },
-        { "Combo", "Arrow keys" },
-        { "Pause", "Esc" },
-        { "Confirm / select", "Enter / Space" },
+        { "Move", "[W][A][S][D]", "{lstick} or {rstick}" },
+        { "Combo", "[up][down][left][right]", "{up}{down}{left}{right}" },
+        { "Pause", "[Esc]", "{pause}" },
+        { "Confirm / select", "[Enter] / [Space]", "{confirm}" },
     };
 
     enum Item { Music, Sfx, WindowMode, ReduceFlashing, Back }
@@ -87,16 +88,13 @@ public class SettingsScreen : MonoBehaviour
     void Update()
     {
         if (!IsOpen || Time.frameCount == openedFrame) return;
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return;
 
-        if (kb.escapeKey.wasPressedThisFrame) Close();
-        else if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Select(selected - 1);
-        else if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Select(selected + 1);
-        else if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) Change(-1);
-        else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) Change(1);
-        else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
-            Press((Item)selected);
+        if (MenuInput.Cancel) Close();
+        else if (MenuInput.Up) Select(selected - 1);
+        else if (MenuInput.Down) Select(selected + 1);
+        else if (MenuInput.Left) Change(-1);
+        else if (MenuInput.Right) Change(1);
+        else if (MenuInput.Submit) Press((Item)selected);
     }
 
     void Select(int index)
@@ -221,7 +219,7 @@ public class SettingsScreen : MonoBehaviour
             action.text = Controls[i, 0];
             RuntimeUI.Size(action, 400f, 40f);
             Text key = CreateText(line, "Key", 30, TextAnchor.MiddleLeft);
-            key.text = Controls[i, 1];
+            ControlHint.Attach(key, Controls[i, 1], Controls[i, 2]);
             key.color = new Color(1f, 1f, 1f, 0.75f);
             RuntimeUI.Size(key, 560f, 40f);
         }
@@ -235,7 +233,8 @@ public class SettingsScreen : MonoBehaviour
         backLabel.GetComponent<LayoutElement>().preferredWidth = 900f;
 
         Text hint = RuntimeUI.CreateText(panel, "Hint", 24, TextAnchor.MiddleCenter);
-        hint.text = "Up/Down select   Left/Right change   Enter toggle   Esc back";
+        ControlHint.Attach(hint, "[up][down] select     [left][right] change     [Enter] toggle     [Esc] back",
+            "{dpad} select and change     {confirm} toggle     {back} back");
         hint.color = new Color(1f, 1f, 1f, 0.5f);
         RuntimeUI.Size(hint, 0f, 36f);
     }
