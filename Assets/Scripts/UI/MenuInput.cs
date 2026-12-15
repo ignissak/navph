@@ -2,11 +2,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.DualShock;
+using UnityEngine.InputSystem.LowLevel;
 
 // Menu input for keyboard and gamepad in one place. The gamepad steers with the D-pad or
 // either stick, and a held direction repeats. Directions are read only while a screen asks
 // for them, so a stick already held when a screen opens (walking into a level-up) does
-// nothing until it is let go. Also tracks the device used last for the key hints.
+// nothing until it is let go. Also tracks the device used last for the key hints; the gamepad
+// is only read while it is that device (see TrackDevice).
 public static class MenuInput
 {
     const float StickPress = 0.5f;
@@ -14,6 +16,7 @@ public static class MenuInput
     const float AxisBias = 1.3f;     // the held axis wins until the other one is clearly stronger
     const float RepeatDelay = 0.4f;  // unscaled seconds: menus run while paused
     const float RepeatRate = 0.12f;
+    const float MouseMove = 16f; // squared pixels per update that count as using the mouse
 
     enum Nav { None, Up, Down, Left, Right }
 
@@ -23,6 +26,8 @@ public static class MenuInput
     static bool blocked;
     static float nextRepeat;
     static bool? usingGamepad;
+    static bool padWasActive;
+    static bool deskWasActive;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Init()
@@ -30,6 +35,7 @@ public static class MenuInput
         navFrame = -1;
         held = pressed = Nav.None;
         usingGamepad = null;
+        padWasActive = deskWasActive = false;
         InputSystem.onAfterUpdate -= TrackDevice;
         InputSystem.onAfterUpdate += TrackDevice;
     }
@@ -94,7 +100,7 @@ public static class MenuInput
         navFrame = Time.frameCount;
         pressed = Nav.None;
 
-        Gamepad pad = Gamepad.current;
+        Gamepad pad = UsingGamepad ? Gamepad.current : null;
         Nav nav = pad != null ? Read(pad) : Nav.None;
         // No screen read the pad last frame: whatever is held now was meant for something else.
         if (resumed)
@@ -138,19 +144,25 @@ public static class MenuInput
         return horizontal ? (v.x > 0f ? Nav.Right : Nav.Left) : (v.y > 0f ? Nav.Up : Nav.Down);
     }
 
+    // Switches only on a fresh press, never on a held one. A pad that drops out without the OS
+    // removing it keeps its last state, say a stick held right; judged by what is held, it would
+    // keep the game on the gamepad forever and the keyboard could never take over.
     static void TrackDevice()
     {
+        // Editor updates in Play mode see the editor's copy of the device state.
+        if (InputState.currentUpdateType == InputUpdateType.Editor) return;
+
         Gamepad pad = Gamepad.current;
-        if (pad != null && PadActive(pad))
-        {
-            usingGamepad = true;
-            return;
-        }
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
-        if ((kb != null && kb.anyKey.isPressed)
-            || (mouse != null && (mouse.leftButton.isPressed || mouse.delta.ReadValue().sqrMagnitude > 4f)))
-            usingGamepad = false;
+        bool padActive = pad != null && PadActive(pad);
+        bool deskActive = (kb != null && kb.anyKey.isPressed)
+            || (mouse != null && (mouse.leftButton.isPressed || mouse.delta.ReadValue().sqrMagnitude > MouseMove));
+
+        if (padActive && !padWasActive) usingGamepad = true;
+        if (deskActive && !deskWasActive) usingGamepad = false;
+        padWasActive = padActive;
+        deskWasActive = deskActive;
     }
 
     static bool PadActive(Gamepad pad) =>
