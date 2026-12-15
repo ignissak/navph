@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // Card picker for the run-start weapon pick and level-up choices (GDD §6.1).
 // Pure view: shows up to N cards, reports the picked index. Pausing is the caller's job.
 // Select with 1-N, arrows/A-D, the D-pad or a stick + Enter/Space or A, or a mouse click.
+// Taking a card needs a second press: the first one marks it (border, the others fade out),
+// the same key, button or click again takes it. Moving away or Esc/B lets go of the mark.
 public class ItemChoiceScreen : MonoBehaviour
 {
     [SerializeField] int maxCards = 3;
@@ -25,12 +28,18 @@ public class ItemChoiceScreen : MonoBehaviour
     [SerializeField] Color evolutionPulseColor = NeonPalette.Pink;
     [Tooltip("Seconds for one pulse there and back.")]
     [SerializeField, Min(0.1f)] float evolutionPulsePeriod = 3f;
+    [Tooltip("Border of the card marked by the first press.")]
+    [SerializeField] Color confirmBorderColor = NeonPalette.Cyan;
+    [Tooltip("Opacity of the other cards while one is marked.")]
+    [SerializeField, Range(0f, 1f)] float unmarkedAlpha = 0.35f;
 
     class Card
     {
         public GameObject root;
         public Image background;
         public Outline border;
+        public Outline confirmBorder;
+        public CanvasGroup group;
         public Image icon;
         public Text name;
         public Text level;
@@ -43,6 +52,9 @@ public class ItemChoiceScreen : MonoBehaviour
     readonly List<Card> cards = new List<Card>();
     int shownCount;
     int selected;
+    int marked = -1; // card waiting for the confirming press, -1 = none
+    GameObject hint;
+    GameObject confirmHint;
     Action<int> onPicked;
 
     public bool IsOpen => root != null && root.activeSelf;
@@ -81,6 +93,7 @@ public class ItemChoiceScreen : MonoBehaviour
         }
 
         Select(0);
+        Mark(-1);
         root.SetActive(true);
     }
 
@@ -97,14 +110,16 @@ public class ItemChoiceScreen : MonoBehaviour
         PulseEvolutionBorders();
         Keyboard kb = Keyboard.current;
 
-        if (kb != null && (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame)) Pick(0);
-        else if (kb != null && (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame)) Pick(1);
-        else if (kb != null && (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame)) Pick(2);
+        if (kb != null && (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame)) Press(0);
+        else if (kb != null && (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame)) Press(1);
+        else if (kb != null && (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame)) Press(2);
         else if (MenuInput.Left) Select(selected - 1);
         else if (MenuInput.Right) Select(selected + 1);
-        else if (MenuInput.Submit) Pick(selected);
+        else if (MenuInput.Submit) Press(selected);
+        else if (MenuInput.Cancel) Mark(-1);
     }
 
+    // Moving to another card lets go of the mark.
     void Select(int index)
     {
         if (shownCount == 0) return;
@@ -116,6 +131,32 @@ public class ItemChoiceScreen : MonoBehaviour
                 ? (on ? evolutionSelectedColor : evolutionCardColor)
                 : (on ? cardSelectedColor : cardColor);
         }
+        if (marked != selected) Mark(-1);
+    }
+
+    // First press marks the card, a second press on the same card takes it.
+    void Press(int index)
+    {
+        if (index < 0 || index >= shownCount) return;
+        if (marked == index)
+        {
+            Pick(index);
+            return;
+        }
+        Select(index);
+        Mark(index);
+    }
+
+    void Mark(int index)
+    {
+        marked = index;
+        for (int i = 0; i < cards.Count; i++)
+        {
+            cards[i].confirmBorder.enabled = i == marked;
+            cards[i].group.alpha = marked < 0 || i == marked ? 1f : unmarkedAlpha;
+        }
+        hint.SetActive(marked < 0);
+        confirmHint.SetActive(marked >= 0);
     }
 
     // Unscaled time: the screen is open while the game is paused.
@@ -130,6 +171,7 @@ public class ItemChoiceScreen : MonoBehaviour
     void Pick(int index)
     {
         if (index < 0 || index >= shownCount || onPicked == null) return;
+        Mark(-1);
         // Cleared before invoking: the callback may immediately Show() the next roll.
         Action<int> callback = onPicked;
         onPicked = null;
@@ -169,10 +211,20 @@ public class ItemChoiceScreen : MonoBehaviour
 
         for (int i = 0; i < maxCards; i++) cards.Add(BuildCard(row, i));
 
-        Text hint = CreateText(column, "Hint", 28, TextAnchor.MiddleCenter);
-        ControlHint.Attach(hint, "[1] [2] [3] or [left][right] + [Enter], or click a card", "{dpad} choose     {confirm} pick");
-        hint.color = new Color(1f, 1f, 1f, 0.6f);
-        RuntimeUI.Size(hint, 1200f, 40f);
+        Text hintText = CreateText(column, "Hint", 28, TextAnchor.MiddleCenter);
+        ControlHint.Attach(hintText, "[1] [2] [3] or [left][right] choose     [Enter] select, or click a card",
+            "{dpad} choose     {confirm} select");
+        hintText.color = new Color(1f, 1f, 1f, 0.6f);
+        RuntimeUI.Size(hintText, 1200f, 40f);
+        hint = hintText.gameObject;
+
+        Text confirmText = CreateText(column, "Confirm hint", 28, TextAnchor.MiddleCenter);
+        ControlHint.Attach(confirmText, "[Enter] or click again to take it     [Esc] back",
+            "{confirm} again to take it     {back} back");
+        confirmText.color = confirmBorderColor;
+        RuntimeUI.Size(confirmText, 1200f, 40f);
+        confirmHint = confirmText.gameObject;
+        confirmHint.SetActive(false);
     }
 
     Card BuildCard(Transform parent, int index)
@@ -187,9 +239,21 @@ public class ItemChoiceScreen : MonoBehaviour
         card.border.effectDistance = new Vector2(5f, -5f);
         card.border.enabled = false;
 
+        // Wider than the evolution border, so both show on a marked evolution card.
+        card.confirmBorder = card.root.AddComponent<Outline>();
+        card.confirmBorder.effectColor = confirmBorderColor;
+        card.confirmBorder.effectDistance = new Vector2(8f, -8f);
+        card.confirmBorder.enabled = false;
+        card.group = card.root.AddComponent<CanvasGroup>();
+
         var button = card.root.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
-        button.onClick.AddListener(() => Pick(index));
+        button.onClick.AddListener(() =>
+        {
+            // A clicked card stays selected in the EventSystem, and its Submit would press it again.
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+            Press(index);
+        });
 
         var layout = card.root.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(24, 24, 24, 24);
