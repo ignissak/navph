@@ -1002,7 +1002,6 @@ GameObject:
   - component: {fileID: 1500000011}
   - component: {fileID: 1500000012}
   - component: {fileID: 1500000013}
-  - component: {fileID: 1500000014}
   m_Layer: 0
   m_Name: Item Choice
   m_TagString: Untagged
@@ -1060,18 +1059,6 @@ MonoBehaviour:
   content: {fileID: 0}
   cardCount: 3
   seed: 0
---- !u!114 &1500000014
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1500000010}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d23b1f5a8e031418cb269bad44b89505, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelUpHotkey
 --- !u!1 &1500000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1212,57 +1199,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7a90f4e81e11c974090f8e71db51df8d, type: 3}
---- !u!1 &1702377392
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1702377394}
-  - component: {fileID: 1702377393}
-  m_Layer: 0
-  m_Name: Wave Test Controls
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1702377393
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1702377392}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44fb54f4c6bf9ab4f8ef431a412f7ccb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WaveTestControls
-  waves: {fileID: 1187793681}
-  enemies: {fileID: 876649195}
-  playerStats: {fileID: 36344372}
-  inventory: {fileID: 36344371}
-  startWeapon: {fileID: 0}
-  godMode: 0
-  overlayPosition: {x: 24, y: 150}
---- !u!4 &1702377394
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1702377392}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1722832217
 Transform:
   m_ObjectHideFlags: 0
@@ -1412,7 +1348,6 @@ SceneRoots:
   - {fileID: 279046907}
   - {fileID: 1187793682}
   - {fileID: 1124887178}
-  - {fileID: 1702377394}
   - {fileID: 1500000030}
   - {fileID: 1500000011}
   - {fileID: 1500000021}
