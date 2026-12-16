@@ -19,7 +19,7 @@ MonoBehaviour:
   prefab: {fileID: 6317908051587029356, guid: 4f670d086b91c634984be3542ff3c68d, type: 3}
   hp: 5000
   damage: 15
-  speedPx: 60
+  speedPx: 90
   xp: 200
   firstWave: 1
   isBoss: 1
@@ -51,12 +51,12 @@ MonoBehaviour:
   secondaryCooldown: 3.5
   secondarySpeedPx: 150
   special: {fileID: 2627651728026561512, guid: 074cc628358e9214582c2a859aa0b286, type: 3}
-  specialDamage: 4
+  specialDamage: 5
   specialRange: 7
   specialCooldown: 4
-  specialAimTime: 0.6
-  specialLockTime: 0.3
+  specialAimTime: 0.15
+  specialLockTime: 0.25
   specialRecovery: 0.6
-  specialSpeedPx: 160
+  specialSpeedPx: 200
   specialShots: 3
   specialSpreadPx: 48

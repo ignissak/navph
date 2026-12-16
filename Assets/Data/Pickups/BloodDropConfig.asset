@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44f4b1c5cec5449ab0fcdc67e1adf74a, type: 3}
   m_Name: BloodDropConfig
   m_EditorClassIdentifier: Assembly-CSharp::BloodDropConfigSO
-  healShare: 0.15
+  healShare: 0.3
   pickupRadius: 0.5
   magnetSpeed: 9
-  spawnInterval: 60
-  maxActive: 2
+  spawnInterval: 50
+  maxActive: 3
   onScreenChance: 0.2
   minPlayerDistance: 3
   offScreenMin: 0.5

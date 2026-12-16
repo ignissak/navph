@@ -119,3 +119,6 @@ InitTestScene*.unity*
 
 # Marek
 /marek
+
+*_ButDontShipItWithYourGame
+*build*
