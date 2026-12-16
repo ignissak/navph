@@ -122,15 +122,23 @@ public static class SettingsService
     m.SetFloat(SfxParameter, ToDecibels(Current.sfxVolume));
   }
 
+  // Fullscreen takes the size of the display the window is on. Display.main is only the main
+  // display: on a second monitor of another size the game ran at the wrong size, with black bars,
+  // and Unity kept that size for the next launch. A fullscreen game at any other size is resized
+  // here at start, which also repairs a size saved by older builds.
   static void ApplyWindowMode(FullScreenMode mode)
   {
     // The editor's Game view can't change it; only a build switches.
-    if (Application.isEditor || Screen.fullScreenMode == mode) return;
-    int width = Display.main.systemWidth;
-    int height = Display.main.systemHeight;
+    if (Application.isEditor) return;
+    DisplayInfo display = Screen.mainWindowDisplayInfo;
+    int width = display.width > 0 ? display.width : Display.main.systemWidth;
+    int height = display.height > 0 ? display.height : Display.main.systemHeight;
     if (mode == FullScreenMode.Windowed)
-      Screen.SetResolution(Mathf.RoundToInt(width * 0.75f), Mathf.RoundToInt(height * 0.75f), mode);
-    else
+    {
+      if (Screen.fullScreenMode != mode)
+        Screen.SetResolution(Mathf.RoundToInt(width * 0.75f), Mathf.RoundToInt(height * 0.75f), mode);
+    }
+    else if (Screen.fullScreenMode != mode || Screen.width != width || Screen.height != height)
       Screen.SetResolution(width, height, mode);
   }
 
