@@ -122,3 +122,5 @@ InitTestScene*.unity*
 
 *_ButDontShipItWithYourGame
 *build*
+# Editor settings
+/.vscode/
